@@ -1,8 +1,13 @@
 package com.clubes.backend.security;
 
+import com.clubes.backend.error.ApiErrorResponse;
+import com.clubes.backend.error.CorrelationIdResolver;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -20,6 +25,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
+            ObjectMapper objectMapper,
             ObjectProvider<TenantContextResolver> tenantContextResolverProvider
     ) throws Exception {
         http
@@ -28,6 +34,26 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/ping", "/metrics/health", "/actuator/health").permitAll()
                         .anyRequest().authenticated()
+                )
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((req, res, authEx) -> {
+                            String cid = CorrelationIdResolver.resolve(req, res);
+                            res.setStatus(HttpStatus.UNAUTHORIZED.value());
+                            res.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                            objectMapper.writeValue(
+                                    res.getOutputStream(),
+                                    ApiErrorResponse.of(HttpStatus.UNAUTHORIZED, "Token de autenticacion ausente o invalido", cid)
+                            );
+                        })
+                        .accessDeniedHandler((req, res, accessEx) -> {
+                            String cid = CorrelationIdResolver.resolve(req, res);
+                            res.setStatus(HttpStatus.FORBIDDEN.value());
+                            res.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                            objectMapper.writeValue(
+                                    res.getOutputStream(),
+                                    ApiErrorResponse.of(HttpStatus.FORBIDDEN, "Acceso denegado", cid)
+                            );
+                        })
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
