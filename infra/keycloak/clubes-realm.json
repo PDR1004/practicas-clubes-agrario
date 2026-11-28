@@ -100,6 +100,20 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "ms-backend-admin",
+      "name": "MS Backend Admin Service Client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "$(env:KEYCLOAK_ADMIN_CLIENT_SECRET:-replace-with-local-client-secret)",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false
     }
   ],
   "users": [
@@ -222,6 +236,18 @@
         "default-roles-clubes",
         "ENTRENADOR"
       ]
+    },
+    {
+      "username": "service-account-ms-backend-admin",
+      "enabled": true,
+      "serviceAccountClientId": "ms-backend-admin",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "manage-users",
+          "view-realm"
+        ]
+      }
     }
   ]
 }
