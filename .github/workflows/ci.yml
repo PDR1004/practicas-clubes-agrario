@@ -2,9 +2,10 @@ name: CI — Verificación Frontend y Backend
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, etapa-1]
+  # push solo a etapa-1: main está desactualizado y sus runs fallan por falta de código.
   push:
-    branches: [main]
+    branches: [etapa-1]
 
 jobs:
   frontend-build:
@@ -40,6 +41,6 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
           cache: 'maven'
-      - name: Compile ${{ matrix.service }}
+      - name: Test ${{ matrix.service }}
         working-directory: backend/${{ matrix.service }}
-        run: mvn -B -DskipTests -Dmaven.gitcommitid.skip=true test-compile
+        run: mvn -B -Dmaven.gitcommitid.skip=true test
