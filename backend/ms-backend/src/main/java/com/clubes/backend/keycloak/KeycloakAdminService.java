@@ -7,6 +7,7 @@ import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Supplier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.ParameterizedTypeReference;
@@ -104,6 +105,34 @@ public class KeycloakAdminService {
                     .retrieve()
                     .toBodilessEntity();
             return null;
+        });
+    }
+
+    /**
+     * Devuelve el id (claim {@code sub}) del usuario del realm con ese username, si existe.
+     * Lo usa la semilla de desarrollo para mapear los usuarios ya creados en Keycloak.
+     */
+    public Optional<String> findUserIdByUsername(String username) {
+        return executeWithRetry(() -> {
+            String token = fetchServiceAccountToken();
+
+            List<Map<String, Object>> users = restClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/admin/realms/{realm}/users")
+                            .queryParam("username", username)
+                            .queryParam("exact", "true")
+                            .build(properties.realm()))
+                    .headers(h -> h.setBearerAuth(token))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<>() {});
+
+            if (users == null || users.isEmpty()) {
+                return Optional.<String>empty();
+            }
+            Object id = users.get(0).get("id");
+            return id instanceof String value && StringUtils.hasText(value)
+                    ? Optional.of(value)
+                    : Optional.<String>empty();
         });
     }
 
