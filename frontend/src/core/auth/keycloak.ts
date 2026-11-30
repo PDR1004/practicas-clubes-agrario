@@ -1,14 +1,14 @@
 import Keycloak from 'keycloak-js'
-import { KEYCLOAK_CLIENT_ID, KEYCLOAK_REALM, KEYCLOAK_URL } from '../constants/keycloak.ts'
+import { env } from '../config/env.ts'
 
 /**
  * Instancia unica del cliente. keycloak-js admite un solo init por instancia,
  * asi que el provider la comparte en lugar de crear una por render.
  */
 export const keycloak = new Keycloak({
-  url: KEYCLOAK_URL,
-  realm: KEYCLOAK_REALM,
-  clientId: KEYCLOAK_CLIENT_ID,
+  url: env.keycloakUrl,
+  realm: env.keycloakRealm,
+  clientId: env.keycloakClientId,
 })
 
 let initPromise: Promise<boolean> | null = null

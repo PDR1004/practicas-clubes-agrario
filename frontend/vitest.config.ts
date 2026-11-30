@@ -9,5 +9,13 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    // Mismos valores que .env.development. En modo test Vite no los carga, y la
+    // configuracion de la app falla a proposito si falta una variable.
+    env: {
+      VITE_KEYCLOAK_URL: 'https://clubes.local/auth',
+      VITE_KEYCLOAK_REALM: 'clubes',
+      VITE_KEYCLOAK_CLIENT_ID: 'clubes-fe',
+      VITE_API_BASE_URL: '/api',
+    },
   },
 })
