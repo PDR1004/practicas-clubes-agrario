@@ -2,6 +2,10 @@
 .env
 .env.*
 !.env.example
+# Configuracion de build del frontend: son valores publicos, sin secretos, y el build
+# de produccion los necesita dentro del contexto de Docker.
+!frontend/.env.development
+!frontend/.env.production
 *.pem
 *.key
 *.p12

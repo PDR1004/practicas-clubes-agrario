@@ -1,5 +1,6 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { keycloak } from '../auth/keycloak.ts'
+import { env } from '../config/env.ts'
 import {
   ApiError,
   isApiErrorBody,
@@ -9,8 +10,9 @@ import {
 /**
  * Base publica del contrato: Nginx reescribe /api/* a /bff/* y desde ahi al BFF
  * (docs/API-CONTRATO.md §1). El navegador nunca conoce la URL interna del servicio.
+ * El valor viene del entorno (VITE_API_BASE_URL), no del codigo.
  */
-export const API_BASE_URL = '/api'
+export const API_BASE_URL = env.apiBaseUrl
 
 /** Margen de seguridad para renovar el access token antes de que venza. */
 export const TOKEN_MIN_VALIDITY_SECONDS = 30
