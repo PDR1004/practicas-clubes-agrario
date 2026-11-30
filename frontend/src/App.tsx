@@ -1,10 +1,14 @@
-import { APP_NAME } from './core/constants/app.ts'
+import { BrowserRouter } from 'react-router-dom'
+import { BASE_PATH } from './core/constants/app.ts'
+import { AppRoutes } from './routes.tsx'
+
+/** BASE_PATH termina en `/` para los assets; el basename del router no lo lleva. */
+const ROUTER_BASENAME = BASE_PATH.replace(/\/$/, '')
 
 export default function App() {
   return (
-    <main>
-      <h1>{APP_NAME}</h1>
-      <p>Cliente web del sistema de gestion del club. En construccion.</p>
-    </main>
+    <BrowserRouter basename={ROUTER_BASENAME}>
+      <AppRoutes />
+    </BrowserRouter>
   )
 }
