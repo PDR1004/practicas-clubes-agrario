@@ -3,7 +3,6 @@ import logoUrl from '../../assets/logo-club.jpg'
 import { useAuth } from '../auth/AuthContext.tsx'
 import { HOME_PATH, navItemsFor } from '../constants/navigation.ts'
 import { APP_NAME } from '../constants/app.ts'
-import { FootballIcon } from './FootballIcon.tsx'
 import styles from './AppLayout.module.css'
 
 /**
@@ -33,7 +32,13 @@ export function AppLayout() {
               end={item.path === HOME_PATH}
               className={({ isActive }) => (isActive ? `${styles.link} ${styles.active}` : styles.link)}
             >
-              <FootballIcon className={styles.icon} />
+              {/*
+                v1 - propuesta original para mostrar al equipo: un mismo icono de pelota
+                en todas las secciones. Se conserva el componente en ./FootballIcon.tsx.
+                Para volver a esa version, descomentar el import y esta linea.
+                <FootballIcon className={styles.icon} />
+              */}
+              <item.icon className={styles.icon} aria-hidden="true" />
               <span>{item.label}</span>
             </NavLink>
           ))}
