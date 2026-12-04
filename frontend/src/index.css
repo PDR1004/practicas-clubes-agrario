@@ -3,19 +3,15 @@
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
 
-  /* Marca del club: amarillo oscuro opaco con tinta negra. */
-  --brand-yellow: #c9a227;
-  --brand-ink: #111111;
-  --brand-line: rgba(0, 0, 0, 0.22);
-  --brand-hover: rgba(0, 0, 0, 0.08);
-  --brand-active: rgba(0, 0, 0, 0.16);
+  /* Marca del club: fondo negro con el amarillo del escudo como acento. */
+  --brand-bg: #111111;
+  --brand-accent: #c9a227;
+  --brand-line: rgba(201, 162, 39, 0.35);
+  --brand-hover: rgba(201, 162, 39, 0.14);
+  --brand-active: rgba(201, 162, 39, 0.26);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-}
-
-main {
-  padding: 2rem;
 }

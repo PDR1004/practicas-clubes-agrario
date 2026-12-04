@@ -4,12 +4,13 @@
   min-height: 100vh;
 }
 
-/* Columna de marca: amarillo oscuro opaco con texto negro. */
+/* Columna de marca: fondo negro con texto amarillo. */
 .sidebar {
   display: flex;
   flex-direction: column;
-  background: var(--brand-yellow);
-  color: var(--brand-ink);
+  min-height: 0;
+  background: var(--brand-bg);
+  color: var(--brand-accent);
 }
 
 .header {
@@ -27,7 +28,7 @@
 
 .logout {
   padding: 0.35rem 0.75rem;
-  border: 1px solid var(--brand-ink);
+  border: 1px solid var(--brand-accent);
   border-radius: 0.4rem;
   background: transparent;
   color: inherit;
@@ -36,8 +37,8 @@
 }
 
 .logout:hover {
-  background: var(--brand-ink);
-  color: var(--brand-yellow);
+  background: var(--brand-accent);
+  color: var(--brand-bg);
 }
 
 .nav {
@@ -71,12 +72,16 @@
 }
 
 .main {
+  min-width: 0;
   padding: 1rem;
 }
 
 @media (min-width: 768px) {
   .shell {
     grid-template-columns: 15rem 1fr;
+    /* Una sola fila: sin esto la columna de marca se queda con la altura del
+       contenido y deja una franja vacia debajo. */
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .sidebar {
