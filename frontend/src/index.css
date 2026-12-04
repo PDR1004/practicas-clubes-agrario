@@ -2,6 +2,13 @@
   color-scheme: light dark;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
+
+  /* Marca del club: amarillo oscuro opaco con tinta negra. */
+  --brand-yellow: #c9a227;
+  --brand-ink: #111111;
+  --brand-line: rgba(0, 0, 0, 0.22);
+  --brand-hover: rgba(0, 0, 0, 0.08);
+  --brand-active: rgba(0, 0, 0, 0.16);
 }
 
 body {

@@ -1,7 +1,15 @@
 .shell {
   display: grid;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto 1fr;
   min-height: 100vh;
+}
+
+/* Columna de marca: amarillo oscuro opaco con texto negro. */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  background: var(--brand-yellow);
+  color: var(--brand-ink);
 }
 
 .header {
@@ -10,16 +18,16 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #d9d9d9;
+  border-bottom: 1px solid var(--brand-line);
 }
 
 .brand {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .logout {
   padding: 0.35rem 0.75rem;
-  border: 1px solid #b5b5b5;
+  border: 1px solid var(--brand-ink);
   border-radius: 0.4rem;
   background: transparent;
   color: inherit;
@@ -27,12 +35,17 @@
   font: inherit;
 }
 
+.logout:hover {
+  background: var(--brand-ink);
+  color: var(--brand-yellow);
+}
+
 .nav {
   display: flex;
   gap: 0.25rem;
   padding: 0.5rem 1rem;
   overflow-x: auto;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid var(--brand-line);
 }
 
 .link {
@@ -43,9 +56,18 @@
   white-space: nowrap;
 }
 
+.link:hover {
+  background: var(--brand-hover);
+}
+
 .active {
-  background: #e4efe4;
-  font-weight: 600;
+  background: var(--brand-active);
+  font-weight: 700;
+}
+
+/* En movil el escudo no entra en la barra horizontal: se muestra desde 768px. */
+.logo {
+  display: none;
 }
 
 .main {
@@ -55,28 +77,29 @@
 @media (min-width: 768px) {
   .shell {
     grid-template-columns: 15rem 1fr;
-    grid-template-rows: auto 1fr;
   }
 
-  .header {
-    grid-column: 1;
-    grid-row: 1;
-    border-right: 1px solid #d9d9d9;
+  .sidebar {
+    border-right: 1px solid var(--brand-line);
   }
 
   .nav {
-    grid-column: 1;
-    grid-row: 2;
+    flex: 1;
     flex-direction: column;
+    align-items: stretch;
     overflow-x: visible;
     overflow-y: auto;
-    border-right: 1px solid #e5e5e5;
     border-bottom: none;
   }
 
+  .logo {
+    display: block;
+    width: 7rem;
+    height: auto;
+    margin: auto auto 1.25rem;
+  }
+
   .main {
-    grid-column: 2;
-    grid-row: 1 / span 2;
     padding: 1.5rem;
   }
 }
