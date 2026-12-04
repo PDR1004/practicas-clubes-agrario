@@ -2,16 +2,18 @@
  * Login del Club Agrario Rocamora.
  * Sobrescribe el tema keycloak.v2 (PatternFly 5). Este archivo se carga despues de
  * los estilos base, asi que alcanza con redefinir las reglas necesarias.
+ *
+ * Composicion: escudo, nombre con subtitulo y formulario, todo centrado en la pantalla.
  */
 
 :root {
   --clubes-carbon: #121212;
-  --clubes-surface: #1b1b1b;
+  --clubes-surface: #1e1e1e;
   --clubes-border: #2a2a2a;
   --clubes-gold: #c9a227;
   --clubes-gold-bright: #f2c500;
   --clubes-text: #f1f1f1;
-  --clubes-muted: #b5b5b5;
+  --clubes-muted: #9e9e9e;
 }
 
 /* ---------- Fondo ---------- */
@@ -19,50 +21,60 @@
 body,
 #keycloak-bg {
   background-color: var(--clubes-carbon) !important;
-  background-image:
-    radial-gradient(circle at 18% 18%, rgba(201, 162, 39, 0.38), transparent 42%),
-    radial-gradient(circle at 82% 26%, rgba(201, 162, 39, 0.22), transparent 40%),
-    radial-gradient(circle at 50% 92%, rgba(201, 162, 39, 0.32), transparent 52%),
-    linear-gradient(160deg, #1a1608 0%, #121212 55%, #0c0c0c 100%) !important;
+  background-image: none !important;
 }
 
-/* ---------- Encabezado: escudo, titulo y subtitulo ---------- */
+/* ---------- Centrado vertical y horizontal ---------- */
+
+.pf-v5-c-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.pf-v5-c-login__container {
+  margin: 0 auto;
+}
+
+/* ---------- Encabezado: escudo, nombre y subtitulo ---------- */
 
 .pf-v5-c-login__header {
   text-align: center;
+  margin-bottom: 1.25rem;
 }
 
 #kc-header-wrapper {
+  display: block;
   color: #ffffff !important;
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
+  text-align: center;
   text-transform: uppercase;
 }
 
-/* El JPG tiene fondo negro puro, asi que se apoya sobre un disco carbon. */
+/* El PNG del escudo tiene fondo transparente: va directo, sin contenedor. */
 #kc-header-wrapper::before {
   content: '';
   display: block;
-  width: 96px;
-  height: 96px;
+  width: 120px;
+  height: 120px;
   margin: 0 auto 1rem;
-  border-radius: 50%;
-  background-color: var(--clubes-carbon);
-  background-image: url('../img/logo-club.jpg');
+  background-image: url('../img/logo-club.png');
   background-position: center;
-  background-size: 118%;
   background-repeat: no-repeat;
+  background-size: contain;
 }
 
 #kc-header-wrapper::after {
   content: 'Gestion de clubes';
   display: block;
-  margin-top: 0.4rem;
+  margin-top: 0.45rem;
   color: var(--clubes-muted);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 400;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 
@@ -70,9 +82,9 @@ body,
 
 .pf-v5-c-login__main {
   background-color: var(--clubes-surface) !important;
-  border: 1px solid var(--clubes-gold);
+  border: 1px solid var(--clubes-border);
   border-radius: 14px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
 }
 
 .pf-v5-c-login__main-header,
@@ -84,6 +96,7 @@ body,
 #kc-page-title {
   color: var(--clubes-text) !important;
   font-weight: 700;
+  text-align: center;
 }
 
 /* ---------- Campos ---------- */
@@ -96,7 +109,7 @@ body,
 }
 
 .pf-v5-c-form-control {
-  background-color: #0f0f0f !important;
+  background-color: #141414 !important;
   border: 1px solid #3a3a3a !important;
   border-radius: 8px !important;
   color: var(--clubes-text) !important;
