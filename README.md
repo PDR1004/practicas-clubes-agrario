@@ -13,11 +13,13 @@ fixture y estadísticas, y generación de documentación oficial.
 
 ## Estado del proyecto
 
-**Etapa de preparación técnica en curso.** El repositorio contiene hoy solo el andamiaje: Dockerfiles,
-Compose, configuración de Nginx y Keycloak, y la documentación. La infraestructura base (PostgreSQL,
-Keycloak y pgAdmin) levanta y está verificada; Nginx está configurado pero su servicio todavía no arranca,
-y los servicios de aplicación aún no tienen código. `docker compose up -d --build` falla en los cuatro
-hasta que exista `frontend/package.json` y `backend/*/pom.xml`. El avance está en el tablero de Jira (`KAN`).
+**Etapa 1 (preparación técnica) cerrada.** Los tres microservicios y el cliente web tienen código: el frontend
+es un SPA React + Vite + TypeScript y el backend son tres módulos Maven con Flyway, Keycloak y tests.
+`docker compose up -d --build` levanta los 7 contenedores y la verificación de cierre (`KAN-55`) quedó hecha,
+con el CI en verde sobre el frontend y los tres módulos.
+
+En curso: **etapa 2**, con las 22 historias de usuario del Bloque 1. El orden de trabajo, las dependencias y
+la trazabilidad RF → HU están en el tablero de Jira (`KAN`).
 
 ---
 
@@ -55,7 +57,7 @@ Dos bases separadas en la misma instancia: **`clubes_db`** (dominio, rol `clubes
 ```text
 .
 ├─ docs/                     Documentación del proyecto (ver tabla abajo)
-├─ frontend/                 Dockerfile del cliente web (React + Vite)
+├─ frontend/                 Cliente web React + Vite (Dockerfile, src, .env.development/.env.production)
 ├─ backend/
 │  ├─ ms-bff/                BFF (:9001, context path /bff)
 │  ├─ ms-backend/            API de dominio (:9003, /backend)
@@ -97,7 +99,8 @@ notepad .env
 ```
 
 Reemplazá las contraseñas de ejemplo. Variables: `POSTGRES_*`, `KEYCLOAK_DB*` (base y rol de
-Keycloak), `KEYCLOAK_ADMIN*` y `PGADMIN_DEFAULT_*`.
+Keycloak), `KEYCLOAK_ADMIN*`, `KEYCLOAK_ADMIN_CLIENT_ID` / `KEYCLOAK_ADMIN_CLIENT_SECRET` (cliente que usa
+`ms-backend` para administrar usuarios en Keycloak) y `PGADMIN_DEFAULT_*`.
 
 > pgAdmin rechaza dominios de uso especial como `.local`. El Compose ya lo habilita con
 > `PGADMIN_CONFIG_ALLOW_SPECIAL_EMAIL_DOMAINS`; no cambies el email sin tocar esa línea.
@@ -135,14 +138,27 @@ Opcional para el navegador: doble clic en `infra\nginx\ssl\cert.pem` → instala
 
 ```powershell
 docker compose config --quiet
-docker compose up -d --build      # todo el stack (falla hasta que exista código de aplicación)
-docker compose up -d postgres pgadmin keycloak   # solo infraestructura
+docker compose up -d --build                    # stack completo
+docker compose up -d postgres keycloak pgadmin   # solo infraestructura e identidad
 docker compose ps
 ```
 
 Para detener sin perder datos: `docker compose down`.
 
 > **Nunca `docker compose down -v`** salvo que quieras borrar la base y el realm de Keycloak. Es irreversible.
+
+### 5. Frontend en modo desarrollo (hot reload)
+
+Con el stack arriba —Keycloak es necesario para el login—:
+
+```powershell
+Set-Location .\frontend
+npm ci
+npm run dev
+```
+
+El SPA queda en <http://localhost:5173/clubes/>. El realm autoriza ese origen en `redirectUris`, así que el
+login funciona igual que en el stack.
 
 ## Accesos
 
@@ -167,12 +183,13 @@ Usuarios de desarrollo del realm (contraseña de desarrollo: `1234`, definida en
 ## Flujo de trabajo
 
 - **Conventional Commits**, en español, sin `Co-Authored-By`.
-- **Una rama corta por tarea** (`feat/kan-37-estructura-maven`) y PR revisado. Nadie empuja directo a `main`.
+- **Una rama corta por tarea** (`feat/kan-37-estructura-maven`) y PR revisado. Los PRs apuntan a la rama de
+  integración vigente (`etapa-2`); nadie empuja directo a `main`.
 - **Archivos compartidos** (`docker-compose.yml`, `ci.yml`, `pom.xml`, `.env.example`): avisar antes de tocarlos.
 - El backlog y la trazabilidad RF → HU se gestionan en **Jira, proyecto `KAN`**.
 
 ## Notas
 
-- El CI está definido pero **no puede pasar** hasta que existan `frontend/package-lock.json` y
-  `backend/*/pom.xml`: los jobs fallan en `setup-node` / `setup-java` por el caché. Está previsto en `KAN-36`.
+- El CI corre `npm ci && npm test && npm run build` en el frontend y `mvn test` en los tres módulos Maven,
+  tanto en los PRs como en los push a la rama de integración.
 - El historial de decisiones y su justificación están en [`docs/adr/`](docs/adr/README.md), no en los commits.
