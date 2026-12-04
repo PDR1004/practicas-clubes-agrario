@@ -2,6 +2,10 @@
 .env
 .env.*
 !.env.example
+# Configuracion de build del frontend: son valores publicos, sin secretos, y el build
+# de produccion los necesita dentro del contexto de Docker.
+!frontend/.env.development
+!frontend/.env.production
 *.pem
 *.key
 *.p12
@@ -12,6 +16,9 @@ secrets/
 
 # Configuración local del agente (opencode.json contiene el token de Atlassian)
 .opencode/opencode.json
+
+# Artefactos locales del agente (índice de skills, caches): no se comparten
+.atl/
 
 # Dependencias y artefactos de compilación
 **/node_modules/

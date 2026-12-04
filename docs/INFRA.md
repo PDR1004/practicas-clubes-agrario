@@ -20,7 +20,7 @@ Servicios de apoyo: **pgAdmin** (`:5050`) y la base **`keycloak_db`** en la mism
 
 ## 2. Servicios y puertos
 
-Definidos en `infra/docker-compose.yml` (proyecto Compose: `nginx-docker`).
+Definidos en `infra/docker-compose.yml` (proyecto Compose: `clubes`).
 
 | Servicio Compose | Contenedor | Puerto host → interno | Notas |
 |---|---|---|---|
@@ -32,7 +32,13 @@ Definidos en `infra/docker-compose.yml` (proyecto Compose: `nginx-docker`).
 | `keycloak` | `keycloak-server` | `8080:8080` | `KC_HTTP_RELATIVE_PATH=auth` |
 | `pgadmin` | `pgadmin4_ui` | `5050:80` | UI de administración de la base |
 
-Red interna: `nginx-docker_default`. Volumen de datos: `nginx-docker_postgres_data`.
+Red interna: `clubes_default`. Volumen de datos: `clubes_postgres_data`.
+
+**Versiones de imagen.** Todas las imágenes están fijadas a una versión explícita (`postgres:16-alpine`,
+`nginx:1.27-alpine`, `node:22-alpine`, `keycloak:26.8.2`). Nunca se usa `:latest`: una actualización silenciosa
+cambia el comportamiento del stack sin que cambie una línea de código, y ese cambio aparece en una máquina y no
+en otra. Para actualizar una imagen se cambia el pin en un PR propio y se vuelve a verificar el stack completo
+(KAN-55).
 
 ## 3. Nginx (`infra/nginx/default.conf`)
 
@@ -56,9 +62,18 @@ Red interna: `nginx-docker_default`. Volumen de datos: `nginx-docker_postgres_da
   no pisan datos existentes.
 - **Cliente del frontend:** `clubes-fe`, público, Standard Flow + PKCE.
   `redirectUris` incluyen `https://clubes.local/*` y `http://localhost:5173/*` (puerto de **Vite**).
-- **Roles:** los 5 roles canónicos
-  (`SUPERADMIN`, `ADMIN_CLUB`, `TESORERO`, `DELEGADO`, `ENTRENADOR`) definidos según `adr/0005`.
-- **Usuarios de desarrollo** del realm actual: `admin`, `admin-club`, `tesorero`, `delegado`, `entrenador` (contraseña de desarrollo `1234`).
+- **Cliente de administración:** `ms-backend-admin`, confidencial con service account, lo usa `ms-backend` para
+  crear usuarios y asignar roles. Necesita dos cosas para poder llamar a la Admin API de Keycloak 26.8+:
+  `fullScopeAllowed: true` (para que el token lleve los roles) y el client scope `kc-admin-api` como default
+  (26.8 introdujo el chequeo de audiencia de la Admin API). Si falta cualquiera de las dos, la API responde
+  `401`. Su secreto es de desarrollo y está en el propio JSON.
+- **Roles:** los 5 roles canónicos (`SUPERADMIN`, `ADMIN_CLUB`, `TESORERO`, `DELEGADO`, `ENTRENADOR`), definidos por `adr/0005`, ya están creados en `infra/keycloak/clubes-realm.json`.
+- **Usuarios de desarrollo** del realm actual (contraseña de desarrollo: `1234`, definida en `infra/keycloak/clubes-realm.json`):
+  - `admin` (SUPERADMIN, id_liga=1)
+  - `admin-club` (ADMIN_CLUB, id_club=1)
+  - `tesorero` (TESORERO, id_club=1)
+  - `delegado` (DELEGADO, id_club=1)
+  - `entrenador` (ENTRENADOR, id_club=1)
 - **Base de datos:** `keycloak_db` con rol propio `keycloak` — **no** usa `clubes_db`.
 
 ## 5. PostgreSQL
@@ -94,7 +109,11 @@ Reemplazar las contraseñas de ejemplo. Variables requeridas por el Compose:
 
 `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `KEYCLOAK_DB`, `KEYCLOAK_DB_USER`,
 `KEYCLOAK_DB_PASSWORD`, `KEYCLOAK_ADMIN`, `KEYCLOAK_ADMIN_PASSWORD`, `PGADMIN_DEFAULT_EMAIL`,
-`PGADMIN_DEFAULT_PASSWORD`.
+`PGADMIN_DEFAULT_PASSWORD`, `KEYCLOAK_ADMIN_CLIENT_ID`, `KEYCLOAK_ADMIN_CLIENT_SECRET`.
+
+`KEYCLOAK_ADMIN_CLIENT_*` son las credenciales del cliente confidencial `ms-backend-admin`, que el backend usa
+para administrar usuarios y roles del realm. El secreto de desarrollo está en
+`infra/keycloak/clubes-realm.json`.
 
 > pgAdmin rechaza dominios de uso especial (`.local`) en `PGADMIN_DEFAULT_EMAIL`. El Compose ya lo permite con
 > `PGADMIN_CONFIG_ALLOW_SPECIAL_EMAIL_DOMAINS: "['local']"`; no cambiar el valor sin cambiar esa línea.
@@ -152,14 +171,40 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Mientras no exista código de aplicación, levantar solo la base:
+Mientras todavía no exista el frontend compilado, levantar solo la base y la identidad:
 
 ```powershell
 docker compose up -d postgres pgadmin keycloak
 ```
 
-**Estado real del repositorio:** `web`, `ms-bff`, `ms-backend` y `ms-conector` **no construyen** todavía
-(faltan `package.json`, `pom.xml` y `src/`). Con lo que hay, arriba únicamente la infraestructura.
+Los servicios de aplicación ya tienen código y construyen (`ms-bff`, `ms-backend`, `ms-conector`); el frontend
+todavía no tiene `package.json` completo, así que `web` sigue siendo el único que no levanta.
+
+## 7.1 Semilla de desarrollo (perfil `seed`)
+
+La semilla **no es una migración**: vive en el perfil `seed` y no se ejecuta en un arranque normal.
+
+```powershell
+Set-Location .\infra
+docker compose run --rm -e SPRING_PROFILES_ACTIVE=seed ms-backend
+```
+
+El proceso siembra, imprime el conteo de filas y termina con código 0.
+
+Qué crea (idempotente: correrla dos veces deja el mismo estado):
+
+- Catálogo `rol` con los cinco roles canónicos — eso lo hace la migración `V3`, no el seed.
+- 1 liga, 1 club, 1 temporada activa, 2 categorías (`2010`, `2011`) y 1 `club_temporada_categoria`.
+- Un `usuario` por rol, mapeado al usuario ya existente en Keycloak, con su cargo vigente en `usuario_rol`.
+  El `SUPERADMIN` queda con alcance de liga (`id_liga`); los otros cuatro, de club (`id_club`).
+
+Requisitos:
+
+- El realm `clubes` tiene que estar importado en Keycloak (lo hace `--import-realm` en el primer arranque). Si
+  falta un usuario, la semilla aborta con un mensaje explícito.
+- `KEYCLOAK_ADMIN_CLIENT_SECRET` definido en `.env`.
+
+No crea jugadores, tutores, cuotas ni partidos: eso lo generan las historias de usuario.
 
 Parar sin perder datos:
 
@@ -183,11 +228,18 @@ docker compose down
 
 ## 9. Pendientes de infraestructura
 
-1. **Código de aplicación inexistente** — bloquea el `up --build` completo y el CI.
-2. **Roles canónicos en el realm** — ya configurados en `clubes-realm.json`.
-3. **`directAccessGrantsEnabled: true`** en el cliente público `clubes-fe`: el informe especifica Standard Flow
-   con PKCE. Habilitar el password grant en un SPA es una decisión pendiente de cerrar.
-4. **Migraciones** sin definir (Flyway / Liquibase / `ddl-auto`); ver `DB-SCHEMA.md` §7.
+1. [HECHO] **Código de aplicación** — los cuatro servicios construyen y el `up --build` completo funciona:
+   4 imágenes de aplicación y 7 contenedores verificados al cerrar la etapa 1 (`KAN-55`), con el CI en verde
+   sobre los tres módulos Maven y el frontend (`KAN-36`). Antes de esa etapa, la ausencia de código bloqueaba
+   el `up --build` completo y el CI.
+2. [HECHO] **Roles del realm** — los 5 roles canónicos ya están definidos y sin placeholders en `infra/keycloak/clubes-realm.json`.
+3. [HECHO] **`directAccessGrantsEnabled`** en `clubes-fe`: cerrado en `false`. El password grant (ROPC) queda
+   deshabilitado para que la contraseña nunca atraviese el frontend; el único camino de login es Standard Flow
+   con PKCE S256. Se habilitó además `bruteForceProtected` (5 intentos, espera incremental de 60 s hasta 15 min,
+   ventana de 12 h) porque sin password grant el realm seguía siendo atacable por el formulario de login.
+4. [HECHO] **Migraciones** — definidas en `adr/0009`: Flyway con migraciones versionadas (`V1` a `V3`) y
+   `ddl-auto: validate` en todos los entornos; ver `DB-SCHEMA.md` §7. Se aplican al arrancar `ms-backend` y
+   quedaron verificadas sobre una base limpia.
 5. **JVM del host** sin el certificado (afecta solo a ejecución desde IDE, no a contenedores).
 6. **pgAdmin puede mostrar `clubes_db` y `keycloak_db`** con el usuario `clubes`; para administrar `keycloak_db`
    hay que conectarse con el rol `keycloak` o como superusuario.

@@ -1,6 +1,6 @@
 # Club Agrario Rocamora — Contrato de la API (v1)
 
-> Fuente: §9 del informe (arquitectura BFF, error envelope), §7 (roles) y las 19 HU de §3.1.1.
+> Fuente: §9 del informe (arquitectura BFF, error envelope), §7 (roles) y las 22 HU de §3.1.1.
 >
 > **Estado: BORRADOR.** El informe define la arquitectura, el envelope de errores y los roles, pero **no**
 > define endpoints. La lista de §5 es una **propuesta derivada de las historias de usuario** para arrancar el
@@ -41,6 +41,9 @@ generación de cuotas.
 
 - El login ocurre contra Keycloak desde el frontend con **Standard Flow + PKCE S256**; el cliente `clubes-fe` es
   público y no tiene secreto (§9.6).
+- El frontend **nunca renderiza un formulario de usuario/contraseña**: redirige a Keycloak y solo recibe el
+  `code`. El password grant (`directAccessGrantsEnabled`) está deshabilitado, así que la contraseña no pasa por
+  el código de la aplicación ni por su red.
 - El frontend envía `Authorization: Bearer <access_token>` en cada request a `/api`.
 - El **BFF y `ms-backend` validan el JWT de forma independiente** como OAuth2 Resource Servers
   (`spring.security.oauth2.resourceserver.jwt.issuer-uri`), verificando firma y emisor.
@@ -90,7 +93,7 @@ El BFF estandariza todas las respuestas de error (§9.5):
 | 403 | `bff_403` | Rol insuficiente, usuario inactivo o acceso a otro club |
 | 404 | `bff_404` | Recurso inexistente |
 | 409 | `bff_409` | Choque de unicidad: CUIT, DNI+liga, `(id_fichaje, periodo)`, dorsal, recibo, **temporada activa duplicada** |
-| 422 | `bff_422` | Regla de negocio violada: RN-01 a RN-16, transición inválida |
+| 422 | `bff_422` | Regla de negocio violada: RN-01 a RN-24, transición inválida |
 | 502 | `bff_502` | `ms-backend` o `ms-conector` no responden |
 
 Regla para el agente: **ningún servicio devuelve su envelope crudo al frontend**; el BFF traduce.
@@ -203,10 +206,10 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 |---|---|---|
 | `GET` | `/notificaciones` | Avisos del usuario |
 | `PATCH` | `/notificaciones/{id}/leida` | Marcar como leída |
-| `GET` | `/api/ping` | Ping del BFF |
-| `GET` | `/api/backendping` | Ping en cascada a `ms-backend` |
-| `GET` | `/api/conectorping` | Ping en cascada a `ms-conector` |
-| `GET` | `/api/metrics/health` | Actuator (`/bff/metrics/health`) |
+| `GET` | `/ping` | Ping del BFF |
+| `GET` | `/backendping` | Ping en cascada a `ms-backend` |
+| `GET` | `/conectorping` | Ping en cascada a `ms-conector` |
+| `GET` | `/metrics/health` | Actuator del BFF (interno: `/bff/metrics/health`) |
 
 Notas de RF07:
 
@@ -237,8 +240,10 @@ Notas de RF07:
    informar cuántas se crearon y cuántas se omitieron.
 5. **Los PDF y XLSX** dependen de layouts oficiales que todavía no se conocen (preguntas 9 y 3 del
    `CONTEXTO.md` §11). El mapeo de columnas IAPSER va aislado y parametrizado.
-6. **El claim `id_club`** requiere configurar protocol mappers en Keycloak; mientras no exista, el BFF resuelve
-   el alcance por `keycloak_sub` contra la base.
+6. **Claims `id_club` e `id_liga`**: los mappers ya están definidos en el cliente `clubes-fe`
+   (claims enteros en access token, id token y userinfo; ver `infra/keycloak/clubes-realm.json`).
+   Alcance previsto del BFF: si el claim no viniera en el token, resolver el alcance por `keycloak_sub`
+   contra la base (fallback aún no implementado: el código backend no existe todavía).
 7. **Errores de negocio**: la distinción 409 (unicidad) vs 422 (regla de negocio) es convención de este
    documento; si el equipo prefiere otro mapeo, se actualiza acá primero.
 8. **Credenciales de CallMeBot sin modelo**: el envío automático necesita el número y la API key personal de cada

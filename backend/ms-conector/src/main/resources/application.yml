@@ -1,0 +1,18 @@
+server:
+  port: 9002
+  servlet:
+    context-path: /conector
+
+spring:
+  application:
+    name: ms-conector
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-components: always
+      show-details: never
