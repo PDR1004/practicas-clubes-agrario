@@ -1,8 +1,9 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import logoUrl from '../../assets/logo-club.png'
+import logoUrl from '../../assets/logo-club.jpg'
 import { useAuth } from '../auth/AuthContext.tsx'
 import { HOME_PATH, navItemsFor } from '../constants/navigation.ts'
 import { APP_NAME } from '../constants/app.ts'
+import { FootballIcon } from './FootballIcon.tsx'
 import styles from './AppLayout.module.css'
 
 /**
@@ -32,7 +33,8 @@ export function AppLayout() {
               end={item.path === HOME_PATH}
               className={({ isActive }) => (isActive ? `${styles.link} ${styles.active}` : styles.link)}
             >
-              {item.label}
+              <FootballIcon className={styles.icon} />
+              <span>{item.label}</span>
             </NavLink>
           ))}
         </nav>
@@ -41,7 +43,9 @@ export function AppLayout() {
       </div>
 
       <main className={styles.main}>
-        <Outlet />
+        <div className={styles.panel}>
+          <Outlet />
+        </div>
       </main>
     </div>
   )

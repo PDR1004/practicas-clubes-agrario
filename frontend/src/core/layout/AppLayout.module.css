@@ -4,13 +4,13 @@
   min-height: 100vh;
 }
 
-/* Columna de marca: fondo negro con texto amarillo. */
+/* Columna de marca: fondo carbon con el amarillo del escudo como acento. */
 .sidebar {
   display: flex;
   flex-direction: column;
   min-height: 0;
   background: var(--brand-bg);
-  color: var(--brand-accent);
+  color: var(--text-muted);
 }
 
 .header {
@@ -18,20 +18,33 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--brand-line);
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--surface-border);
 }
 
+/* El nombre del club queda en amarillo siempre. */
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 700;
+  color: var(--brand-accent);
+}
+
+.brand::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--brand-accent);
 }
 
 .logout {
-  padding: 0.35rem 0.75rem;
+  padding: 0.35rem 0.85rem;
   border: 1px solid var(--brand-accent);
-  border-radius: 0.4rem;
+  border-radius: 999px;
   background: transparent;
-  color: inherit;
+  color: var(--brand-accent);
   cursor: pointer;
   font: inherit;
 }
@@ -43,27 +56,48 @@
 
 .nav {
   display: flex;
-  gap: 0.25rem;
-  padding: 0.5rem 1rem;
+  gap: 0.35rem;
+  padding: 0.75rem;
   overflow-x: auto;
-  border-bottom: 1px solid var(--brand-line);
+  border-bottom: 1px solid var(--surface-border);
 }
 
+/* Cada seccion es una tarjeta: gris por defecto, amarilla cuando esta activa. */
 .link {
-  padding: 0.4rem 0.6rem;
-  border-radius: 0.4rem;
-  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  color: var(--text-muted);
   text-decoration: none;
   white-space: nowrap;
 }
 
 .link:hover {
-  background: var(--brand-hover);
+  background: var(--surface);
+  border-color: var(--surface-border);
+  color: var(--text-strong);
 }
 
 .active {
   background: var(--brand-active);
+  border-color: var(--brand-line);
+  color: var(--brand-accent);
   font-weight: 700;
+}
+
+.active:hover {
+  background: var(--brand-active);
+  border-color: var(--brand-line);
+  color: var(--brand-accent);
+}
+
+.icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
 }
 
 /* En movil el escudo no entra en la barra horizontal: se muestra desde 768px. */
@@ -76,6 +110,14 @@
   padding: 1rem;
 }
 
+/* Tarjeta de contenido: separa los datos del fondo general. */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
 @media (min-width: 768px) {
   .shell {
     grid-template-columns: 15rem 1fr;
@@ -85,7 +127,7 @@
   }
 
   .sidebar {
-    border-right: 1px solid var(--brand-line);
+    border-right: 1px solid var(--surface-border);
   }
 
   .nav {
@@ -99,12 +141,18 @@
 
   .logo {
     display: block;
-    width: 7rem;
+    width: 7.5rem;
     height: auto;
     margin: auto auto 1.25rem;
+    /* El JPG tiene fondo negro puro: screen lo funde con el carbon del sidebar. */
+    mix-blend-mode: screen;
   }
 
   .main {
     padding: 1.5rem;
+  }
+
+  .panel {
+    padding: 1.75rem;
   }
 }
