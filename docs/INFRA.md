@@ -228,13 +228,18 @@ docker compose down
 
 ## 9. Pendientes de infraestructura
 
-1. **Código de aplicación inexistente** — bloquea el `up --build` completo y el CI.
+1. [HECHO] **Código de aplicación** — los cuatro servicios construyen y el `up --build` completo funciona:
+   4 imágenes de aplicación y 7 contenedores verificados al cerrar la etapa 1 (`KAN-55`), con el CI en verde
+   sobre los tres módulos Maven y el frontend (`KAN-36`). Antes de esa etapa, la ausencia de código bloqueaba
+   el `up --build` completo y el CI.
 2. [HECHO] **Roles del realm** — los 5 roles canónicos ya están definidos y sin placeholders en `infra/keycloak/clubes-realm.json`.
 3. [HECHO] **`directAccessGrantsEnabled`** en `clubes-fe`: cerrado en `false`. El password grant (ROPC) queda
    deshabilitado para que la contraseña nunca atraviese el frontend; el único camino de login es Standard Flow
    con PKCE S256. Se habilitó además `bruteForceProtected` (5 intentos, espera incremental de 60 s hasta 15 min,
    ventana de 12 h) porque sin password grant el realm seguía siendo atacable por el formulario de login.
-4. **Migraciones** sin definir (Flyway / Liquibase / `ddl-auto`); ver `DB-SCHEMA.md` §7.
+4. [HECHO] **Migraciones** — definidas en `adr/0009`: Flyway con migraciones versionadas (`V1` a `V3`) y
+   `ddl-auto: validate` en todos los entornos; ver `DB-SCHEMA.md` §7. Se aplican al arrancar `ms-backend` y
+   quedaron verificadas sobre una base limpia.
 5. **JVM del host** sin el certificado (afecta solo a ejecución desde IDE, no a contenedores).
 6. **pgAdmin puede mostrar `clubes_db` y `keycloak_db`** con el usuario `clubes`; para administrar `keycloak_db`
    hay que conectarse con el rol `keycloak` o como superusuario.
