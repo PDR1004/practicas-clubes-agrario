@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import logoUrl from '../../assets/logo-club.svg'
+import logoUrl from '../../assets/logo-club.png'
 import { useAuth } from '../auth/AuthContext.tsx'
 import { HOME_PATH, navItemsFor } from '../constants/navigation.ts'
 import { APP_NAME } from '../constants/app.ts'
