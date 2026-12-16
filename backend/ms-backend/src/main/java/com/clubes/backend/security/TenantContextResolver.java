@@ -12,8 +12,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * Resuelve el {@link TenantContext} del usuario autenticado a partir de los claims {@code id_club}
- * e {@code id_liga} del JWT, con fallback por {@code keycloak_sub} contra la tabla {@code usuario}.
+ * Resuelve el {@link TenantContext} del usuario autenticado.
+ *
+ * <p>La fuente de verdad es la tabla {@code usuario}: se busca por {@code keycloak_sub}, se exige que
+ * el usuario exista y este activo, y el alcance ({@code id_liga} o {@code id_club}) sale de esa fila.
+ * Los claims {@code id_club} / {@code id_liga} del token se siguen validando, pero no alcanzan para
+ * aceptar la request: un usuario inactivo o sin vincular se rechaza aunque el token traiga claims.
  */
 @Component
 public class TenantContextResolver {
@@ -30,28 +34,27 @@ public class TenantContextResolver {
     public TenantContext resolve(JwtAuthenticationToken authentication) {
         Jwt jwt = authentication.getToken();
         String sub = jwt.getSubject();
+        if (!StringUtils.hasText(sub)) {
+            throw new AccessDeniedException("El token no contiene subject (sub) valido");
+        }
         Set<String> roles = extractRoles(authentication);
 
-        Integer idLiga = extractIntegerClaim(jwt, "id_liga");
-        Integer idClub = extractIntegerClaim(jwt, "id_club");
-
-        if (idLiga != null && idClub != null) {
+        Integer idLigaClaim = extractIntegerClaim(jwt, "id_liga");
+        Integer idClubClaim = extractIntegerClaim(jwt, "id_club");
+        if (idLigaClaim != null && idClubClaim != null) {
             throw new AccessDeniedException(
                     "Alcance institucional invalido: el token contiene id_liga e id_club simultaneamente");
         }
 
-        if (idLiga == null && idClub == null && StringUtils.hasText(sub)) {
-            DbTenantRecord dbRecord = findInDatabase(sub);
-            if (dbRecord != null) {
-                if (!dbRecord.activo()) {
-                    throw new AccessDeniedException("El usuario se encuentra inactivo");
-                }
-                idLiga = dbRecord.idLiga();
-                idClub = dbRecord.idClub();
-            }
+        DbTenantRecord dbRecord = findInDatabase(sub);
+        if (dbRecord == null) {
+            throw new AccessDeniedException("El usuario autenticado no esta vinculado a una institucion");
+        }
+        if (!dbRecord.activo()) {
+            throw new AccessDeniedException("El usuario se encuentra inactivo");
         }
 
-        return new TenantContext(sub, idLiga, idClub, roles);
+        return new TenantContext(sub, dbRecord.idLiga(), dbRecord.idClub(), roles);
     }
 
     private DbTenantRecord findInDatabase(String keycloakSub) {

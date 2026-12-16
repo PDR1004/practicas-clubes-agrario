@@ -62,7 +62,7 @@ public class SecurityConfig {
         TenantContextResolver tenantContextResolver = tenantContextResolverProvider.getIfAvailable();
         if (tenantContextResolver != null) {
             http.addFilterAfter(
-                    new TenantContextFilter(tenantContextResolver),
+                    new TenantContextFilter(tenantContextResolver, objectMapper),
                     BearerTokenAuthenticationFilter.class
             );
         }
