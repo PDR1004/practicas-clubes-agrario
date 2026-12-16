@@ -19,6 +19,7 @@
   `http://ms-bff:9001` (§9.4). El context path interno del BFF es `/bff`.
 - **Autenticación:** access token JWT de Keycloak como Bearer (§2).
 - **Persistencia:** solo `ms-backend` accede a PostgreSQL.
+- **Documentación viva:** `ms-backend` y `ms-bff` publican OpenAPI + Swagger UI con springdoc (`/backend/v3/api-docs`, `/bff/v3/api-docs`; ver `INFRA.md` §10). Es una ayuda para probar; el contrato de referencia sigue siendo este documento.
 
 Convenciones de representación *(propuestas, a confirmar con el equipo)*:
 

@@ -248,3 +248,24 @@ docker compose down
    el envío está marcado como *best-effort* y su fallo no debe afectar la notificación interna.
 8. **Credenciales de CallMeBot** sin almacenamiento definido (ver `DB-SCHEMA.md` §8): número y API key personal
    por delegado. Sin esa decisión, el canal automático no se puede implementar.
+
+## 10. Documentación de API (OpenAPI / Swagger UI)
+
+`ms-backend` y `ms-bff` publican su documentación OpenAPI con **springdoc-openapi** y la UI de Swagger.
+`ms-conector` no la publica.
+
+| Qué | Dónde |
+|---|---|
+| Swagger UI de `ms-backend` | `http://localhost:9003/backend/swagger-ui/index.html` |
+| OpenAPI JSON de `ms-backend` | `http://localhost:9003/backend/v3/api-docs` |
+| Swagger UI de `ms-bff` | `http://localhost:9001/bff/swagger-ui/index.html` |
+| OpenAPI JSON de `ms-bff` | `http://localhost:9001/bff/v3/api-docs` |
+
+- Las rutas de documentación quedan **sin autenticación** en `SecurityConfig` (`/v3/api-docs/**`,
+  `/swagger-ui/**`, `/swagger-ui.html`).
+- En la UI, el botón **Authorize** usa el esquema `bearerAuth`: se pega el access token de Keycloak para probar
+  los endpoints protegidos. Como el login es Authorization Code + PKCE (sin password grant), el token se copia
+  del navegador: DevTools → Network → cualquier request a `/api/...` → header `Authorization`.
+- Se apaga con `SPRINGDOC_ENABLED=false` (default `true`); sirve para no exponerla en un despliegue real.
+- El contrato de referencia sigue siendo `docs/API-CONTRATO.md`. La UI se genera desde los controllers y es una
+  ayuda para probar, no reemplaza el contrato.

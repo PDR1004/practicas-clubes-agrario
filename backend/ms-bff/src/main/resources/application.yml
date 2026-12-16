@@ -31,6 +31,12 @@ management:
       show-components: always
       show-details: never
 
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:true}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:true}
+
 clients:
   ms-backend:
     url: ${MS_BACKEND_URL:http://localhost:9003/backend}
