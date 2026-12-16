@@ -158,6 +158,31 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 | `GET/PUT` | `/usuarios/{id}/categorias` | Asignación operativa por `club_temporada_categoria` |
 | `GET` | `/auth/me` | Usuario, rol vigente y alcance resuelto |
 
+#### `GET /auth/me` — implementado en etapa 2 (HU14)
+
+- **Ruta pública:** `/api/auth/me` (BFF) → `ms-backend`: `/backend/auth/me`.
+- **Respuesta `200`:**
+
+```json
+{
+  "idUsuario": 3,
+  "username": "admin-club",
+  "nombre": "Administrador",
+  "apellido": "Club",
+  "email": "admin-club@clubes.local",
+  "rol": "ADMIN_CLUB",
+  "idLiga": null,
+  "idClub": 1,
+  "activo": true
+}
+```
+
+- `rol`: rol canónico vigente según `usuario_rol` (`fecha_fin IS NULL`), o `null` si no tiene cargo vigente.
+  La autorización de los endpoints sigue leyendo los roles del token (§2.2).
+- `idLiga` / `idClub`: alcance del tenant resuelto para el request (exactamente uno no nulo, `ck_usuario_alcance`).
+- **Errores:** `401` sin token o con token inválido; `403` si el usuario está inactivo, si su `sub` no está vinculado
+  a un registro en `usuario`, o si el token trae `id_liga` e `id_club` a la vez. Con el envelope de §3.
+
 ### 5.3 Padrón, tutores y fichajes (HU03, HU04, HU05, HU18, RF01)
 
 | Método | Ruta | Descripción |
