@@ -172,6 +172,10 @@ login funciona igual que en el stack.
 | Ping al backend | <https://clubes.local/api/backendping> |
 | Ping al conector | <https://clubes.local/api/conectorping> |
 | Health del BFF | <https://clubes.local/api/metrics/health> |
+| Swagger UI del backend | <http://localhost:9003/backend/swagger-ui/index.html> |
+| Swagger UI del BFF | <http://localhost:9001/bff/swagger-ui/index.html> |
+
+La UI de Swagger se usa con el botón **Authorize** (`bearerAuth`): se pega el access token de Keycloak. Se apaga con `SPRINGDOC_ENABLED=false`; detalle en [`docs/INFRA.md`](docs/INFRA.md) §10.
 
 Usuarios de desarrollo del realm (contraseña de desarrollo: `1234`, definida en `infra/keycloak/clubes-realm.json`):
 - `admin` (SUPERADMIN, id_liga=1)
