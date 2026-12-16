@@ -261,11 +261,26 @@ docker compose down
 | Swagger UI de `ms-bff` | `http://localhost:9001/bff/swagger-ui/index.html` |
 | OpenAPI JSON de `ms-bff` | `http://localhost:9001/bff/v3/api-docs` |
 
+**Cómo se levanta.** Swagger UI no es un servicio aparte: viaja con `ms-backend` y `ms-bff` (springdoc es una
+dependencia de cada módulo). Con el stack arriba ya está disponible:
+
+```powershell
+Set-Location .\infra
+docker compose up -d --build
+```
+
+Si el stack ya estaba corriendo y recién traés estos cambios, reconstruí solo los dos servicios:
+
+```powershell
+docker compose up -d --build ms-backend ms-bff
+```
+
 - Las rutas de documentación quedan **sin autenticación** en `SecurityConfig` (`/v3/api-docs/**`,
   `/swagger-ui/**`, `/swagger-ui.html`).
 - En la UI, el botón **Authorize** usa el esquema `bearerAuth`: se pega el access token de Keycloak para probar
-  los endpoints protegidos. Como el login es Authorization Code + PKCE (sin password grant), el token se copia
-  del navegador: DevTools → Network → cualquier request a `/api/...` → header `Authorization`.
+  los endpoints protegidos. Primero hay que loguearse en `https://clubes.local/clubes/`; como el login es
+  Authorization Code + PKCE (sin password grant), el token se copia del navegador: DevTools → Network →
+  cualquier request a `/api/...` → header `Authorization`.
 - Se apaga con `SPRINGDOC_ENABLED=false` (default `true`); sirve para no exponerla en un despliegue real.
 - El contrato de referencia sigue siendo `docs/API-CONTRATO.md`. La UI se genera desde los controllers y es una
   ayuda para probar, no reemplaza el contrato.
