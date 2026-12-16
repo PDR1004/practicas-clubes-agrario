@@ -2,10 +2,10 @@ name: CI — Verificación Frontend y Backend
 
 on:
   pull_request:
-    branches: [main, etapa-1]
-  # push solo a etapa-1: main está desactualizado y sus runs fallan por falta de código.
+    branches: [main, etapa-1, etapa-2]
+  # etapa-2 es la rama de integración vigente; etapa-1 queda como historial.
   push:
-    branches: [etapa-1]
+    branches: [etapa-1, etapa-2]
 
 jobs:
   frontend-build:
