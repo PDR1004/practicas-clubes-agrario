@@ -1,5 +1,7 @@
 package com.clubes.bff.error;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import feign.FeignException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -8,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -17,6 +20,12 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private final ObjectMapper objectMapper;
+
+    public GlobalExceptionHandler(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
 
     @ExceptionHandler({
             MethodArgumentNotValidException.class,
@@ -91,7 +100,38 @@ public class GlobalExceptionHandler {
             HttpServletRequest request,
             HttpServletResponse response
     ) {
+        HttpStatus upstreamStatus = resolveUpstreamClientError(ex);
+        if (upstreamStatus != null) {
+            return build(upstreamStatus, extractUpstreamMessage(ex, upstreamStatus), request, response);
+        }
         return build(HttpStatus.BAD_GATEWAY, "El servicio interno no se encuentra disponible", request, response);
+    }
+
+    /**
+     * Si el backend respondio con un 4xx, el BFF devuelve ese mismo status con el mensaje del backend.
+     * Un 5xx, un timeout o una caida de conexion quedan como 502.
+     */
+    private HttpStatus resolveUpstreamClientError(FeignException ex) {
+        int rawStatus = ex.status();
+        if (rawStatus < 400 || rawStatus >= 500) {
+            return null;
+        }
+        return HttpStatus.resolve(rawStatus);
+    }
+
+    private String extractUpstreamMessage(FeignException ex, HttpStatus status) {
+        try {
+            String body = ex.contentUTF8();
+            if (StringUtils.hasText(body)) {
+                JsonNode message = objectMapper.readTree(body).get("message");
+                if (message != null && message.isTextual() && StringUtils.hasText(message.asText())) {
+                    return message.asText();
+                }
+            }
+        } catch (Exception ignored) {
+            // El cuerpo no era JSON valido: se usa el motivo del status como mensaje.
+        }
+        return status.getReasonPhrase();
     }
 
     @ExceptionHandler(Exception.class)

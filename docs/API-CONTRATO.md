@@ -161,7 +161,10 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 
 #### `GET /auth/me` — implementado en etapa 2 (HU14)
 
-- **Ruta pública:** `/api/auth/me` (BFF) → `ms-backend`: `/backend/auth/me`.
+- **Ruta pública:** `/api/auth/me` (Nginx) → `/bff/auth/me` (`ms-bff`) → `/backend/auth/me` (`ms-backend`). El BFF
+  valida el JWT, propaga el `Authorization` con `FeignAuthInterceptor` y devuelve la misma respuesta. Los `4xx`
+  del backend se propagan con el mismo status y mensaje (por ejemplo, el `403` de usuario inactivo); solo una
+  caída o timeout del backend responde `502`.
 - **Respuesta `200`:**
 
 ```json
