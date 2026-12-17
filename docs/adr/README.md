@@ -34,10 +34,11 @@ Convenciones:
 | [ADR-0005](0005-roles-keycloak-alcance-db.md) | 5 roles en Keycloak y alcance por categoría en PostgreSQL | Aceptada | 2026-11-23 |
 | [ADR-0006](0006-arquitectura-bff-microservicios.md) | Arquitectura BFF + microservicios + Nginx | Aceptada | 2026-11-23 |
 | [ADR-0007](0007-frontend-react-vite.md) | Frontend React + Vite | Aceptada | 2026-11-23 |
-| [ADR-0008](0008-compose-keycloak-db-separada.md) | Docker Compose con base de Keycloak separada | Aceptada | 2026-11-23 |
+| [ADR-0008](0008-compose-keycloak-db-separada.md) | Docker Compose con base de Keycloak separada | Reemplazada | 2026-11-23 |
 | [ADR-0009](0009-migraciones-de-esquema.md) | Motor de migraciones del esquema | Aceptada | 2026-11-23 |
 | [ADR-0010](0010-notificaciones-cumpleanos-callmebot.md) | Notificaciones de cumpleaños con CallMeBot | Propuesta | 2026-11-23 |
 | [ADR-0011](0011-ciclo-de-vida-temporada.md) | Ciclo de vida de temporada | Aceptada | 2026-11-23 |
+| [ADR-0012](0012-postgresql-dedicado-keycloak.md) | PostgreSQL dedicado para Keycloak | Aceptada | 2026-12-17 |
 
 ## Referencias cruzadas
 
@@ -45,4 +46,4 @@ Convenciones:
 - `docs/DOMINIO.md` §4 traduce las decisiones a reglas de implementación.
 - `docs/DB-SCHEMA.md` §3 materializa las restricciones derivadas de ADR-0001 y ADR-0003.
 - `docs/API-CONTRATO.md` §2 deriva la autorización de ADR-0005.
-- `docs/INFRA.md` §4 y §5 reflejan ADR-0008.
+- `docs/INFRA.md` §4 y §5 reflejan ADR-0012 (antes ADR-0008).
