@@ -15,7 +15,7 @@ fixture y estadísticas, y generación de documentación oficial.
 
 **Etapa 1 (preparación técnica) cerrada.** Los tres microservicios y el cliente web tienen código: el frontend
 es un SPA React + Vite + TypeScript y el backend son tres módulos Maven con Flyway, Keycloak y tests.
-`docker compose up -d --build` levanta los 7 contenedores y la verificación de cierre (`KAN-55`) quedó hecha,
+`docker compose up -d --build` levanta los 8 contenedores y la verificación de cierre (`KAN-55`) quedó hecha,
 con el CI en verde sobre el frontend y los tres módulos.
 
 En curso: **etapa 2**, con las 22 historias de usuario del Bloque 1. El orden de trabajo, las dependencias y
@@ -33,7 +33,8 @@ la trazabilidad RF → HU están en el tablero de Jira (`KAN`).
 | API de dominio | Spring Boot 3 · Java 21 · JPA | `9003` |
 | Conector externo | Spring Boot 3 · Java 21 | `9004` → interno `9002` |
 | Identidad (IAM) | Keycloak · OAuth2 / OIDC | `8080` |
-| Base de datos | PostgreSQL 16 | `5433` |
+| Base de datos (app) | PostgreSQL 16 | `5433` |
+| Base de datos (Keycloak) | PostgreSQL 16 | interna |
 | Administración de BD | pgAdmin 4 | `5050` |
 
 ## Arquitectura
@@ -43,14 +44,14 @@ Navegador
    │ HTTPS 443 — https://clubes.local
    ▼
 Nginx ──► /clubes/ Frontend React (build estático)
-   ├────► /auth/   Keycloak  (Standard Flow + PKCE S256)
+   ├────► /auth/   Keycloak  (Standard Flow + PKCE S256) ──► PostgreSQL 16 · keycloak_db
    └────► /api/    BFF :9001 ──► ms-backend :9003 ──► PostgreSQL 16 · clubes_db
                              └─► ms-conector :9002 ──► APIs externas
 ```
 
-Dos bases separadas en la misma instancia: **`clubes_db`** (dominio, rol `clubes`) y **`keycloak_db`**
-(identidad, rol `keycloak`). Se crean solas en el primer arranque con
-`infra/postgres/init/01-create-keycloak-db.sh`.
+Keycloak tiene una instancia PostgreSQL propia (`keycloak-db`, base `keycloak_db`), separada de la base de la
+aplicación (`clubes_db`, contenedor `postgres_db`): cada una con su volumen, credenciales y healthcheck
+(`adr/0012`).
 
 ## Estructura del repositorio
 
@@ -64,7 +65,6 @@ Dos bases separadas en la misma instancia: **`clubes_db`** (dominio, rol `clubes
 │  └─ ms-conector/           Conector externo (:9002, /conector)
 ├─ infra/
 │  ├─ docker-compose.yml     Servicios, volúmenes y red
-│  ├─ postgres/init/         Creación de keycloak_db en el primer arranque
 │  ├─ nginx/                 default.conf y certificados locales (ssl/, ignorado)
 │  ├─ keycloak/              Realm exportado para --import-realm
 │  └─ .env.example           Plantilla de variables de entorno
@@ -80,7 +80,7 @@ Dos bases separadas en la misma instancia: **`clubes_db`** (dominio, rol `clubes
 | [`docs/DB-SCHEMA.md`](docs/DB-SCHEMA.md) | Mapa entidad→tabla, restricciones en DDL e invariantes |
 | [`docs/API-CONTRATO.md`](docs/API-CONTRATO.md) | Contrato HTTP, envelope de errores y accesos (borrador) |
 | [`docs/INFRA.md`](docs/INFRA.md) | Topología, puertos, Nginx, Keycloak y certificados |
-| [`docs/adr/`](docs/adr/README.md) | 11 decisiones de arquitectura con alternativas y consecuencias |
+| [`docs/adr/`](docs/adr/README.md) | 12 decisiones de arquitectura con alternativas y consecuencias |
 
 ---
 
@@ -98,8 +98,8 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-Reemplazá las contraseñas de ejemplo. Variables: `POSTGRES_*`, `KEYCLOAK_DB*` (base y rol de
-Keycloak), `KEYCLOAK_ADMIN*`, `KEYCLOAK_ADMIN_CLIENT_ID` / `KEYCLOAK_ADMIN_CLIENT_SECRET` (cliente que usa
+Reemplazá las contraseñas de ejemplo. Variables: `POSTGRES_*`, `KEYCLOAK_DB*` (base, usuario y clave del
+contenedor `keycloak-db`), `KEYCLOAK_ADMIN*`, `KEYCLOAK_ADMIN_CLIENT_ID` / `KEYCLOAK_ADMIN_CLIENT_SECRET` (cliente que usa
 `ms-backend` para administrar usuarios en Keycloak) y `PGADMIN_DEFAULT_*`.
 
 > pgAdmin rechaza dominios de uso especial como `.local`. El Compose ya lo habilita con

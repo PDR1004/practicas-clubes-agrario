@@ -11,12 +11,12 @@ Navegador
    │ HTTPS 443 — https://clubes.local
    ▼
 Nginx ──► /clubes/ Frontend React (PWA, build estático)
-   ├────► /auth/   Keycloak :8080
+   ├────► /auth/   Keycloak :8080 ──► PostgreSQL :5432 (keycloak_db)
    └────► /api/    BFF :9001 ──► ms-backend :9003 ──► PostgreSQL :5432 (clubes_db)
                             └─► ms-conector :9002 ──► APIs externas
 ```
 
-Servicios de apoyo: **pgAdmin** (`:5050`) y la base **`keycloak_db`** en la misma instancia PostgreSQL.
+Servicios de apoyo: **pgAdmin** (`:5050`) y una instancia PostgreSQL propia para Keycloak (`keycloak_db`).
 
 ## 2. Servicios y puertos
 
@@ -28,11 +28,13 @@ Definidos en `infra/docker-compose.yml` (proyecto Compose: `clubes`).
 | `ms-bff` | `ms-bff` | `9001:9001` | Context path `/bff`; sin persistencia |
 | `ms-backend` | `ms-backend` | `9003:9003` | Context path `/backend`; único con JPA |
 | `ms-conector` | `ms-conector` | `9004:9002` | Context path `/conector`; sin persistencia |
-| `postgres` | `postgres_db` | `5433:5432` | Aloja `clubes_db` y `keycloak_db` |
-| `keycloak` | `keycloak-server` | `8080:8080` | `KC_HTTP_RELATIVE_PATH=auth` |
+| `postgres` | `postgres_db` | `5433:5432` | Aloja `clubes_db` (base de la aplicación) |
+| `keycloak-db` | `keycloak_db` | — (solo red interna) | PostgreSQL propio de Keycloak (`keycloak_db`) |
+| `keycloak` | `keycloak-server` | `8080:8080` | `KC_HTTP_RELATIVE_PATH=auth`; usa `keycloak-db` |
 | `pgadmin` | `pgadmin4_ui` | `5050:80` | UI de administración de la base |
 
-Red interna: `clubes_default`. Volumen de datos: `clubes_postgres_data`.
+Red interna: `clubes_default`. Volúmenes de datos: `clubes_postgres_data` (aplicación) y `clubes_keycloak_data`
+(Keycloak).
 
 **Versiones de imagen.** Todas las imágenes están fijadas a una versión explícita (`postgres:16-alpine`,
 `nginx:1.27-alpine`, `node:22-alpine`, `keycloak:26.8.2`). Nunca se usa `:latest`: una actualización silenciosa
@@ -74,25 +76,31 @@ en otra. Para actualizar una imagen se cambia el pin en un PR propio y se vuelve
   - `tesorero` (TESORERO, id_club=1)
   - `delegado` (DELEGADO, id_club=1)
   - `entrenador` (ENTRENADOR, id_club=1)
-- **Base de datos:** `keycloak_db` con rol propio `keycloak` — **no** usa `clubes_db`.
+- **Base de datos:** instancia PostgreSQL propia, contenedor `keycloak-db` (`keycloak_db`), con usuario
+  `keycloak` — **no** comparte servidor ni datos con `clubes_db` (`adr/0012`).
 
 ## 5. PostgreSQL
 
-Dos bases en la misma instancia, con credenciales distintas:
+Dos instancias separadas, cada una con su contenedor, volumen y credenciales (`adr/0012`):
 
-| Base | Rol dueño | Uso |
-|---|---|---|
-| `clubes_db` | `clubes` (`POSTGRES_USER`) | Dominio de la aplicación |
-| `keycloak_db` | `keycloak` (`KEYCLOAK_DB_USER`) | Persistencia de Keycloak |
+| Servicio Compose | Contenedor | Base | Rol dueño | Uso |
+|---|---|---|---|---|
+| `postgres` | `postgres_db` | `clubes_db` | `clubes` (`POSTGRES_USER`) | Dominio de la aplicación |
+| `keycloak-db` | `keycloak_db` | `keycloak_db` | `keycloak` (`KEYCLOAK_DB_USER`) | Persistencia de Keycloak |
 
-El rol `keycloak` **no puede escribir en `clubes_db`** (verificado: `permission denied for schema public`).
+- `postgres` publica `5433:5432` en el host para herramientas de desarrollo; `keycloak-db` **no publica puerto**:
+  solo es alcanzable desde la red interna de Compose (`keycloak` y, si hace falta, `pgadmin`).
+- Cada instancia tiene su volumen nombrado: `clubes_postgres_data` (aplicación) y `clubes_keycloak_data`
+  (Keycloak). Si se pierde uno, el otro no se ve afectado.
+- Ambas usan `postgres:16-alpine` y el mismo healthcheck (`pg_isready`); el servicio `keycloak` depende de
+  `keycloak-db` en `healthy`.
+- Credenciales distintas: `POSTGRES_*` para la aplicación, `KEYCLOAK_DB*` para Keycloak.
 
-`keycloak_db` se crea con `infra/postgres/init/01-create-keycloak-db.sh`, que se ejecuta **solo cuando el
-volumen está vacío**. Es idempotente y cita identificadores con `format('%I')`/`%L`, así que tolera
-contraseñas con comillas.
-
-> Si el volumen ya existía antes de este cambio, la base no se crea sola: hay que borrar el volumen
-> (`docker compose down -v`, **pierde los datos**) o ejecutar el script manualmente una vez.
+> **Migración desde la versión anterior (una sola vez):** antes `keycloak_db` vivía dentro de `postgres_db`.
+> Al levantar esta versión, `keycloak-db` arranca vacío y `--import-realm` reimporta `clubes-realm.json`: los
+> `sub` de los usuarios cambian y las filas de `usuario` de `clubes_db` quedan desactualizadas. En desarrollo
+> hay que re-sembrar (o recrear los volúmenes, **pierde los datos**); en una puesta en marcha nueva no aplica.
+> Los datos viejos de `keycloak_db` que quedaron dentro del volumen de la app ya no se usan.
 
 ## 6. Dominio local y certificados
 
@@ -174,7 +182,7 @@ docker compose ps
 Mientras todavía no exista el frontend compilado, levantar solo la base y la identidad:
 
 ```powershell
-docker compose up -d postgres pgadmin keycloak
+docker compose up -d postgres keycloak-db pgadmin keycloak
 ```
 
 Los servicios de aplicación ya tienen código y construyen (`ms-bff`, `ms-backend`, `ms-conector`); el frontend
@@ -229,9 +237,9 @@ docker compose down
 ## 9. Pendientes de infraestructura
 
 1. [HECHO] **Código de aplicación** — los cuatro servicios construyen y el `up --build` completo funciona:
-   4 imágenes de aplicación y 7 contenedores verificados al cerrar la etapa 1 (`KAN-55`), con el CI en verde
-   sobre los tres módulos Maven y el frontend (`KAN-36`). Antes de esa etapa, la ausencia de código bloqueaba
-   el `up --build` completo y el CI.
+   4 imágenes de aplicación y los 7 contenedores del stack verificados al cerrar la etapa 1 (`KAN-55`; hoy son
+   8, se sumó `keycloak_db`), con el CI en verde sobre los tres módulos Maven y el frontend (`KAN-36`). Antes
+   de esa etapa, la ausencia de código bloqueaba el `up --build` completo y el CI.
 2. [HECHO] **Roles del realm** — los 5 roles canónicos ya están definidos y sin placeholders en `infra/keycloak/clubes-realm.json`.
 3. [HECHO] **`directAccessGrantsEnabled`** en `clubes-fe`: cerrado en `false`. El password grant (ROPC) queda
    deshabilitado para que la contraseña nunca atraviese el frontend; el único camino de login es Standard Flow
@@ -241,8 +249,9 @@ docker compose down
    `ddl-auto: validate` en todos los entornos; ver `DB-SCHEMA.md` §7. Se aplican al arrancar `ms-backend` y
    quedaron verificadas sobre una base limpia.
 5. **JVM del host** sin el certificado (afecta solo a ejecución desde IDE, no a contenedores).
-6. **pgAdmin puede mostrar `clubes_db` y `keycloak_db`** con el usuario `clubes`; para administrar `keycloak_db`
-   hay que conectarse con el rol `keycloak` o como superusuario.
+6. **pgAdmin** apunta solo a `postgres_db` (`clubes_db`). Para administrar la base de Keycloak hay que agregar
+   una conexión con host `keycloak-db`, puerto `5432`, base `keycloak_db` y usuario `keycloak` (alcanzable por
+   la red interna de Compose).
 7. **Salida a internet desde `ms-conector`** para el envío por CallMeBot (`api.callmebot.com`): requiere egress
    de red. El `cacerts` de las imágenes conserva las CA públicas, así que el certificado local no interfiere;
    el envío está marcado como *best-effort* y su fallo no debe afectar la notificación interna.

@@ -1,6 +1,6 @@
 # ADR-0008: Docker Compose con base de Keycloak separada
 
-- **Estado**: Aceptada
+- **Estado**: Reemplazada por [ADR-0012](0012-postgresql-dedicado-keycloak.md)
 - **Fecha**: 2026-11-23
 
 ## Contexto
