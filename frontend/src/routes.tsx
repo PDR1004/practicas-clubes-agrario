@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { CurrentUserGate } from './core/auth/CurrentUserGate.tsx'
 import { HOME_PATH, NAV_ITEMS, UNAUTHORIZED_PATH } from './core/constants/navigation.ts'
 import { ProtectedRoute } from './core/guards/ProtectedRoute.tsx'
 import { AppLayout } from './core/layout/AppLayout.tsx'
@@ -15,7 +16,9 @@ export function AppRoutes() {
         path={HOME_PATH}
         element={
           <ProtectedRoute>
-            <AppLayout />
+            <CurrentUserGate>
+              <AppLayout />
+            </CurrentUserGate>
           </ProtectedRoute>
         }
       >
