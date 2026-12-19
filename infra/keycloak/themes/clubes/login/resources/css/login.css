@@ -1,33 +1,34 @@
 @charset "UTF-8";
 /*
  * Tema de login de la plataforma "Clubes".
- * Hereda de keycloak.v2 (PatternFly 5) y define la identidad de producto, comun a
- * todos los clubes: azul tinta + acento teal. Sin escudos ni marcas de clubes.
+ * Hereda de keycloak.v2 (PatternFly 5) y define la pantalla de acceso:
+ * fondo oscuro con grilla y resplandores turquesa, panel informativo a la
+ * izquierda, tarjeta glass de login a la derecha y footer inferior.
  *
- * Escritorio (>=1024px): panel informativo a la izquierda y tarjeta de login a la
- * derecha. Tablet/mobile: una columna, panel compacto arriba y tarjeta debajo.
+ * Mobile-first: 1 columna (encabezado compacto, formulario, funcionalidades).
+ * Escritorio (>=1024px): 2 columnas + footer.
  */
 
 :root {
-  --clubes-bg: #0b1220;
-  --clubes-surface: #111a2b;
-  --clubes-field: #0d1626;
-  --clubes-border: #1f2a3d;
-  --clubes-border-strong: #2c3b55;
-  --clubes-border-hover: #3a4c6a;
+  --clubes-bg: #070b14;
+  --clubes-surface: rgba(13, 19, 33, 0.82);
+  --clubes-field: rgba(7, 11, 20, 0.56);
+  --clubes-border: rgba(148, 163, 184, 0.14);
+  --clubes-border-strong: rgba(148, 163, 184, 0.24);
   --clubes-accent: #2dd4bf;
+  --clubes-accent-deep: #14b8a6;
   --clubes-accent-strong: #5eead4;
   --clubes-accent-ink: #04231f;
-  --clubes-accent-soft: rgba(45, 212, 191, 0.10);
-  --clubes-accent-border: rgba(45, 212, 191, 0.24);
-  --clubes-focus-ring: rgba(45, 212, 191, 0.30);
-  --clubes-text: #e6edf7;
+  --clubes-text: #f1f5f9;
+  --clubes-text-strong: #f8fafc;
   --clubes-muted: #94a3b8;
-  --clubes-danger: #ff9c97;
-  --clubes-danger-bg: rgba(248, 113, 113, 0.13);
+  --clubes-subtle: #7c8ca3;
+  --clubes-danger: #fca5a5;
+  --clubes-danger-bg: rgba(248, 113, 113, 0.12);
+  --clubes-focus-ring: rgba(45, 212, 191, 0.2);
 }
 
-/* ---------- Fondo ---------- */
+/* ---------- Base ---------- */
 
 html,
 body,
@@ -35,308 +36,666 @@ body#keycloak-bg {
   background-color: var(--clubes-bg) !important;
   color: var(--clubes-text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.login-pf body#keycloak-bg {
+.login-pf body#keycloak-bg,
+body#keycloak-bg {
+  background-color: var(--clubes-bg) !important;
   background-image:
-    radial-gradient(46rem 32rem at 20% -10%, rgba(45, 212, 191, 0.14), transparent 60%) !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: cover !important;
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
+  background-size: 56px 56px !important;
+  background-position: center top !important;
   background-attachment: scroll !important;
+  min-height: 100vh;
 }
 
-/* ---------- Layout general (mobile-first, una columna) ---------- */
+.clubes-page,
+.clubes-page *,
+.clubes-page *::before,
+.clubes-page *::after {
+  box-sizing: border-box;
+}
 
-.pf-v5-c-login {
+.clubes-page {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
   padding:
-    max(1.25rem, env(safe-area-inset-top))
+    max(1.5rem, env(safe-area-inset-top))
     max(1rem, env(safe-area-inset-right))
     max(1.25rem, env(safe-area-inset-bottom))
     max(1rem, env(safe-area-inset-left));
+  color: var(--clubes-text);
 }
 
-.pf-v5-c-login__container {
+.clubes-page::before,
+.clubes-page::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.clubes-page::before {
+  width: 44rem;
+  height: 44rem;
+  top: -20rem;
+  left: -16rem;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.2) 0%, rgba(20, 184, 166, 0.06) 40%, transparent 68%);
+}
+
+.clubes-page::after {
+  width: 46rem;
+  height: 46rem;
+  right: -18rem;
+  bottom: -24rem;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.15) 0%, rgba(45, 212, 191, 0.05) 40%, transparent 68%);
+}
+
+.clubes-shell {
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.clubes-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "header"
-    "main";
-  row-gap: 1.5rem;
-  width: 100%;
-  max-width: 30rem;
-  margin: 0;
-  padding: 0;
+    "hero"
+    "auth"
+    "extras";
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.clubes-hero {
+  grid-area: hero;
+  min-width: 0;
+}
+
+.clubes-auth {
+  grid-area: auth;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.clubes-extras {
+  grid-area: extras;
+  min-width: 0;
 }
 
 /* ---------- Panel informativo ---------- */
 
-.pf-v5-c-login__header {
-  grid-area: header;
-  margin: 0;
-  padding: 0;
-  text-align: center;
-}
-
-#kc-header-wrapper {
+.clubes-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  color: var(--clubes-text) !important;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.7rem;
 }
 
-.clubes-marca {
-  display: block;
-  flex: 0 0 auto;
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
-.clubes-marca svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 6px 16px rgba(13, 148, 136, 0.32));
-}
-
-.clubes-nombre {
-  color: var(--clubes-text);
-  font-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.5rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.015em;
-}
-
-.clubes-titulo {
-  margin: 1.1rem 0 0;
-  color: var(--clubes-text);
-  font-size: clamp(1.5rem, 1.22rem + 1.35vw, 2.35rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-.clubes-titulo span {
-  display: block;
-}
-
-.clubes-frase {
-  margin: 0.6rem 0 0;
-  color: var(--clubes-accent-strong);
-  font-size: clamp(0.98rem, 0.92rem + 0.35vw, 1.2rem);
-  font-weight: 600;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-.clubes-descripcion {
-  max-width: 32rem;
-  margin: 0.55rem auto 0;
-  color: var(--clubes-muted);
-  font-size: clamp(0.875rem, 0.85rem + 0.18vw, 0.95rem);
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-
-.clubes-capacidades {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  align-items: flex-start;
-  width: fit-content;
-  max-width: 100%;
-  margin: 1.1rem auto 0;
-  padding: 0;
-}
-
-.clubes-capacidades li {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--clubes-text);
-  font-size: clamp(0.875rem, 0.84rem + 0.18vw, 0.95rem);
-  line-height: 1.3;
-  text-align: left;
-}
-
-.clubes-capacidad-icono {
+.clubes-brand-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--clubes-accent-border);
-  border-radius: 8px;
-  background-color: var(--clubes-accent-soft);
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  border-radius: 0.75rem;
+  background-color: rgba(45, 212, 191, 0.08);
+  color: var(--clubes-accent);
+  box-shadow: 0 8px 24px rgba(20, 184, 166, 0.1);
+}
+
+.clubes-brand-icon svg {
+  display: block;
+  width: 1.45rem;
+  height: 1.45rem;
+}
+
+.clubes-brand-name {
+  color: var(--clubes-text-strong);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.clubes-brand-dot {
   color: var(--clubes-accent);
 }
 
-.clubes-capacidad-icono svg {
+.clubes-brand-pill {
+  padding: 0.22rem 0.55rem;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 0.4rem;
+  color: var(--clubes-muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.clubes-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: clamp(1.5rem, 4vw, 2.75rem) 0 0;
+  color: var(--clubes-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.clubes-eyebrow-dot {
   display: block;
-  width: 1rem;
-  height: 1rem;
+  flex: 0 0 auto;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background-color: var(--clubes-accent);
+  box-shadow: 0 0 0 0.22rem rgba(45, 212, 191, 0.12);
 }
 
-/* ---------- Tarjeta ---------- */
+.clubes-headline {
+  margin: 1rem 0 0;
+  color: var(--clubes-text-strong);
+  font-size: clamp(1.7rem, 1.15rem + 1.55vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
 
-.pf-v5-c-login__main {
-  grid-area: main;
+.clubes-headline > span {
+  display: block;
+}
+
+.clubes-accent {
+  color: var(--clubes-accent);
+}
+
+.clubes-subtitle {
+  margin: 0.9rem 0 0;
+  color: var(--clubes-accent);
+  font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.08rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.clubes-lead {
+  max-width: 30rem;
+  margin: 0.7rem 0 0;
+  color: var(--clubes-muted);
+  font-size: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* ---------- Funcionalidades y cierre ---------- */
+
+.clubes-features {
+  list-style: none;
+  max-width: 30rem;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.08);
+}
+
+.clubes-feature {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+}
+
+.clubes-feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid rgba(45, 212, 191, 0.2);
+  border-radius: 0.65rem;
+  background-color: rgba(45, 212, 191, 0.07);
+  color: var(--clubes-accent);
+}
+
+.clubes-feature-icon svg {
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.clubes-feature-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.clubes-feature-title {
+  color: var(--clubes-text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.clubes-feature-text {
+  color: var(--clubes-muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.clubes-feature-arrow {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding-left: 0.5rem;
+  color: #475569;
+}
+
+.clubes-feature-arrow svg {
+  display: block;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.clubes-closing {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.6rem 0 0;
+  color: var(--clubes-muted);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.clubes-closing-line {
+  display: block;
+  flex: 0 0 auto;
+  width: 1.35rem;
+  height: 1.5px;
+  border-radius: 999px;
+  background-color: var(--clubes-accent-deep);
+}
+
+/* ---------- Tarjeta de login ---------- */
+
+.clubes-card {
+  display: block;
   width: 100%;
-  margin: 0;
-  background-color: var(--clubes-surface) !important;
-  border: 1px solid var(--clubes-border);
-  border-radius: 16px;
-  box-shadow: 0 24px 60px rgba(2, 8, 20, 0.55);
+  max-width: 25rem;
+  margin-inline: auto;
   overflow: hidden;
+  border: 1px solid var(--clubes-border);
+  border-radius: 1rem;
+  background-color: var(--clubes-surface);
+  box-shadow: 0 24px 60px rgba(2, 6, 16, 0.55);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 
-.pf-v5-c-login__main-header {
-  background-color: var(--clubes-surface) !important;
-  border-top: 4px solid var(--clubes-accent);
-  padding: 1.15rem 1.25rem 0.8rem !important;
+.clubes-card-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.5rem 1.5rem 0;
 }
 
-#kc-page-title {
+.clubes-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: 1.2rem;
+  border: 1px solid rgba(45, 212, 191, 0.24);
+  border-radius: 0.65rem;
+  background-color: rgba(45, 212, 191, 0.07);
+  color: var(--clubes-accent);
+}
+
+.clubes-card-icon svg {
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.clubes-card-title {
   margin: 0;
-  color: var(--clubes-text) !important;
-  font-size: 1.3rem;
+  color: var(--clubes-text-strong);
+  font-size: 1.55rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
-.pf-v5-c-login__main-body {
-  background-color: transparent !important;
-  padding: 1.15rem 1.25rem 1.35rem !important;
+.clubes-card-subtitle {
+  margin: 0.55rem 0 0;
+  color: var(--clubes-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.clubes-card-head .pf-v5-c-login__main-header-utilities {
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.clubes-card-body {
+  padding: 1.35rem 1.5rem 0;
 }
 
 /* ---------- Formulario ---------- */
 
-.pf-v5-c-form__label,
-.pf-v5-c-form__label-text,
-.pf-v5-c-form__helper-text,
-.pf-v5-c-check__label {
-  color: var(--clubes-muted) !important;
+.clubes-form-group + .clubes-form-group {
+  margin-top: 0.95rem;
 }
 
-.pf-v5-c-form__label-text {
-  font-size: 0.85rem;
+.clubes-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: #e2e8f0;
+  font-size: 0.78rem;
   font-weight: 600;
+  line-height: 1.2;
 }
 
-.pf-v5-c-form-control {
-  min-height: 2.75rem;
+.clubes-field {
+  position: relative;
+  display: block;
+}
+
+.clubes-field .pf-v5-c-form-control {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 0.625rem !important;
   background-color: var(--clubes-field) !important;
-  border: 1px solid var(--clubes-border-strong) !important;
-  border-radius: 8px !important;
   color: var(--clubes-text) !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
-.pf-v5-c-form-control > input {
-  height: 2.625rem;
-  padding-block: 0.55rem;
-  background-color: transparent !important;
-  color: var(--clubes-text) !important;
-  font-size: 1rem !important;
-  line-height: 1.35;
+.clubes-field .pf-v5-c-form-control:hover {
+  border-color: rgba(148, 163, 184, 0.32) !important;
 }
 
-.pf-v5-c-form-control > input::placeholder {
-  color: var(--clubes-muted) !important;
-}
-
-.pf-v5-c-form-control > input:focus {
-  outline: none;
-}
-
-.pf-v5-c-form-control:hover {
-  border-color: var(--clubes-border-hover) !important;
-}
-
-.pf-v5-c-form-control:focus-within {
+.clubes-field .pf-v5-c-form-control:focus-within {
   border-color: var(--clubes-accent) !important;
+  background-color: rgba(7, 11, 20, 0.74) !important;
   box-shadow: 0 0 0 3px var(--clubes-focus-ring) !important;
 }
 
-.pf-v5-c-form-control.pf-m-error {
+.clubes-field .pf-v5-c-form-control.pf-m-error {
   border-color: #f87171 !important;
 }
 
-.pf-v5-c-form-control.pf-m-error:focus-within {
-  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25) !important;
+.clubes-field .pf-v5-c-form-control.pf-m-error:focus-within {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2) !important;
 }
 
-.pf-v5-c-form-control > input:-webkit-autofill {
+.clubes-card .clubes-field .pf-v5-c-form-control > input {
+  display: block;
+  width: 100%;
+  height: 2.875rem;
+  min-height: 2.875rem;
+  padding: 0 0.9rem 0 2.65rem;
+  border: 0 !important;
+  background-color: transparent !important;
+  color: var(--clubes-text) !important;
+  font-family: inherit;
+  font-size: 1rem !important;
+  line-height: 1.4;
+  outline: none;
+}
+
+.clubes-card .clubes-field-password .pf-v5-c-form-control > input {
+  padding-right: 3rem;
+}
+
+.clubes-field .pf-v5-c-form-control > input::placeholder {
+  color: #5b6b82;
+  opacity: 1;
+}
+
+.clubes-field .pf-v5-c-form-control > input:-webkit-autofill {
   -webkit-text-fill-color: var(--clubes-text);
-  -webkit-box-shadow: 0 0 0 1000px var(--clubes-field) inset;
+  -webkit-box-shadow: 0 0 0 1000px #0d1626 inset;
   caret-color: var(--clubes-text);
 }
 
-.pf-v5-c-input-group .pf-v5-c-form-control {
-  border-top-right-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
+.clubes-field-icon {
+  position: absolute;
+  top: 50%;
+  left: 0.95rem;
+  z-index: 1;
+  display: inline-flex;
+  transform: translateY(-50%);
+  color: var(--clubes-subtle);
+  pointer-events: none;
 }
 
-#password-show-password,
-.pf-v5-c-button.pf-m-control {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  background-color: var(--clubes-field) !important;
-  border: 1px solid var(--clubes-border-strong) !important;
-  border-left: 0 !important;
-  border-radius: 0 8px 8px 0 !important;
-  color: var(--clubes-muted) !important;
+.clubes-field-icon svg {
+  display: block;
+  width: 1.05rem;
+  height: 1.05rem;
 }
 
-#password-show-password:hover,
-.pf-v5-c-button.pf-m-control:hover {
-  border-color: var(--clubes-accent) !important;
-  color: var(--clubes-text) !important;
+.clubes-eye-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.125rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--clubes-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* ---------- Boton principal, carga y enlaces ---------- */
-
-#kc-login,
-.pf-v5-c-button.pf-m-primary {
-  min-height: 2.875rem;
-  background-color: var(--clubes-accent) !important;
-  border: none !important;
-  border-radius: 999px !important;
-  color: var(--clubes-accent-ink) !important;
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+.clubes-eye-toggle:hover {
+  background-color: rgba(148, 163, 184, 0.08);
+  color: var(--clubes-text);
 }
 
-#kc-login:hover,
-#kc-login:focus,
-.pf-v5-c-button.pf-m-primary:hover,
-.pf-v5-c-button.pf-m-primary:focus {
-  background-color: var(--clubes-accent-strong) !important;
-  color: var(--clubes-accent-ink) !important;
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.32);
+.clubes-eye-toggle:focus-visible {
+  outline: 2px solid var(--clubes-accent-strong);
+  outline-offset: 1px;
 }
 
-#kc-login:focus-visible,
-#password-show-password:focus-visible,
-a:focus-visible,
-.pf-v5-c-button:focus-visible {
-  outline: 2px solid var(--clubes-accent-strong) !important;
+.clubes-eye {
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.clubes-eye-show {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+}
+
+.clubes-eye-hide {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 3 18 18'/%3E%3Cpath d='M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.2 4.2'/%3E%3Cpath d='M6.6 6.7A17.4 17.4 0 0 0 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.9-.8'/%3E%3Cpath d='M9.9 9.9a3 3 0 0 0 4.2 4.2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 3 18 18'/%3E%3Cpath d='M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.8 17.8 0 0 1-3.2 4.2'/%3E%3Cpath d='M6.6 6.7A17.4 17.4 0 0 0 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.9-.8'/%3E%3Cpath d='M9.9 9.9a3 3 0 0 0 4.2 4.2'/%3E%3C/svg%3E");
+}
+
+.clubes-field-error {
+  min-height: 0;
+}
+
+.clubes-field-error:not(:empty) {
+  margin-top: 0.4rem;
+}
+
+.clubes-field-error .kc-feedback-text {
+  display: block;
+  color: var(--clubes-danger) !important;
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.clubes-form-aux {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.95rem;
+  font-size: 0.74rem;
+}
+
+.clubes-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  color: var(--clubes-muted);
+  font-size: 0.74rem;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+}
+
+.clubes-checkbox-input {
+  display: inline-grid;
+  place-content: center;
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 0.25rem;
+  background-color: rgba(7, 11, 20, 0.56);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.clubes-checkbox-input::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  background-color: var(--clubes-accent-ink);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0);
+  transition: transform 0.12s ease;
+}
+
+.clubes-checkbox-input:hover {
+  border-color: var(--clubes-accent);
+}
+
+.clubes-checkbox-input:checked {
+  border-color: var(--clubes-accent);
+  background-color: var(--clubes-accent);
+}
+
+.clubes-checkbox-input:checked::before {
+  transform: scale(1);
+}
+
+.clubes-checkbox-input:focus-visible {
+  outline: 2px solid var(--clubes-accent-strong);
   outline-offset: 2px;
 }
 
+.clubes-forgot-link {
+  margin-left: auto;
+  color: var(--clubes-accent);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.clubes-forgot-link:hover {
+  color: var(--clubes-accent-strong);
+  text-decoration: underline;
+}
+
+.clubes-form-actions {
+  margin-top: 1.15rem;
+}
+
+.clubes-submit,
+#kc-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, #2dd4bf 0%, #14b8a6 100%);
+  color: var(--clubes-accent-ink) !important;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(20, 184, 166, 0.22);
+  transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.clubes-submit:hover,
+#kc-login:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 12px 30px rgba(20, 184, 166, 0.3);
+}
+
+.clubes-submit:focus-visible,
+#kc-login:focus-visible {
+  outline: 2px solid var(--clubes-accent-strong);
+  outline-offset: 2px;
+}
+
+.clubes-submit:disabled,
 #kc-login:disabled {
-  opacity: 0.85;
+  opacity: 0.82;
   cursor: progress;
+}
+
+.clubes-submit-arrow {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
 }
 
 #kc-login:disabled::after {
@@ -345,7 +704,7 @@ a:focus-visible,
   display: inline-block;
   width: 0.95rem;
   height: 0.95rem;
-  margin-inline-start: 0.55rem;
+  margin-inline-start: 0.35rem;
   vertical-align: middle;
   border: 2px solid rgba(4, 35, 31, 0.3);
   border-top-color: var(--clubes-accent-ink);
@@ -359,195 +718,330 @@ a:focus-visible,
   }
 }
 
-a,
-.pf-v5-c-button.pf-m-link {
-  color: var(--clubes-accent) !important;
-}
+/* ---------- Errores y alertas ---------- */
 
-a:hover,
-.pf-v5-c-button.pf-m-link:hover {
-  color: var(--clubes-accent-strong) !important;
-}
-
-/* ---------- Mensajes de error ---------- */
-
-.pf-v5-c-alert.pf-m-danger {
+.clubes-card .pf-v5-c-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(248, 113, 113, 0.35) !important;
+  border-radius: 0.6rem;
   background-color: var(--clubes-danger-bg) !important;
-  border: 1px solid rgba(248, 113, 113, 0.45);
-  border-radius: 10px;
   color: var(--clubes-danger) !important;
 }
 
-.pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__title,
-.pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon {
+.clubes-card .pf-v5-c-alert__title,
+.clubes-card .pf-v5-c-alert__icon {
   color: var(--clubes-danger) !important;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
-.pf-v5-c-form__helper-text.pf-m-error,
-.kc-feedback-text {
+.clubes-card .pf-v5-c-form__helper-text,
+.clubes-card .pf-v5-c-helper-text {
+  margin-top: 0.4rem;
   color: var(--clubes-danger) !important;
+  font-size: 0.74rem;
+  line-height: 1.35;
 }
 
-#kc-info-wrapper,
-.pf-v5-c-login__main-footer,
-.pf-v5-c-login__main-footer-band {
+/* ---------- Pie de tarjeta y ayuda ---------- */
+
+.clubes-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1.35rem;
+  padding: 1rem 1.5rem 1.35rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  color: var(--clubes-subtle);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.clubes-card-foot svg {
+  display: block;
+  flex: 0 0 auto;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.clubes-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 1.2rem 0 0;
+  color: var(--clubes-subtle);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.clubes-help > svg {
+  display: block;
+  flex: 0 0 auto;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.clubes-help-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #cbd5e1;
+}
+
+.clubes-help-action svg {
+  display: block;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/* ---------- Footer ---------- */
+
+.clubes-footer {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.clubes-footer-line {
+  height: 1px;
+  background-color: rgba(148, 163, 184, 0.12);
+}
+
+.clubes-footer-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.15rem;
+  color: var(--clubes-subtle);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.clubes-footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.clubes-footer-dot {
+  display: block;
+  flex: 0 0 auto;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background-color: var(--clubes-accent);
+}
+
+/* ---------- Enlaces y foco general ---------- */
+
+.clubes-card a {
+  color: var(--clubes-accent);
+}
+
+.clubes-card a:hover {
+  color: var(--clubes-accent-strong);
+}
+
+.clubes-card a:focus-visible,
+.clubes-card button:focus-visible,
+.clubes-footer a:focus-visible {
+  outline: 2px solid var(--clubes-accent-strong);
+  outline-offset: 2px;
+}
+
+/* ---------- Formularios de otros flujos de Keycloak (base keycloak.v2) ---------- */
+
+.clubes-card .pf-v5-c-form__group {
+  margin-bottom: 1rem;
+}
+
+.clubes-card .pf-v5-c-form__group-label {
+  margin-bottom: 0.35rem !important;
+  padding: 0 !important;
+}
+
+.clubes-card .pf-v5-c-form__label {
+  display: inline-block;
+}
+
+.clubes-card .pf-v5-c-form__label-text {
+  color: #e2e8f0 !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.clubes-card .pf-v5-c-form-control {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 0.625rem !important;
+  background-color: var(--clubes-field) !important;
+  color: var(--clubes-text) !important;
+}
+
+.clubes-card .pf-v5-c-form-control:focus-within {
+  border-color: var(--clubes-accent) !important;
+  box-shadow: 0 0 0 3px var(--clubes-focus-ring) !important;
+}
+
+.clubes-card .pf-v5-c-form-control > input {
+  display: block;
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0 0.9rem;
+  border: 0 !important;
   background-color: transparent !important;
+  color: var(--clubes-text) !important;
+  font-family: inherit;
+  font-size: 1rem !important;
+  outline: none;
+}
+
+.clubes-card .pf-v5-c-input-group {
+  display: flex;
+  align-items: stretch;
+}
+
+.clubes-card .pf-v5-c-input-group .pf-v5-c-form-control {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.clubes-card .pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+  min-width: 2.75rem;
+  min-height: 3rem;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-left: 0 !important;
+  border-radius: 0 0.625rem 0.625rem 0 !important;
+  background-color: var(--clubes-field) !important;
   color: var(--clubes-muted) !important;
 }
 
-/* ---------- Escritorio: panel a la izquierda, tarjeta a la derecha ---------- */
+.clubes-card .pf-v5-c-button.pf-m-primary {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, #2dd4bf 0%, #14b8a6 100%);
+  color: var(--clubes-accent-ink) !important;
+  font-weight: 800;
+}
+
+.clubes-card .pf-v5-c-button.pf-m-link,
+.clubes-card .pf-v5-c-button.pf-m-secondary {
+  color: var(--clubes-accent) !important;
+}
+
+.clubes-card .pf-v5-c-login__main-footer {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+}
+
+.clubes-card .pf-v5-c-login__main-footer:empty {
+  display: none;
+}
+
+.clubes-card .pf-v5-c-login__main-footer-band {
+  background: transparent !important;
+  color: var(--clubes-muted) !important;
+  font-size: 0.78rem;
+}
+
+.clubes-card .pf-v5-c-check__label,
+.clubes-card .pf-v5-c-form__helper-text {
+  color: var(--clubes-muted) !important;
+}
+
+/* ---------- Escritorio: 2 columnas + footer ---------- */
 
 @media (min-width: 1024px) {
-  .pf-v5-c-login {
+  .clubes-page {
     padding:
-      max(2rem, env(safe-area-inset-top))
+      max(clamp(2.5rem, 4.5vw, 4rem), env(safe-area-inset-top))
       max(2rem, env(safe-area-inset-right))
-      max(2rem, env(safe-area-inset-bottom))
+      max(clamp(1.5rem, 3vw, 2.5rem), env(safe-area-inset-bottom))
       max(2rem, env(safe-area-inset-left));
   }
 
-  .login-pf body#keycloak-bg {
-    background-image:
-      repeating-linear-gradient(115deg, rgba(230, 237, 247, 0.03) 0 1px, transparent 1px 88px),
-      radial-gradient(52rem 34rem at 8% -8%, rgba(45, 212, 191, 0.16), transparent 60%),
-      radial-gradient(46rem 32rem at 102% 108%, rgba(56, 189, 248, 0.12), transparent 60%) !important;
-    background-attachment: fixed !important;
+  .clubes-shell {
+    max-width: 62rem;
   }
 
-  .pf-v5-c-login__container {
+  .clubes-layout {
     grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
-    grid-template-areas: "header main";
-    column-gap: clamp(2.5rem, 4vw, 4.5rem);
-    row-gap: 0;
-    align-items: center;
-    max-width: 64rem;
+    grid-template-areas:
+      "hero auth"
+      "extras auth";
+    column-gap: clamp(2.5rem, 6vw, 5rem);
+    row-gap: 2.25rem;
+    align-items: start;
   }
 
-  .pf-v5-c-login__header {
-    text-align: left;
-  }
-
-  #kc-header-wrapper {
-    justify-content: flex-start;
-    gap: 0.8rem;
-  }
-
-  .clubes-marca {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-
-  .clubes-titulo {
-    margin-top: 1.35rem;
-  }
-
-  .clubes-frase {
-    margin-top: 0.75rem;
-  }
-
-  .clubes-descripcion {
-    max-width: 34rem;
+  .clubes-card {
     margin-inline: 0;
   }
 
-  .clubes-capacidades {
-    gap: 0.65rem;
-    margin: 1.6rem 0 0;
-  }
-
-  .clubes-capacidad-icono {
-    width: 2rem;
-    height: 2rem;
-  }
-
-  .clubes-capacidad-icono svg {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
-
-  .pf-v5-c-login__main-header {
-    padding: 1.5rem 1.5rem 1rem !important;
-  }
-
-  .pf-v5-c-login__main-body {
-    padding: 1.25rem 1.5rem 1.5rem !important;
-  }
-}
-
-/* ---------- Pantallas grandes: composicion centrada sin separar en exceso ---------- */
-
-@media (min-width: 1600px) {
-  .pf-v5-c-login__container {
-    max-width: 70rem;
-    column-gap: 5rem;
-  }
-
-  .clubes-titulo {
-    font-size: 2.5rem;
-  }
-
-  .clubes-descripcion {
-    max-width: 38rem;
+  .clubes-auth {
+    align-self: start;
   }
 }
 
 /* ---------- Pantallas chicas: compactar sin perder legibilidad ---------- */
 
-@media (max-width: 380px) {
-  .pf-v5-c-login {
-    padding-block: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
+@media (max-width: 420px) {
+  .clubes-page {
+    padding-block: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
   }
 
-  .pf-v5-c-login__container {
-    row-gap: 1.15rem;
+  .clubes-layout {
+    gap: 1.35rem;
   }
 
-  .clubes-titulo {
-    margin-top: 0.85rem;
+  .clubes-card-head {
+    padding: 1.2rem 1.2rem 0;
   }
 
-  .clubes-frase {
-    margin-top: 0.5rem;
+  .clubes-card-body {
+    padding: 1.15rem 1.2rem 0;
   }
 
-  .clubes-descripcion {
-    margin-top: 0.45rem;
-    line-height: 1.5;
+  .clubes-card-foot {
+    padding: 0.9rem 1.2rem 1.2rem;
   }
 
-  .clubes-capacidades {
-    gap: 0.45rem;
-    margin-top: 0.9rem;
+  .clubes-card-title {
+    font-size: 1.4rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .clubes-brand-pill {
+    font-size: 0.63rem;
   }
 
-  .clubes-capacidad-icono {
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 7px;
-  }
-
-  .clubes-capacidad-icono svg {
-    width: 0.95rem;
-    height: 0.95rem;
-  }
-
-  .pf-v5-c-login__main-header {
-    padding: 1.05rem 1.05rem 0.75rem !important;
-  }
-
-  .pf-v5-c-login__main-body {
-    padding: 1.05rem 1.05rem 1.2rem !important;
-  }
-
-  #kc-page-title {
-    font-size: 1.2rem;
+  .clubes-eyebrow {
+    letter-spacing: 0.12em;
   }
 }
 
 /* ---------- Accesibilidad: menos movimiento ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .pf-v5-c-form-control {
+  .clubes-field .pf-v5-c-form-control,
+  .clubes-submit,
+  #kc-login {
     transition: none;
   }
 
