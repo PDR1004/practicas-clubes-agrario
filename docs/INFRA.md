@@ -80,10 +80,11 @@ en otra. Para actualizar una imagen se cambia el pin en un PR propio y se vuelve
   `keycloak` — **no** comparte servidor ni datos con `clubes_db` (`adr/0012`).
 - **Tema de login:** `clubes` en `infra/keycloak/themes/clubes/login/` — identidad **de producto**, común a todos
   los clubes (sin escudos ni referencias a un club). `theme.properties` hereda de `keycloak.v2`; `template.ftl` es
-  la copia de `keycloak.v2` 26.8.2 con el header reemplazado (marca geométrica, `Clubes`, tagline y tres
-  capacidades); `resources/css/login.css` define la paleta de producto (azul tinta `#0b1220`, superficies
-  `#111a2b`, acento teal `#2dd4bf`), panel de producto a la izquierda y tarjeta a la derecha en escritorio, una
-  columna en mobile. La identidad del club se resuelve **después** de autenticar (`adr/0013`). Se monta
+  la copia de `keycloak.v2` 26.8.2 con el header reemplazado (marca geométrica, `Clubes`, título «Sistema de
+  Gestión Integral de Clubes», frase «Gestioná tu club desde un solo lugar.», descripción y tres capacidades con
+  íconos) y `viewport-fit=cover`; `resources/css/login.css` define la paleta de producto (azul tinta `#0b1220`,
+  superficies `#111a2b`, acento teal `#2dd4bf`) y el layout responsive: 2 columnas desde 1024 px, 1 columna en
+  tablet/mobile, `env(safe-area-inset-*)`, controles táctiles de 44 px e inputs de 16 px. La identidad del club se resuelve **después** de autenticar (`adr/0013`). Se monta
   `./keycloak/themes:/opt/keycloak/themes:ro` y se activa con `loginTheme: "clubes"`; `displayName: "Clubes"` es
   el nombre visible y el del `<title>`. `internationalizationEnabled` + `supportedLocales: ["es"]` +
   `defaultLocale: "es"` lo muestran en español. **Si el realm ya estaba importado**, el JSON no se reimporta:

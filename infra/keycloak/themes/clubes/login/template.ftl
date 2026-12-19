@@ -31,7 +31,7 @@
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta name="color-scheme" content="light${darkMode?then(' dark', '')}">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <#if properties.meta?has_content>
         <#list properties.meta?split(' ') as meta>
@@ -171,11 +171,39 @@
         </span>
         <span class="clubes-nombre">${kcSanitize(msg("loginTitleHtml",(realm.displayNameHtml!'')))?no_esc}</span>
       </div>
-      <p class="clubes-tagline">Gestión de clubes y competiciones</p>
+      <p class="clubes-titulo"><span>Sistema de Gestión</span> <span>Integral de Clubes</span></p>
+      <p class="clubes-frase">Gestioná tu club desde un solo lugar.</p>
+      <p class="clubes-descripcion">Una plataforma centralizada para organizar, administrar y gestionar la actividad diaria de tu institución.</p>
       <ul class="clubes-capacidades">
-        <li>Padrón y fichajes</li>
-        <li>Cuotas y cobranzas</li>
-        <li>Fixture y documentación</li>
+        <li>
+          <span class="clubes-capacidad-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </span>
+          <span>Jugadores y fichajes.</span>
+        </li>
+        <li>
+          <span class="clubes-capacidad-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+              <path d="M2 10h20"/>
+            </svg>
+          </span>
+          <span>Cuotas, pagos y cobranzas.</span>
+        </li>
+        <li>
+          <span class="clubes-capacidad-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/>
+              <path d="M16 2.5v4M8 2.5v4M3 9.5h18"/>
+            </svg>
+          </span>
+          <span>Partidos, fixture y competencias.</span>
+        </li>
       </ul>
     </header>
     <main class="${properties.kcLoginMain!}">

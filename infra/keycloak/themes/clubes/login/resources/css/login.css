@@ -4,8 +4,8 @@
  * Hereda de keycloak.v2 (PatternFly 5) y define la identidad de producto, comun a
  * todos los clubes: azul tinta + acento teal. Sin escudos ni marcas de clubes.
  *
- * Escritorio: panel de producto a la izquierda y tarjeta de login a la derecha.
- * Mobile: panel arriba centrado y tarjeta abajo.
+ * Escritorio (>=1024px): panel informativo a la izquierda y tarjeta de login a la
+ * derecha. Tablet/mobile: una columna, panel compacto arriba y tarjeta debajo.
  */
 
 :root {
@@ -14,9 +14,13 @@
   --clubes-field: #0d1626;
   --clubes-border: #1f2a3d;
   --clubes-border-strong: #2c3b55;
+  --clubes-border-hover: #3a4c6a;
   --clubes-accent: #2dd4bf;
   --clubes-accent-strong: #5eead4;
   --clubes-accent-ink: #04231f;
+  --clubes-accent-soft: rgba(45, 212, 191, 0.10);
+  --clubes-accent-border: rgba(45, 212, 191, 0.24);
+  --clubes-focus-ring: rgba(45, 212, 191, 0.30);
   --clubes-text: #e6edf7;
   --clubes-muted: #94a3b8;
   --clubes-danger: #ff9c97;
@@ -35,71 +39,122 @@ body#keycloak-bg {
 
 .login-pf body#keycloak-bg {
   background-image:
-    repeating-linear-gradient(115deg, rgba(230, 237, 247, 0.03) 0 1px, transparent 1px 88px),
-    radial-gradient(52rem 34rem at 8% -8%, rgba(45, 212, 191, 0.16), transparent 60%),
-    radial-gradient(46rem 32rem at 102% 108%, rgba(56, 189, 248, 0.12), transparent 60%) !important;
+    radial-gradient(46rem 32rem at 20% -10%, rgba(45, 212, 191, 0.14), transparent 60%) !important;
   background-repeat: no-repeat !important;
   background-position: center !important;
   background-size: cover !important;
-  background-attachment: fixed !important;
+  background-attachment: scroll !important;
 }
 
-/* ---------- Panel de producto: marca, nombre, tagline y capacidades ---------- */
+/* ---------- Layout general (mobile-first, una columna) ---------- */
 
 .pf-v5-c-login {
-  padding-block: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(1.25rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
 }
 
+.pf-v5-c-login__container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "header"
+    "main";
+  row-gap: 1.5rem;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- Panel informativo ---------- */
+
 .pf-v5-c-login__header {
+  grid-area: header;
+  margin: 0;
+  padding: 0;
   text-align: center;
-  padding-inline: 1rem;
 }
 
 #kc-header-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.85rem;
+  gap: 0.65rem;
   color: var(--clubes-text) !important;
 }
 
 .clubes-marca {
   display: block;
   flex: 0 0 auto;
-  width: 56px;
-  height: 56px;
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
 .clubes-marca svg {
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 8px 22px rgba(13, 148, 136, 0.35));
+  filter: drop-shadow(0 6px 16px rgba(13, 148, 136, 0.32));
 }
 
 .clubes-nombre {
   color: var(--clubes-text);
-  font-size: 2.05rem;
-  font-weight: 800;
+  font-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.5rem);
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 
-.clubes-tagline {
-  margin: 1rem 0 0;
+.clubes-titulo {
+  margin: 1.1rem 0 0;
+  color: var(--clubes-text);
+  font-size: clamp(1.5rem, 1.22rem + 1.35vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.clubes-titulo span {
+  display: block;
+}
+
+.clubes-frase {
+  margin: 0.6rem 0 0;
+  color: var(--clubes-accent-strong);
+  font-size: clamp(0.98rem, 0.92rem + 0.35vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.clubes-descripcion {
+  max-width: 32rem;
+  margin: 0.55rem auto 0;
   color: var(--clubes-muted);
-  font-size: 0.95rem;
-  line-height: 1.4;
+  font-size: clamp(0.875rem, 0.85rem + 0.18vw, 0.95rem);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .clubes-capacidades {
   list-style: none;
-  margin: 1.6rem 0 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  align-items: center;
+  gap: 0.55rem;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.1rem auto 0;
+  padding: 0;
 }
 
 .clubes-capacidades li {
@@ -107,23 +162,36 @@ body#keycloak-bg {
   align-items: center;
   gap: 0.6rem;
   color: var(--clubes-text);
-  font-size: 0.95rem;
+  font-size: clamp(0.875rem, 0.84rem + 0.18vw, 0.95rem);
   line-height: 1.3;
+  text-align: left;
 }
 
-.clubes-capacidades li::before {
-  content: '';
+.clubes-capacidad-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--clubes-accent-border);
+  border-radius: 8px;
+  background-color: var(--clubes-accent-soft);
+  color: var(--clubes-accent);
+}
+
+.clubes-capacidad-icono svg {
   display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--clubes-accent);
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18);
+  width: 1rem;
+  height: 1rem;
 }
 
 /* ---------- Tarjeta ---------- */
 
 .pf-v5-c-login__main {
+  grid-area: main;
+  width: 100%;
+  margin: 0;
   background-color: var(--clubes-surface) !important;
   border: 1px solid var(--clubes-border);
   border-radius: 16px;
@@ -134,19 +202,20 @@ body#keycloak-bg {
 .pf-v5-c-login__main-header {
   background-color: var(--clubes-surface) !important;
   border-top: 4px solid var(--clubes-accent);
-  padding: 1.5rem 1.5rem 1rem !important;
+  padding: 1.15rem 1.25rem 0.8rem !important;
 }
 
 #kc-page-title {
+  margin: 0;
   color: var(--clubes-text) !important;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .pf-v5-c-login__main-body {
   background-color: transparent !important;
-  padding: 1.25rem 1.5rem 1.5rem !important;
+  padding: 1.15rem 1.25rem 1.35rem !important;
 }
 
 /* ---------- Formulario ---------- */
@@ -164,29 +233,46 @@ body#keycloak-bg {
 }
 
 .pf-v5-c-form-control {
+  min-height: 2.75rem;
   background-color: var(--clubes-field) !important;
   border: 1px solid var(--clubes-border-strong) !important;
   border-radius: 8px !important;
   color: var(--clubes-text) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pf-v5-c-form-control > input {
+  height: 2.625rem;
+  padding-block: 0.55rem;
   background-color: transparent !important;
   color: var(--clubes-text) !important;
+  font-size: 1rem !important;
+  line-height: 1.35;
 }
 
 .pf-v5-c-form-control > input::placeholder {
   color: var(--clubes-muted) !important;
 }
 
-.pf-v5-c-form-control:focus-within,
+.pf-v5-c-form-control > input:focus {
+  outline: none;
+}
+
 .pf-v5-c-form-control:hover {
+  border-color: var(--clubes-border-hover) !important;
+}
+
+.pf-v5-c-form-control:focus-within {
   border-color: var(--clubes-accent) !important;
-  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.28);
+  box-shadow: 0 0 0 3px var(--clubes-focus-ring) !important;
 }
 
 .pf-v5-c-form-control.pf-m-error {
   border-color: #f87171 !important;
+}
+
+.pf-v5-c-form-control.pf-m-error:focus-within {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25) !important;
 }
 
 .pf-v5-c-form-control > input:-webkit-autofill {
@@ -202,6 +288,8 @@ body#keycloak-bg {
 
 #password-show-password,
 .pf-v5-c-button.pf-m-control {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   background-color: var(--clubes-field) !important;
   border: 1px solid var(--clubes-border-strong) !important;
   border-left: 0 !important;
@@ -219,11 +307,12 @@ body#keycloak-bg {
 
 #kc-login,
 .pf-v5-c-button.pf-m-primary {
-  min-height: 2.9rem;
+  min-height: 2.875rem;
   background-color: var(--clubes-accent) !important;
   border: none !important;
   border-radius: 999px !important;
   color: var(--clubes-accent-ink) !important;
+  font-size: 1rem;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
@@ -235,6 +324,14 @@ body#keycloak-bg {
   background-color: var(--clubes-accent-strong) !important;
   color: var(--clubes-accent-ink) !important;
   box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.32);
+}
+
+#kc-login:focus-visible,
+#password-show-password:focus-visible,
+a:focus-visible,
+.pf-v5-c-button:focus-visible {
+  outline: 2px solid var(--clubes-accent-strong) !important;
+  outline-offset: 2px;
 }
 
 #kc-login:disabled {
@@ -298,70 +395,163 @@ a:hover,
   color: var(--clubes-muted) !important;
 }
 
-/* ---------- Escritorio: panel de producto a la izquierda, tarjeta a la derecha ---------- */
+/* ---------- Escritorio: panel a la izquierda, tarjeta a la derecha ---------- */
 
 @media (min-width: 1024px) {
   .pf-v5-c-login {
-    align-items: center;
+    padding:
+      max(2rem, env(safe-area-inset-top))
+      max(2rem, env(safe-area-inset-right))
+      max(2rem, env(safe-area-inset-bottom))
+      max(2rem, env(safe-area-inset-left));
+  }
+
+  .login-pf body#keycloak-bg {
+    background-image:
+      repeating-linear-gradient(115deg, rgba(230, 237, 247, 0.03) 0 1px, transparent 1px 88px),
+      radial-gradient(52rem 34rem at 8% -8%, rgba(45, 212, 191, 0.16), transparent 60%),
+      radial-gradient(46rem 32rem at 102% 108%, rgba(56, 189, 248, 0.12), transparent 60%) !important;
+    background-attachment: fixed !important;
   }
 
   .pf-v5-c-login__container {
-    display: grid;
-    grid-template-columns: minmax(0, 30rem) minmax(0, 25rem);
+    grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
     grid-template-areas: "header main";
-    column-gap: 4.5rem;
+    column-gap: clamp(2.5rem, 4vw, 4.5rem);
     row-gap: 0;
     align-items: center;
-    justify-content: center;
-    width: 100%;
-    max-width: 66rem;
-    padding-inline: 2.5rem;
+    max-width: 64rem;
   }
 
   .pf-v5-c-login__header {
-    grid-area: header;
     text-align: left;
-    padding-inline: 0;
-    margin-block-start: 0;
-  }
-
-  .pf-v5-c-login__main {
-    grid-area: main;
-    align-self: center;
-    margin-block-end: 0;
   }
 
   #kc-header-wrapper {
     justify-content: flex-start;
+    gap: 0.8rem;
   }
 
   .clubes-marca {
-    width: 64px;
-    height: 64px;
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
-  .clubes-nombre {
-    font-size: 2.45rem;
+  .clubes-titulo {
+    margin-top: 1.35rem;
+  }
+
+  .clubes-frase {
+    margin-top: 0.75rem;
+  }
+
+  .clubes-descripcion {
+    max-width: 34rem;
+    margin-inline: 0;
   }
 
   .clubes-capacidades {
-    align-items: flex-start;
+    gap: 0.65rem;
+    margin: 1.6rem 0 0;
+  }
+
+  .clubes-capacidad-icono {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .clubes-capacidad-icono svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .pf-v5-c-login__main-header {
+    padding: 1.5rem 1.5rem 1rem !important;
+  }
+
+  .pf-v5-c-login__main-body {
+    padding: 1.25rem 1.5rem 1.5rem !important;
   }
 }
 
-/* ---------- Mobile: una columna ---------- */
+/* ---------- Pantallas grandes: composicion centrada sin separar en exceso ---------- */
 
-@media (max-width: 1023px) {
+@media (min-width: 1600px) {
   .pf-v5-c-login__container {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "header" "main";
-    row-gap: 2rem;
-    width: 100%;
-    max-width: 30rem;
-    padding-inline: 1rem;
+    max-width: 70rem;
+    column-gap: 5rem;
   }
 
-  .pf-v5-c-login__main {
-    margin-block-end: 0;
+  .clubes-titulo {
+    font-size: 2.5rem;
+  }
+
+  .clubes-descripcion {
+    max-width: 38rem;
+  }
+}
+
+/* ---------- Pantallas chicas: compactar sin perder legibilidad ---------- */
+
+@media (max-width: 380px) {
+  .pf-v5-c-login {
+    padding-block: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .pf-v5-c-login__container {
+    row-gap: 1.15rem;
+  }
+
+  .clubes-titulo {
+    margin-top: 0.85rem;
+  }
+
+  .clubes-frase {
+    margin-top: 0.5rem;
+  }
+
+  .clubes-descripcion {
+    margin-top: 0.45rem;
+    line-height: 1.5;
+  }
+
+  .clubes-capacidades {
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+  }
+
+  .clubes-capacidad-icono {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 7px;
+  }
+
+  .clubes-capacidad-icono svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .pf-v5-c-login__main-header {
+    padding: 1.05rem 1.05rem 0.75rem !important;
+  }
+
+  .pf-v5-c-login__main-body {
+    padding: 1.05rem 1.05rem 1.2rem !important;
+  }
+
+  #kc-page-title {
+    font-size: 1.2rem;
+  }
+}
+
+/* ---------- Accesibilidad: menos movimiento ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-v5-c-form-control {
+    transition: none;
+  }
+
+  #kc-login:disabled::after {
+    animation: none;
   }
 }
