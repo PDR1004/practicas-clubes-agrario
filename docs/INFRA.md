@@ -78,16 +78,18 @@ en otra. Para actualizar una imagen se cambia el pin en un PR propio y se vuelve
   - `entrenador` (ENTRENADOR, id_club=1)
 - **Base de datos:** instancia PostgreSQL propia, contenedor `keycloak-db` (`keycloak_db`), con usuario
   `keycloak` — **no** comparte servidor ni datos con `clubes_db` (`adr/0012`).
-- **Tema de login:** `clubes` en `infra/keycloak/themes/clubes/login/` — identidad **de producto**, común a todos
-  los clubes. `theme.properties` hereda de `keycloak.v2`; `template.ftl` (base `keycloak.v2` 26.8.2) arma el layout
-  de dos columnas (panel informativo + tarjeta glass) con footer, `viewport-fit=cover`, `<title>` «Acceder | Clubes»
-  y favicon SVG (`resources/img/favicon.svg`); `login.ftl` sobreescribe el formulario conservando action/names,
-  con íconos embebidos, «Recordarme» (si `realm.rememberMe`) y «¿Olvidaste tu contraseña?» condicional a
-  `realm.resetPasswordAllowed`; `messages/messages_es.properties` ajusta textos («Recordarme»); `login.css` define
-  la paleta oscura con grilla y resplandores turquesa (`#070b14`, `#2dd4bf`, `#14b8a6`), 2 columnas desde 1024 px,
-  1 columna mobile-first (encabezado, formulario, funcionalidades), `env(safe-area-inset-*)`, controles de 44 px e
-  inputs de 16 px. La identidad del club se resuelve **después** de autenticar (`adr/0013`). El frontend React usa el
-  mismo ícono en `frontend/public/favicon.svg` + `<link rel="icon">` en `frontend/index.html`. Se monta
+- **Tema de login:** `clubes` en `infra/keycloak/themes/clubes/login/` — réplica del login de referencia (repo
+  Lovable) con identidad de producto. `theme.properties` hereda de `keycloak.v2`; `template.ftl` (base
+  `keycloak.v2` 26.8.2) arma el layout de dos columnas (panel de valor + tarjeta glass) con footer,
+  `viewport-fit=cover`, `<title>` «Acceder | Clubes», favicon SVG exacto (`resources/img/favicon.svg`) y carga de
+  Inter desde Google Fonts (`preconnect` + stylesheet en el `<head>`); `login.ftl` sobreescribe el formulario
+  conservando action/names, con íconos Lucide embebidos, «Recordarme» (si `realm.rememberMe`) y «¿Olvidaste tu
+  contraseña?» condicional a `realm.resetPasswordAllowed`; `messages/messages_es.properties` ajusta textos;
+  `login.css` usa los tokens oklch del repo (`--background`, `--primary`, `--primary-deep`, `--card`, `--border`,
+  `--input`), layout 55/45 (1220 px desde 1500 px), tablet 761–1050 px en 2 columnas reducidas y mobile ≤760 px
+  con marca compacta, acceso y luego propuesta de valor. La identidad del club se resuelve **después** de
+  autenticar (`adr/0013`). El frontend React usa el mismo ícono en `frontend/public/favicon.svg` +
+  `<link rel="icon">` en `frontend/index.html`. Se monta
   `./keycloak/themes:/opt/keycloak/themes:ro` y se activa con `loginTheme: "clubes"`; `displayName: "Clubes"` es el
   nombre visible de la marca y `rememberMe: true` habilita el checkbox (el login conserva su flujo). `internationalizationEnabled` + `supportedLocales: ["es"]` +
   `defaultLocale: "es"` lo muestran en español. **Si el realm ya estaba importado**, el JSON no se reimporta:
