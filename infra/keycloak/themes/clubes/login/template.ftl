@@ -40,9 +40,6 @@
     </#if>
     <title><#if pageId == "login">Acceder | Clubes<#else>${title!}</#if></title>
     <link rel="icon" type="image/svg+xml" href="${url.resourcesPath}/img/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&display=swap" />
     <#if themeResources?? && themeResources.stylesCommon?has_content>
         <@themeResourceTags.renderStyles themeResources.stylesCommon url.resourcesCommonPath />
     <#elseif properties.stylesCommon?has_content>
@@ -148,130 +145,82 @@
 </head>
 
 <body id="keycloak-bg" class="${properties.kcBodyClass!}" data-page-id="login-${pageId}">
-<div class="login-page">
-  <div class="background-grid" aria-hidden="true"></div>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
-  <main class="login-layout">
-    <div class="mobile-brand">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="none">
-            <rect x="8" y="5" width="24" height="30" rx="5" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M8 20h24M16 5v5h8V5M16 35v-5h8v5" stroke="currentColor" stroke-width="1.5"/>
-            <circle cx="20" cy="20" r="5" stroke="currentColor" stroke-width="1.5"/>
-          </svg>
-        </span>
-        <span class="brand-name">${kcSanitize(msg("loginTitleHtml",(realm.displayNameHtml!'')))?no_esc}<span class="brand-dot">.</span></span>
-        <span class="brand-badge">Gestión Deportiva</span>
-      </div>
-    </div>
-    <section class="value-section" aria-labelledby="value-title">
-      <div class="desktop-brand">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 40 40" fill="none">
-              <rect x="8" y="5" width="24" height="30" rx="5" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M8 20h24M16 5v5h8V5M16 35v-5h8v5" stroke="currentColor" stroke-width="1.5"/>
-              <circle cx="20" cy="20" r="5" stroke="currentColor" stroke-width="1.5"/>
+<div class="clubes-page">
+  <div class="clubes-shell">
+    <div class="clubes-layout">
+      <header id="kc-header" class="clubes-hero">
+        <div class="clubes-brand">
+          <span class="clubes-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="3" width="14" height="22" rx="2.5"/>
+              <path d="M7 14h14"/>
+              <circle cx="14" cy="14" r="2.8"/>
+              <path d="M11 3v3h6V3"/>
+              <path d="M11 25v-3h6v3"/>
             </svg>
           </span>
-          <span class="brand-name">${kcSanitize(msg("loginTitleHtml",(realm.displayNameHtml!'')))?no_esc}<span class="brand-dot">.</span></span>
-          <span class="brand-badge">Gestión Deportiva</span>
+          <span class="clubes-brand-name">${kcSanitize(msg("loginTitleHtml",(realm.displayNameHtml!'')))?no_esc}<span class="clubes-brand-dot">.</span></span>
+          <span class="clubes-brand-pill">Gestión Deportiva</span>
         </div>
-      </div>
-      <div class="value-copy">
-        <div class="eyebrow"><span aria-hidden="true"></span>MENOS ADMINISTRACIÓN. MÁS DEPORTE.</div>
-        <h1 id="value-title">Sistema de Gestión<br class="desktop-break" /> Integral de <span>Clubes</span></h1>
-        <p class="value-subtitle">Gestioná tu club desde un solo lugar.</p>
-        <p class="value-description">Todo lo que tu institución necesita para organizarse,<br class="desktop-break" /> crecer y enfocarse en lo que importa: el deporte.</p>
-      </div>
-      <div class="benefits">
-        <div class="benefit">
-          <div class="benefit-icon" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 21a8 8 0 0 0-16 0"/>
-              <circle cx="10" cy="8" r="5"/>
-              <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>
-            </svg>
-          </div>
-          <div>
-            <h2>Jugadores y fichajes</h2>
-            <p>Cada jugador, siempre al día.</p>
-          </div>
-          <svg class="benefit-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"/>
-            <path d="m12 5 7 7-7 7"/>
-          </svg>
-        </div>
-        <div class="benefit">
-          <div class="benefit-icon" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="20" height="14" x="2" y="5" rx="2"/>
-              <line x1="2" x2="22" y1="10" y2="10"/>
-            </svg>
-          </div>
-          <div>
-            <h2>Cuotas, pagos y cobranzas</h2>
-            <p>Las cuentas claras, sin esfuerzo.</p>
-          </div>
-          <svg class="benefit-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"/>
-            <path d="m12 5 7 7-7 7"/>
-          </svg>
-        </div>
-        <div class="benefit">
-          <div class="benefit-icon" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8 2v4"/>
-              <path d="M16 2v4"/>
-              <rect width="18" height="18" x="3" y="4" rx="2"/>
-              <path d="M3 10h18"/>
-              <path d="M8 14h.01"/>
-              <path d="M12 14h.01"/>
-              <path d="M16 14h.01"/>
-              <path d="M8 18h.01"/>
-              <path d="M12 18h.01"/>
-              <path d="M16 18h.01"/>
-            </svg>
-          </div>
-          <div>
-            <h2>Partidos, fixture y competencias</h2>
-            <p>Tu calendario, todo bajo control.</p>
-          </div>
-          <svg class="benefit-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"/>
-            <path d="m12 5 7 7-7 7"/>
-          </svg>
-        </div>
-      </div>
-      <div class="value-bottom"><span class="small-line" aria-hidden="true"></span>Tu club, mejor conectado.</div>
-    </section>
-    <section class="access-section" aria-labelledby="kc-page-title">
-      <div class="login-card">
-        <div class="access-icon" aria-hidden="true">
-          <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="16" r="1"/>
-            <rect x="3" y="10" width="18" height="12" rx="2"/>
-            <path d="M7 10V7a5 5 0 0 1 10 0v3"/>
-          </svg>
-        </div>
-        <div class="form-heading">
-          <h2 id="kc-page-title"><#nested "header"></h2>
-          <#if pageId == "login">
-            <p>Ingresá con tus credenciales institucionales.</p>
-          </#if>
-          <#if realm.internationalizationEnabled  && locale.supported?size gt 1>
-          <div class="login-locale">
-            <select aria-label="${msg("languages")}" id="login-select-toggle" onchange="if (this.value) window.location.href=this.value">
+        <p class="clubes-eyebrow"><span class="clubes-eyebrow-dot" aria-hidden="true"></span>MENOS ADMINISTRACIÓN. MÁS DEPORTE.</p>
+        <p class="clubes-headline"><span>Sistema de Gestión</span> <span>Integral de <span class="clubes-accent">Clubes</span></span></p>
+        <p class="clubes-subtitle">Gestioná tu club desde un solo lugar.</p>
+        <p class="clubes-lead">Todo lo que tu institución necesita para organizarse, crecer y enfocarse en lo que importa: el deporte.</p>
+      </header>
+      <div class="clubes-auth">
+        <main class="clubes-card">
+          <div class="clubes-card-head">
+            <span class="clubes-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/>
+                <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+                <circle cx="12" cy="15.7" r="1.1"/>
+              </svg>
+            </span>
+            <h1 class="clubes-card-title" id="kc-page-title"><#nested "header"></h1>
+            <#if pageId == "login">
+              <p class="clubes-card-subtitle">Ingresá con tus credenciales institucionales.</p>
+            </#if>
+            <#if realm.internationalizationEnabled  && locale.supported?size gt 1>
+        <div class="${properties.kcLoginMainHeaderUtilities!}">
+          <div class="${properties.kcInputClass!}">
+            <select
+              aria-label="${msg("languages")}"
+              id="login-select-toggle"
+              onchange="if (this.value) window.location.href=this.value"
+            >
               <#list locale.supported?sort_by("label") as l>
-                <option value="${l.url}" ${(l.languageTag == locale.currentLanguageTag)?then('selected','')}>${l.label}</option>
+                <option
+                  value="${l.url}"
+                  ${(l.languageTag == locale.currentLanguageTag)?then('selected','')}
+                >
+                  ${l.label}
+                </option>
               </#list>
             </select>
+            <span class="${properties.kcFormControlUtilClass}">
+              <span class="${properties.kcFormControlToggleIcon!}">
+                <svg
+                  class="pf-v5-svg"
+                  viewBox="0 0 320 512"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  role="img"
+                  width="1em"
+                  height="1em"
+                >
+                  <path
+                    d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"
+                  >
+                  </path>
+                </svg>
+              </span>
+            </span>
           </div>
-          </#if>
         </div>
-
+        </#if>
+      </div>
+      <div class="clubes-card-body">
         <#if !(auth?has_content && auth.showUsername() && !auth.showResetCredentials())>
             <#if displayRequiredFields>
                 <div class="${properties.kcContentWrapperClass!}">
@@ -339,82 +288,121 @@
           </form>
         </#if>
 
-        <div class="${properties.kcLoginMainFooter!}">
-            <#nested "socialProviders">
+          <div class="${properties.kcLoginMainFooter!}">
+              <#nested "socialProviders">
 
-            <#if displayInfo>
-                <div id="kc-info" class="${properties.kcLoginMainFooterBand!} ${properties.kcFormClass}">
-                    <div id="kc-info-wrapper" class="${properties.kcLoginMainFooterBandItem!}">
-                        <#nested "info">
-                    </div>
-                </div>
-            </#if>
-        </div>
+              <#if displayInfo>
+                  <div id="kc-info" class="${properties.kcLoginMainFooterBand!} ${properties.kcFormClass}">
+                      <div id="kc-info-wrapper" class="${properties.kcLoginMainFooterBandItem!}">
+                          <#nested "info">
+                      </div>
+                  </div>
+              </#if>
+          </div>
+      </div>
 
         <div class="${properties.kcLoginMainFooter!}">
             <@loginFooter.content/>
         </div>
-
-        <div class="card-divider" aria-hidden="true"></div>
-        <div class="institution-note">
-          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
-            <path d="m9 12 2 2 4-4"/>
+          <div class="clubes-card-foot">
+            <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.8 4.1-1.4 7-5.4 7-9.8V6l-7-3Z"/>
+              <path d="m9.2 12.2 1.9 1.9 3.7-4"/>
+            </svg>
+            <span>Acceso exclusivo para tu institución</span>
+          </div>
+        </main>
+        <p class="clubes-help">
+          <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.6 9.2a2.5 2.5 0 1 1 3.9 2.1c-.9.6-1.5 1.1-1.5 2.2"/>
+            <circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/>
           </svg>
-          <span>Acceso exclusivo para tu institución</span>
-        </div>
+          <span>¿Necesitás ayuda?</span>
+          <span class="clubes-help-action">Contactá a tu administrador
+            <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </span>
+        </p>
       </div>
-      <div class="access-help">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-          <path d="M12 17h.01"/>
-        </svg>
-        <span>¿Necesitás ayuda?</span>
-        <span class="access-help-action">Contactá a tu administrador
-          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"/>
-            <path d="m12 5 7 7-7 7"/>
-          </svg>
-        </span>
+      <div class="clubes-extras">
+        <ul class="clubes-features">
+          <li class="clubes-feature">
+            <span class="clubes-feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </span>
+            <span class="clubes-feature-copy">
+              <span class="clubes-feature-title">Jugadores y fichajes</span>
+              <span class="clubes-feature-text">Cada jugador, siempre al día.</span>
+            </span>
+            <span class="clubes-feature-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </span>
+          </li>
+          <li class="clubes-feature">
+            <span class="clubes-feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+                <path d="M2 10h20"/>
+              </svg>
+            </span>
+            <span class="clubes-feature-copy">
+              <span class="clubes-feature-title">Cuotas, pagos y cobranzas</span>
+              <span class="clubes-feature-text">Las cuentas claras, sin esfuerzo.</span>
+            </span>
+            <span class="clubes-feature-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </span>
+          </li>
+          <li class="clubes-feature">
+            <span class="clubes-feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/>
+                <path d="M16 2.5v4M8 2.5v4M3 9.5h18"/>
+              </svg>
+            </span>
+            <span class="clubes-feature-copy">
+              <span class="clubes-feature-title">Partidos, fixture y competencias</span>
+              <span class="clubes-feature-text">Tu calendario, todo bajo control.</span>
+            </span>
+            <span class="clubes-feature-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </span>
+          </li>
+        </ul>
+        <p class="clubes-closing"><span class="clubes-closing-line" aria-hidden="true"></span>Tu club, mejor conectado.</p>
       </div>
-    </section>
-  </main>
-  <footer class="page-footer">
-    <span>© 2026 Clubes. Todos los derechos reservados.</span>
-    <span class="footer-message"><span aria-hidden="true"></span>Hecho para el deporte. Pensado para tu club.</span>
-  </footer>
+    </div>
+    <footer class="clubes-footer">
+      <div class="clubes-footer-line" aria-hidden="true"></div>
+      <div class="clubes-footer-content">
+        <span>© 2026 Clubes. Todos los derechos reservados.</span>
+        <span class="clubes-footer-right"><span class="clubes-footer-dot" aria-hidden="true"></span>Hecho para el deporte. Pensado para tu club.</span>
+      </div>
+    </footer>
+  </div>
 </div>
 <script>
   // Feedback visual de carga: al enviar el login se deshabilita el boton hasta la respuesta.
   document.addEventListener('DOMContentLoaded', function () {
     var form = document.getElementById('kc-form-login');
     var button = document.getElementById('kc-login');
-    if (form && button) {
-      form.addEventListener('submit', function () {
-        window.setTimeout(function () {
-          button.disabled = true;
-          button.setAttribute('aria-busy', 'true');
-        }, 0);
-      });
-      window.addEventListener('pageshow', function () {
-        button.disabled = false;
-        button.removeAttribute('aria-busy');
-      });
+    if (!form || !button) {
+      return;
     }
-    document.querySelectorAll('[data-clubes-password-toggle]').forEach(function (toggle) {
-      toggle.addEventListener('click', function () {
-        var input = document.getElementById(toggle.getAttribute('aria-controls'));
-        if (!input) {
-          return;
-        }
-        var show = input.type === 'password';
-        input.type = show ? 'text' : 'password';
-        toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
-        toggle.setAttribute('aria-label', show
-          ? (toggle.dataset.labelHide || 'Ocultar contraseña')
-          : (toggle.dataset.labelShow || 'Mostrar contraseña'));
-      });
+    form.addEventListener('submit', function () {
+      window.setTimeout(function () {
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+      }, 0);
+    });
+    window.addEventListener('pageshow', function () {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
     });
   });
 </script>
