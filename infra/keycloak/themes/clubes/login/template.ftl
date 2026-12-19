@@ -39,7 +39,7 @@
         </#list>
     </#if>
     <title><#if pageId == "login">Acceder | Clubes<#else>${title!}</#if></title>
-    <link rel="icon" type="image/svg+xml" href="${url.resourcesPath}/img/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="${url.resourcesPath}/img/favicon.svg?v=2" />
     <#if themeResources?? && themeResources.stylesCommon?has_content>
         <@themeResourceTags.renderStyles themeResources.stylesCommon url.resourcesCommonPath />
     <#elseif properties.stylesCommon?has_content>
@@ -47,13 +47,7 @@
             <link href="${url.resourcesCommonPath}/${style}" rel="stylesheet" />
         </#list>
     </#if>
-    <#if themeResources?? && themeResources.styles?has_content>
-        <@themeResourceTags.renderStyles themeResources.styles url.resourcesPath />
-    <#elseif properties.styles?has_content>
-        <#list properties.styles?split(' ') as style>
-            <link href="${url.resourcesPath}/${style}" rel="stylesheet" />
-        </#list>
-    </#if>
+    <link href="${url.resourcesPath}/css/login.css?v=2" rel="stylesheet" />
     <script type="importmap">
         {
             "imports": {
