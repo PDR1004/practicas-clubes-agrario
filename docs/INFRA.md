@@ -78,6 +78,23 @@ en otra. Para actualizar una imagen se cambia el pin en un PR propio y se vuelve
   - `entrenador` (ENTRENADOR, id_club=1)
 - **Base de datos:** instancia PostgreSQL propia, contenedor `keycloak-db` (`keycloak_db`), con usuario
   `keycloak` — **no** comparte servidor ni datos con `clubes_db` (`adr/0012`).
+- **Tema de login:** `clubes` en `infra/keycloak/themes/clubes/login/` — identidad **de producto**, común a todos
+  los clubes. `theme.properties` hereda de `keycloak.v2`; `template.ftl` (base `keycloak.v2` 26.8.2) arma el layout
+  de dos columnas (panel informativo + tarjeta glass) con footer, `viewport-fit=cover`, `<title>` «Acceder | Clubes»
+  y favicon SVG (`resources/img/favicon.svg`); `login.ftl` sobreescribe el formulario conservando action/names,
+  con íconos embebidos, «Recordarme» (si `realm.rememberMe`) y «¿Olvidaste tu contraseña?» condicional a
+  `realm.resetPasswordAllowed`; `messages/messages_es.properties` ajusta textos («Recordarme»); `login.css` define
+  la paleta oscura con grilla y resplandores turquesa (`#070b14`, `#2dd4bf`, `#14b8a6`), 2 columnas desde 1024 px,
+  1 columna mobile-first (encabezado, formulario, funcionalidades), `env(safe-area-inset-*)`, controles de 44 px e
+  inputs de 16 px. La identidad del club se resuelve **después** de autenticar (`adr/0013`). El frontend React usa el
+  mismo ícono en `frontend/public/favicon.svg` + `<link rel="icon">` en `frontend/index.html`. Se monta
+  `./keycloak/themes:/opt/keycloak/themes:ro` y se activa con `loginTheme: "clubes"`; `displayName: "Clubes"` es el
+  nombre visible de la marca y `rememberMe: true` habilita el checkbox (el login conserva su flujo). `internationalizationEnabled` + `supportedLocales: ["es"]` +
+  `defaultLocale: "es"` lo muestran en español. **Si el realm ya estaba importado**, el JSON no se reimporta:
+  aplicar los cambios de realm por consola/Admin API (`PUT /auth/admin/realms/clubes`) y **recrear** `keycloak` para
+  que monte los temas. Si solo se edita un archivo del tema, ojo: el gzip comprimido queda cacheado en el
+  contenedor (`/opt/keycloak/data/tmp/kc-gzip-cache`) y sobrevive a un `restart`; hay que **recrear** el contenedor
+  para ver el cambio.
 
 ## 5. PostgreSQL
 
