@@ -39,6 +39,7 @@ Convenciones:
 | [ADR-0010](0010-notificaciones-cumpleanos-callmebot.md) | Notificaciones de cumpleaños con CallMeBot | Propuesta | 2026-11-23 |
 | [ADR-0011](0011-ciclo-de-vida-temporada.md) | Ciclo de vida de temporada | Aceptada | 2026-11-23 |
 | [ADR-0012](0012-postgresql-dedicado-keycloak.md) | PostgreSQL dedicado para Keycloak | Aceptada | 2026-12-17 |
+| [ADR-0013](0013-login-de-producto-identidad-por-club.md) | Login de producto e identidad del club después de autenticar | Aceptada | 2026-12-19 |
 
 ## Referencias cruzadas
 
@@ -46,4 +47,4 @@ Convenciones:
 - `docs/DOMINIO.md` §4 traduce las decisiones a reglas de implementación.
 - `docs/DB-SCHEMA.md` §3 materializa las restricciones derivadas de ADR-0001 y ADR-0003.
 - `docs/API-CONTRATO.md` §2 deriva la autorización de ADR-0005.
-- `docs/INFRA.md` §4 y §5 reflejan ADR-0012 (antes ADR-0008).
+- `docs/INFRA.md` §4 y §5 reflejan ADR-0012 (antes ADR-0008) y el tema de login de ADR-0013.

@@ -78,16 +78,19 @@ en otra. Para actualizar una imagen se cambia el pin en un PR propio y se vuelve
   - `entrenador` (ENTRENADOR, id_club=1)
 - **Base de datos:** instancia PostgreSQL propia, contenedor `keycloak-db` (`keycloak_db`), con usuario
   `keycloak` — **no** comparte servidor ni datos con `clubes_db` (`adr/0012`).
-- **Tema de login:** `clubes` en `infra/keycloak/themes/clubes/login/` (`theme.properties` hereda de
-  `keycloak.v2`; `resources/css/login.css` + `resources/img/logo-club.png`). Usa la paleta del SPA (carbón,
-  superficies y dorado `#c9a227`): panel de marca con escudo a la izquierda y tarjeta a la derecha en escritorio,
-  una columna en mobile. Se monta `./keycloak/themes:/opt/keycloak/themes:ro` y se activa con `loginTheme: "clubes"`
-  en el realm. `internationalizationEnabled` + `supportedLocales: ["es"]` + `defaultLocale: "es"` lo muestran en
-  español. **Si el realm ya estaba importado**, el JSON no se reimporta: aplicar `loginTheme` (y el resto) por
-  consola/Admin API (`PUT /auth/admin/realms/clubes`) y **recrear** `keycloak` para que monte la carpeta de temas.
-  Si solo se edita un archivo del tema, ojo: el gzip comprimido queda cacheado en el contenedor
-  (`/opt/keycloak/data/tmp/kc-gzip-cache`) y sobrevive a un `restart`; hay que **recrear** el contenedor para
-  ver el cambio.
+- **Tema de login:** `clubes` en `infra/keycloak/themes/clubes/login/` — identidad **de producto**, común a todos
+  los clubes (sin escudos ni referencias a un club). `theme.properties` hereda de `keycloak.v2`; `template.ftl` es
+  la copia de `keycloak.v2` 26.8.2 con el header reemplazado (marca geométrica, `Clubes`, tagline y tres
+  capacidades); `resources/css/login.css` define la paleta de producto (azul tinta `#0b1220`, superficies
+  `#111a2b`, acento teal `#2dd4bf`), panel de producto a la izquierda y tarjeta a la derecha en escritorio, una
+  columna en mobile. La identidad del club se resuelve **después** de autenticar (`adr/0013`). Se monta
+  `./keycloak/themes:/opt/keycloak/themes:ro` y se activa con `loginTheme: "clubes"`; `displayName: "Clubes"` es
+  el nombre visible y el del `<title>`. `internationalizationEnabled` + `supportedLocales: ["es"]` +
+  `defaultLocale: "es"` lo muestran en español. **Si el realm ya estaba importado**, el JSON no se reimporta:
+  aplicar el `displayName` por consola/Admin API (`PUT /auth/admin/realms/clubes`) y **recrear** `keycloak` para
+  que monte los temas. Si solo se edita un archivo del tema, ojo: el gzip comprimido queda cacheado en el
+  contenedor (`/opt/keycloak/data/tmp/kc-gzip-cache`) y sobrevive a un `restart`; hay que **recrear** el contenedor
+  para ver el cambio.
 
 ## 5. PostgreSQL
 

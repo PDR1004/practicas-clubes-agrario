@@ -149,6 +149,7 @@ Resumidas acá; el razonamiento completo y las alternativas descartadas están e
 9. **Migraciones con Flyway** en `ms-backend` y `ddl-auto: validate` en todos los entornos. → `adr/0009`
 10. **Notificaciones de cumpleaños con CallMeBot** encapsuladas en `ms-conector`. → `adr/0010`
 11. **Ciclo de vida de temporada** con `fecha_cierre` y una única temporada activa por liga. → `adr/0011`
+12. **Login de producto común a todos los clubes** (sin branding de un club) y la identidad del club resuelta después de autenticar. → `adr/0013`
 
 ## 8. Arquitectura (resumen)
 
