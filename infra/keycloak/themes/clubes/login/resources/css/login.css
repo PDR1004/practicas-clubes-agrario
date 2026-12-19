@@ -1,26 +1,26 @@
 @charset "UTF-8";
 /*
- * Tema de login del Club Agrario Rocamora.
- * Hereda de keycloak.v2 (PatternFly 5) y aplica la misma paleta del SPA
- * (frontend/src/index.css): carbon, superficie y dorado del club.
+ * Tema de login de la plataforma "Clubes".
+ * Hereda de keycloak.v2 (PatternFly 5) y define la identidad de producto, comun a
+ * todos los clubes: azul tinta + acento teal. Sin escudos ni marcas de clubes.
  *
- * Escritorio: panel de marca a la izquierda y tarjeta de login a la derecha.
- * Mobile: marca centrada arriba y tarjeta abajo.
+ * Escritorio: panel de producto a la izquierda y tarjeta de login a la derecha.
+ * Mobile: panel arriba centrado y tarjeta abajo.
  */
 
 :root {
-  --clubes-bg: #121212;
-  --clubes-surface: #1e1e1e;
-  --clubes-field: #141414;
-  --clubes-border: #2a2a2a;
-  --clubes-border-strong: #3a3a3a;
-  --clubes-accent: #c9a227;
-  --clubes-accent-bright: #e0b833;
-  --clubes-text: #e8e8e8;
-  --clubes-muted: #9e9e9e;
-  --clubes-danger: #ff958f;
-  --clubes-danger-bg: rgba(217, 83, 79, 0.14);
-  --keycloak-card-top-color: var(--clubes-accent);
+  --clubes-bg: #0b1220;
+  --clubes-surface: #111a2b;
+  --clubes-field: #0d1626;
+  --clubes-border: #1f2a3d;
+  --clubes-border-strong: #2c3b55;
+  --clubes-accent: #2dd4bf;
+  --clubes-accent-strong: #5eead4;
+  --clubes-accent-ink: #04231f;
+  --clubes-text: #e6edf7;
+  --clubes-muted: #94a3b8;
+  --clubes-danger: #ff9c97;
+  --clubes-danger-bg: rgba(248, 113, 113, 0.13);
 }
 
 /* ---------- Fondo ---------- */
@@ -35,15 +35,16 @@ body#keycloak-bg {
 
 .login-pf body#keycloak-bg {
   background-image:
-    radial-gradient(56rem 34rem at 8% -8%, rgba(201, 162, 39, 0.12), transparent 62%),
-    radial-gradient(44rem 30rem at 102% 108%, rgba(201, 162, 39, 0.08), transparent 60%) !important;
+    repeating-linear-gradient(115deg, rgba(230, 237, 247, 0.03) 0 1px, transparent 1px 88px),
+    radial-gradient(52rem 34rem at 8% -8%, rgba(45, 212, 191, 0.16), transparent 60%),
+    radial-gradient(46rem 32rem at 102% 108%, rgba(56, 189, 248, 0.12), transparent 60%) !important;
   background-repeat: no-repeat !important;
   background-position: center !important;
   background-size: cover !important;
   background-attachment: fixed !important;
 }
 
-/* ---------- Marca: escudo, nombre y subtitulo ---------- */
+/* ---------- Panel de producto: marca, nombre, tagline y capacidades ---------- */
 
 .pf-v5-c-login {
   padding-block: 2.5rem;
@@ -56,40 +57,68 @@ body#keycloak-bg {
 
 #kc-header-wrapper {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: center;
+  gap: 0.85rem;
   color: var(--clubes-text) !important;
-  font-size: 1.6rem !important;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  text-align: center;
-  white-space: normal;
 }
 
-/* El PNG del escudo tiene fondo transparente: va directo. */
-#kc-header-wrapper::before {
+.clubes-marca {
+  display: block;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+}
+
+.clubes-marca svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 22px rgba(13, 148, 136, 0.35));
+}
+
+.clubes-nombre {
+  color: var(--clubes-text);
+  font-size: 2.05rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.clubes-tagline {
+  margin: 1rem 0 0;
+  color: var(--clubes-muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.clubes-capacidades {
+  list-style: none;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.clubes-capacidades li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--clubes-text);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.clubes-capacidades li::before {
   content: '';
   display: block;
-  width: 112px;
-  height: 112px;
-  background-image: url('../img/logo-club.png');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
-}
-
-#kc-header-wrapper::after {
-  content: 'Gestión integral del club';
-  display: block;
-  color: var(--clubes-muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--clubes-accent);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18);
 }
 
 /* ---------- Tarjeta ---------- */
@@ -98,7 +127,7 @@ body#keycloak-bg {
   background-color: var(--clubes-surface) !important;
   border: 1px solid var(--clubes-border);
   border-radius: 16px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 60px rgba(2, 8, 20, 0.55);
   overflow: hidden;
 }
 
@@ -153,11 +182,11 @@ body#keycloak-bg {
 .pf-v5-c-form-control:focus-within,
 .pf-v5-c-form-control:hover {
   border-color: var(--clubes-accent) !important;
-  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.25);
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.28);
 }
 
 .pf-v5-c-form-control.pf-m-error {
-  border-color: #d9534f !important;
+  border-color: #f87171 !important;
 }
 
 .pf-v5-c-form-control > input:-webkit-autofill {
@@ -186,7 +215,7 @@ body#keycloak-bg {
   color: var(--clubes-text) !important;
 }
 
-/* ---------- Boton principal y enlaces ---------- */
+/* ---------- Boton principal, carga y enlaces ---------- */
 
 #kc-login,
 .pf-v5-c-button.pf-m-primary {
@@ -194,7 +223,7 @@ body#keycloak-bg {
   background-color: var(--clubes-accent) !important;
   border: none !important;
   border-radius: 999px !important;
-  color: var(--clubes-bg) !important;
+  color: var(--clubes-accent-ink) !important;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
@@ -203,9 +232,34 @@ body#keycloak-bg {
 #kc-login:focus,
 .pf-v5-c-button.pf-m-primary:hover,
 .pf-v5-c-button.pf-m-primary:focus {
-  background-color: var(--clubes-accent-bright) !important;
-  color: var(--clubes-bg) !important;
-  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.3);
+  background-color: var(--clubes-accent-strong) !important;
+  color: var(--clubes-accent-ink) !important;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.32);
+}
+
+#kc-login:disabled {
+  opacity: 0.85;
+  cursor: progress;
+}
+
+#kc-login:disabled::after {
+  position: static;
+  content: '';
+  display: inline-block;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-inline-start: 0.55rem;
+  vertical-align: middle;
+  border: 2px solid rgba(4, 35, 31, 0.3);
+  border-top-color: var(--clubes-accent-ink);
+  border-radius: 50%;
+  animation: clubes-spin 0.8s linear infinite;
+}
+
+@keyframes clubes-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 a,
@@ -215,14 +269,14 @@ a,
 
 a:hover,
 .pf-v5-c-button.pf-m-link:hover {
-  color: var(--clubes-accent-bright) !important;
+  color: var(--clubes-accent-strong) !important;
 }
 
 /* ---------- Mensajes de error ---------- */
 
 .pf-v5-c-alert.pf-m-danger {
   background-color: var(--clubes-danger-bg) !important;
-  border: 1px solid rgba(217, 83, 79, 0.45);
+  border: 1px solid rgba(248, 113, 113, 0.45);
   border-radius: 10px;
   color: var(--clubes-danger) !important;
 }
@@ -244,7 +298,7 @@ a:hover,
   color: var(--clubes-muted) !important;
 }
 
-/* ---------- Escritorio: marca a la izquierda, tarjeta a la derecha ---------- */
+/* ---------- Escritorio: panel de producto a la izquierda, tarjeta a la derecha ---------- */
 
 @media (min-width: 1024px) {
   .pf-v5-c-login {
@@ -278,14 +332,20 @@ a:hover,
   }
 
   #kc-header-wrapper {
-    align-items: flex-start;
-    text-align: left;
-    font-size: 2.15rem !important;
+    justify-content: flex-start;
   }
 
-  #kc-header-wrapper::before {
-    width: 140px;
-    height: 140px;
+  .clubes-marca {
+    width: 64px;
+    height: 64px;
+  }
+
+  .clubes-nombre {
+    font-size: 2.45rem;
+  }
+
+  .clubes-capacidades {
+    align-items: flex-start;
   }
 }
 
@@ -295,7 +355,7 @@ a:hover,
   .pf-v5-c-login__container {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "header" "main";
-    row-gap: 1.5rem;
+    row-gap: 2rem;
     width: 100%;
     max-width: 30rem;
     padding-inline: 1rem;
