@@ -1,7 +1,13 @@
 {
   "realm": "clubes",
   "enabled": true,
-  "displayName": "Club Agrario Rocamora - Gestion de Clubes",
+  "displayName": "Club Agrario Rocamora",
+  "loginTheme": "clubes",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "es"
+  ],
+  "defaultLocale": "es",
   "sslRequired": "external",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
