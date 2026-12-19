@@ -47,7 +47,7 @@
             <link href="${url.resourcesCommonPath}/${style}" rel="stylesheet" />
         </#list>
     </#if>
-    <link href="${url.resourcesPath}/css/login.css?v=3" rel="stylesheet" />
+    <link href="${url.resourcesPath}/css/login.css?v=4" rel="stylesheet" />
     <script type="importmap">
         {
             "imports": {
@@ -382,7 +382,12 @@
     if (!form || !button) {
       return;
     }
-    form.addEventListener('submit', function () {
+    form.addEventListener('submit', function (event) {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        form.reportValidity();
+        return;
+      }
       window.setTimeout(function () {
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');

@@ -470,6 +470,11 @@ body#keycloak-bg {
   padding-right: 3rem !important;
 }
 
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
 .clubes-field .pf-v5-c-form-control > input::placeholder {
   color: #5b6b82;
   opacity: 1;

@@ -14,7 +14,7 @@
         <div id="kc-form">
           <div id="kc-form-wrapper">
             <#if realm.password>
-                <form id="kc-form-login" class="clubes-form" action="${url.loginAction}" method="post" novalidate="novalidate">
+                <form id="kc-form-login" class="clubes-form" action="${url.loginAction}" method="post">
                     <#if !usernameHidden??>
                         <div class="clubes-form-group">
                             <label for="username" class="clubes-label"><span>${usernameLabel}</span></label>
@@ -26,7 +26,7 @@
                                     </svg>
                                 </span>
                                 <span class="pf-v5-c-form-control<#if fieldError?has_content> pf-m-error</#if>">
-                                    <input id="username" name="username" value="${login.username!''}" type="text"
+                                    <input id="username" name="username" value="${login.username!''}" type="text" required
                                            autocomplete="${(enableWebAuthnConditionalUI?has_content)?then('username webauthn', 'username')}"
                                            autofocus aria-invalid="<#if fieldError?has_content>true<#else>false</#if>"
                                            placeholder="nombre@club.com" />
@@ -51,7 +51,7 @@
                                 </svg>
                             </span>
                             <span class="pf-v5-c-form-control<#if passwordError> pf-m-error</#if>">
-                                <input id="password" name="password" type="password" autocomplete="current-password"
+                                <input id="password" name="password" type="password" autocomplete="current-password" required
                                        <#if usernameHidden??>autofocus</#if>
                                        aria-invalid="<#if passwordError>true<#else>false</#if>"
                                        placeholder="••••••••" />
