@@ -47,7 +47,7 @@
             <link href="${url.resourcesCommonPath}/${style}" rel="stylesheet" />
         </#list>
     </#if>
-    <link href="${url.resourcesPath}/css/login.css?v=2" rel="stylesheet" />
+    <link href="${url.resourcesPath}/css/login.css?v=3" rel="stylesheet" />
     <script type="importmap">
         {
             "imports": {
@@ -333,9 +333,7 @@
               <span class="clubes-feature-title">Jugadores y fichajes</span>
               <span class="clubes-feature-text">Cada jugador, siempre al día.</span>
             </span>
-            <span class="clubes-feature-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-            </span>
+
           </li>
           <li class="clubes-feature">
             <span class="clubes-feature-icon" aria-hidden="true">
@@ -348,9 +346,7 @@
               <span class="clubes-feature-title">Cuotas, pagos y cobranzas</span>
               <span class="clubes-feature-text">Las cuentas claras, sin esfuerzo.</span>
             </span>
-            <span class="clubes-feature-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-            </span>
+
           </li>
           <li class="clubes-feature">
             <span class="clubes-feature-icon" aria-hidden="true">
@@ -363,9 +359,7 @@
               <span class="clubes-feature-title">Partidos, fixture y competencias</span>
               <span class="clubes-feature-text">Tu calendario, todo bajo control.</span>
             </span>
-            <span class="clubes-feature-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-            </span>
+
           </li>
         </ul>
         <p class="clubes-closing"><span class="clubes-closing-line" aria-hidden="true"></span>Tu club, mejor conectado.</p>

@@ -250,15 +250,14 @@ body#keycloak-bg {
   max-width: 30rem;
   margin: 0;
   padding: 0;
-  border-top: 1px solid rgba(148, 163, 184, 0.08);
 }
 
 .clubes-feature {
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.8rem 0;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  min-height: 56px;
+  padding: 0;
 }
 
 .clubes-feature-icon {
@@ -298,20 +297,6 @@ body#keycloak-bg {
   color: var(--clubes-muted);
   font-size: 0.76rem;
   line-height: 1.35;
-}
-
-.clubes-feature-arrow {
-  display: inline-flex;
-  flex: 0 0 auto;
-  margin-left: auto;
-  padding-left: 0.5rem;
-  color: #475569;
-}
-
-.clubes-feature-arrow svg {
-  display: block;
-  width: 0.95rem;
-  height: 0.95rem;
 }
 
 .clubes-closing {
@@ -984,7 +969,7 @@ body#keycloak-bg {
 @media (min-width: 1024px) {
   .clubes-page {
     padding:
-      max(clamp(2.5rem, 4.5vw, 4rem), env(safe-area-inset-top))
+      max(4rem, env(safe-area-inset-top))
       max(2rem, env(safe-area-inset-right))
       max(clamp(1.5rem, 3vw, 2.5rem), env(safe-area-inset-bottom))
       max(2rem, env(safe-area-inset-left));
@@ -994,14 +979,19 @@ body#keycloak-bg {
     max-width: 62rem;
   }
 
+  /* Alineado con la grilla de 56px: 64 (padding) + 304 (hero) + 24 (gap) = 392 = 7 x 56. */
   .clubes-layout {
     grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
     grid-template-areas:
       "hero auth"
       "extras auth";
     column-gap: clamp(2.5rem, 6vw, 5rem);
-    row-gap: 2.25rem;
+    row-gap: 1.5rem;
     align-items: start;
+  }
+
+  .clubes-hero {
+    min-height: 304px;
   }
 
   .clubes-card {
