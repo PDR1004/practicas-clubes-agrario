@@ -152,10 +152,11 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `GET` | `/usuarios` | Listado con filtros por rol y estado |
-| `POST` | `/usuarios` | Alta de usuario vinculado a club o liga |
-| `PATCH` | `/usuarios/{id}` | Edición de datos y estado |
-| `PATCH` | `/usuarios/{id}/rol` | Cambio de rol con historial en `usuario_rol` |
+| `GET` | `/usuarios` | Listado con filtros por rol, estado y búsqueda `q`, acotado al tenant |
+| `POST` | `/usuarios` | Alta de usuario vinculado a club o liga; crea y sincroniza el rol en Keycloak |
+| `GET` | `/usuarios/{id}` | Detalle con rol vigente, historial de roles y categorías asignadas |
+| `PATCH` | `/usuarios/{id}` | Edición parcial de datos y estado (`activo`); sincroniza Keycloak |
+| `PATCH` | `/usuarios/{id}/rol` | Cambio de rol con historial en `usuario_rol` y sincronización de realm roles |
 | `GET/PUT` | `/usuarios/{id}/categorias` | Asignación operativa por `club_temporada_categoria` |
 | `GET` | `/auth/me` | Usuario, rol vigente y alcance resuelto |
 
@@ -186,6 +187,41 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 - `idLiga` / `idClub`: alcance del tenant resuelto para el request (exactamente uno no nulo, `ck_usuario_alcance`).
 - **Errores:** `401` sin token o con token inválido; `403` si el usuario está inactivo, si su `sub` no está vinculado
   a un registro en `usuario`, o si el token trae `id_liga` e `id_club` a la vez. Con el envelope de §3.
+
+#### `/usuarios` — implementado en etapa 2 (HU15, KAN-27, `ms-backend`)
+
+- **Rutas públicas:** `/api/usuarios...` (Nginx) → `/bff/usuarios...` (`ms-bff`) → `/backend/usuarios...` (`ms-backend`).
+  Requiere token con rol `SUPERADMIN` o `ADMIN_CLUB`; `TESORERO`, `DELEGADO` y `ENTRENADOR` reciben `403`.
+- **Aislamiento:** `ADMIN_CLUB` solo lista/opera usuarios de su propio `id_club` y no puede crear ni asignar
+  `SUPERADMIN`; `SUPERADMIN` tiene alcance global y elige `idLiga` (para `SUPERADMIN`) o `idClub` (resto).
+  Un usuario de club nunca puede gestionar otro club (`403`).
+- **`GET /usuarios?rol=&activo=&q=`:** filtros opcionales por rol vigente (`SUPERADMIN`, `ADMIN_CLUB`, `TESORERO`,
+  `DELEGADO`, `ENTRENADOR`), estado y búsqueda en username/email/nombre/apellido. Devuelve lista de
+  `{ idUsuario, username, email, nombre, apellido, telefono, dni, activo, rolVigente, idLiga, idClub }`.
+- **`POST /usuarios`:** body `{ username, email, nombre, apellido, telefono?, dni?, passwordInicial, rol, idClub?, idLiga? }`.
+  Crea el usuario en Keycloak (`ms-backend-admin`), obtiene `keycloak_sub`, asigna el realm role, inserta `usuario` y
+  `usuario_rol` vigente (`fecha_inicio = hoy`) en transacción. `passwordInicial` (mínimo 8) no se persiste ni devuelve.
+  Responde `201` con el detalle y `Location: /usuarios/{id}`. Coherencia de alcance: `SUPERADMIN` exige `idLiga`; los
+  roles de club exigen `idClub` (el de `ADMIN_CLUB` se toma del tenant). Si Keycloak falla luego de crear el usuario, se
+  elimina en Keycloak como compensación.
+- **`GET /usuarios/{id}`:** detalle con historial de roles `historialRoles: [{ rol, fechaInicio, fechaFin }]` y
+  `categorias` asignadas.
+- **`PATCH /usuarios/{id}`:** edición parcial (campos ausentes no cambian) de `username`, `email`, `nombre`,
+  `apellido`, `telefono`, `dni`, `activo`. Sincroniza datos y `enabled` en Keycloak; no cambia el rol. Un administrador
+  no puede desactivarse a sí mismo (`422`).
+- **`PATCH /usuarios/{id}/rol`:** body `{ "rol": "NUEVO_ROL" }`. Cierra el `usuario_rol` vigente con `fecha_fin = hoy`
+  sin borrar historial, inserta la nueva asignación con `fecha_inicio = hoy`, intercambia el realm role en Keycloak
+  (`removeRealmRole` + `assignRealmRole`) y devuelve el detalle actualizado. Mismo rol o alcance incoherente → `422`;
+  si el nuevo rol no usa categorías (`DELEGADO`/`ENTRENADOR`) se limpian las `usuario_categoria`.
+- **`GET /usuarios/{id}/categorias`:** devuelve `{ idUsuario, rolVigente, asignadas, disponibles }`; `disponibles` son
+  las `club_temporada_categoria` activas del club del usuario (temporada abierta/activa primero), con temporada y
+  categoría. `PUT /usuarios/{id}/categorias` reemplaza el conjunto con
+  `{ "categorias": [{ "idClubTemporadaCategoria": 1, "rolEnCategoria"?: "DELEGADO" }] }`; solo para roles
+  `DELEGADO`/`ENTRENADOR`, misma `id_club`, CCC activa; `rolEnCategoria` se deriva del rol vigente si se omite.
+- **Errores:** `400` validación/rol inexistente; `403` rol insuficiente, tenant ajeno o escalamiento a `SUPERADMIN`;
+  `404` usuario/liga/club/categoría inexistente; `409` username/email duplicado; `422` regla de negocio (alcance
+  incoherente, mismo rol, auto-bloqueo, categoría de otro club/inactiva, rol sin categorías); `502` caída de Keycloak.
+  Todos con el envelope de §3.
 
 ### 5.3 Padrón, tutores y fichajes (HU03, HU04, HU05, HU18, RF01)
 

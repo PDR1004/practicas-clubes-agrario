@@ -94,6 +94,10 @@ public class KeycloakAdminService {
     }
 
     public void disableUser(String keycloakUserId) {
+        setUserEnabled(keycloakUserId, false);
+    }
+
+    public void setUserEnabled(String keycloakUserId, boolean enabled) {
         executeWithRetry(() -> {
             String token = fetchServiceAccountToken();
 
@@ -101,7 +105,47 @@ public class KeycloakAdminService {
                     .uri("/admin/realms/{realm}/users/{userId}", properties.realm(), keycloakUserId)
                     .headers(h -> h.setBearerAuth(token))
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("enabled", false))
+                    .body(Map.of("enabled", enabled))
+                    .retrieve()
+                    .toBodilessEntity();
+            return null;
+        });
+    }
+
+    public void updateUserProfile(
+            String keycloakUserId,
+            String username,
+            String email,
+            String firstName,
+            String lastName
+    ) {
+        executeWithRetry(() -> {
+            String token = fetchServiceAccountToken();
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("username", username);
+            payload.put("email", email);
+            payload.put("firstName", firstName);
+            payload.put("lastName", lastName);
+            payload.put("emailVerified", true);
+
+            restClient.put()
+                    .uri("/admin/realms/{realm}/users/{userId}", properties.realm(), keycloakUserId)
+                    .headers(h -> h.setBearerAuth(token))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(payload)
+                    .retrieve()
+                    .toBodilessEntity();
+            return null;
+        });
+    }
+
+    public void deleteUser(String keycloakUserId) {
+        executeWithRetry(() -> {
+            String token = fetchServiceAccountToken();
+
+            restClient.delete()
+                    .uri("/admin/realms/{realm}/users/{userId}", properties.realm(), keycloakUserId)
+                    .headers(h -> h.setBearerAuth(token))
                     .retrieve()
                     .toBodilessEntity();
             return null;
