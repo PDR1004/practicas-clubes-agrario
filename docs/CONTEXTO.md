@@ -150,6 +150,7 @@ Resumidas acá; el razonamiento completo y las alternativas descartadas están e
 10. **Notificaciones de cumpleaños con CallMeBot** encapsuladas en `ms-conector`. → `adr/0010`
 11. **Ciclo de vida de temporada** con `fecha_cierre` y una única temporada activa por liga. → `adr/0011`
 12. **Login de producto común a todos los clubes** (sin branding de un club) y la identidad del club resuelta después de autenticar. → `adr/0013`
+13. **Identidad en Keycloak y proyección local en PostgreSQL:** `username`, `email`, `nombre` y `apellido` se guardan en `usuario` solo como espejo de lectura, vinculados por `keycloak_sub`; credenciales/MFA/sesiones viven en Keycloak y los datos institucionales/relaciones en PostgreSQL. → `adr/0014`
 
 ## 8. Arquitectura (resumen)
 

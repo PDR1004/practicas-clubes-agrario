@@ -241,6 +241,27 @@ CREATE INDEX idx_notificacion_usuario   ON notificacion (id_usuario, leida);
 CREATE INDEX idx_jugador_fecha_nac      ON jugador (fecha_nacimiento);
 ```
 
+### 3.8 Identidad en Keycloak y proyección local en PostgreSQL
+
+- **Keycloak es la fuente de verdad de identidad y autenticación.** El `sub` (`keycloak_sub`), `username`,
+  `email`, `firstName`/`lastName`, credenciales, contraseñas, MFA y sesiones viven exclusivamente en el realm
+  `clubes` (`keycloak_db`, ver `adr/0012`). La aplicación no accede a `keycloak_db`; usa la Admin API para
+  operaciones de identidad.
+- **PostgreSQL conserva una proyección local de lectura** en `usuario` (`username`, `email`, `nombre`,
+  `apellido`) para resolver perfiles, listados, búsquedas y `/auth/me` sin consultar Keycloak en cada
+  operación. Esas columnas no son autoridad para autenticar ni verifican credenciales.
+- **`keycloak_sub` vincula ambos sistemas** y es el único nexo estable; no se usa `username` ni `email` como
+  vínculo entre Keycloak y `clubes_db`.
+- **Las credenciales, contraseñas, MFA y sesiones pertenecen exclusivamente a Keycloak.**
+- **Los datos institucionales, relaciones con clubes y categorías e historial pertenecen a PostgreSQL:**
+  `id_liga`/`id_club` (alcance, §3.4), `activo`, `telefono`, `dni`, `usuario_rol` y `usuario_categoria`. Los
+  roles globales de autorización siguen en Keycloak (`adr/0005`).
+- **Sincronización acotada:** al crear o editar usuarios, el backend proyecta la identidad desde Keycloak; la
+  semilla de desarrollo obtiene la representación completa por `username` y, si la fila local ya existe por
+  `keycloak_sub`, actualiza únicamente `username`, `email`, `nombre` y `apellido`, preservando `id_usuario`,
+  `keycloak_sub`, teléfono, DNI, alcance institucional, estado de negocio, categorías e historial de roles.
+  No hay reconciliación automática ni Outbox/Saga; ver `adr/0014`.
+
 ## 4. Decisiones clave
 
 1. **PK enteras:** el ERD declara `int`; se materializa con `identity`. Cambiar a UUID es una decisión abierta,

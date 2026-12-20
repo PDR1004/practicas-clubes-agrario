@@ -1,6 +1,7 @@
 package com.clubes.backend.seeding;
 
 import com.clubes.backend.keycloak.KeycloakAdminService;
+import com.clubes.backend.keycloak.KeycloakUserProfile;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,8 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Es idempotente por diseno: cada entidad se busca por su clave natural antes de insertarse,
  * y el cargo vigente de cada usuario se crea una sola vez. Correrla dos veces no duplica filas.
  *
- * <p>Los usuarios de Keycloak ya existen en el realm {@code clubes}; solo se resuelve su
- * {@code sub} en ejecucion para no hardcodear UUIDs que cambian si se recrea el volumen.
+ * <p>Los usuarios de Keycloak ya existen en el realm {@code clubes}; para cada uno se resuelve su
+ * representacion completa por username y se proyectan en PostgreSQL {@code username}, {@code email},
+ * {@code nombre} y {@code apellido} usando {@code keycloak_sub} como vinculo. Si el registro local ya
+ * existe, solo se actualizan esos campos de identidad: {@code telefono}, {@code dni}, alcance,
+ * {@code activo} e historial de roles se conservan.</p>
  */
 @Service
 public class DevSeedService {
@@ -34,11 +38,11 @@ public class DevSeedService {
     private static final String CATEGORIA_PRINCIPAL = "2010";
 
     private static final List<SeedUser> USUARIOS = List.of(
-            new SeedUser("admin", "SUPERADMIN", true, "Administrador", "Liga"),
-            new SeedUser("admin-club", "ADMIN_CLUB", false, "Administrador", "Club"),
-            new SeedUser("tesorero", "TESORERO", false, "Tesorero", "Desarrollo"),
-            new SeedUser("delegado", "DELEGADO", false, "Delegado", "Desarrollo"),
-            new SeedUser("entrenador", "ENTRENADOR", false, "Entrenador", "Desarrollo"));
+            new SeedUser("admin", "SUPERADMIN", true),
+            new SeedUser("admin-club", "ADMIN_CLUB", false),
+            new SeedUser("tesorero", "TESORERO", false),
+            new SeedUser("delegado", "DELEGADO", false),
+            new SeedUser("entrenador", "ENTRENADOR", false));
 
     private final JdbcTemplate jdbcTemplate;
     private final KeycloakAdminService keycloakAdminService;
@@ -58,11 +62,11 @@ public class DevSeedService {
 
         LocalDate inicioCargo = findTemporadaInicio(idTemporada);
         for (SeedUser usuario : USUARIOS) {
-            String keycloakSub = keycloakAdminService.findUserIdByUsername(usuario.username())
+            KeycloakUserProfile perfilKeycloak = keycloakAdminService.findUserByUsername(usuario.username())
                     .orElseThrow(() -> new IllegalStateException(
                             "El usuario '" + usuario.username() + "' no existe en Keycloak: "
                                     + "importá el realm 'clubes' antes de correr la semilla"));
-            long idUsuario = ensureUsuario(keycloakSub, usuario, idLiga, idClub);
+            long idUsuario = ensureUsuario(perfilKeycloak, usuario, idLiga, idClub);
             ensureUsuarioRol(idUsuario, usuario.rol(), inicioCargo);
         }
 
@@ -144,9 +148,17 @@ public class DevSeedService {
                 """, idClub, idTemporada, idCategoria);
     }
 
-    private long ensureUsuario(String keycloakSub, SeedUser usuario, long idLiga, long idClub) {
+    private long ensureUsuario(KeycloakUserProfile perfilKeycloak, SeedUser usuario, long idLiga, long idClub) {
+        String keycloakSub = perfilKeycloak.id();
         Long existente = findLong("select id_usuario from usuario where keycloak_sub = ?", keycloakSub);
         if (existente != null) {
+            // Solo se refresca la proyeccion de identidad; el resto es dato de negocio local.
+            jdbcTemplate.update("""
+                    update usuario
+                    set username = ?, email = ?, nombre = ?, apellido = ?
+                    where id_usuario = ?
+                    """, perfilKeycloak.username(), perfilKeycloak.email(),
+                    perfilKeycloak.firstName(), perfilKeycloak.lastName(), existente);
             return existente;
         }
         Long liga = usuario.scopeLiga() ? idLiga : null;
@@ -155,8 +167,8 @@ public class DevSeedService {
                 insert into usuario (id_liga, id_club, keycloak_sub, username, email, nombre, apellido, activo)
                 values (?, ?, ?, ?, ?, ?, ?, true)
                 returning id_usuario
-                """, liga, club, keycloakSub, usuario.username(),
-                usuario.username() + "@clubes.local", usuario.nombre(), usuario.apellido());
+                """, liga, club, keycloakSub, perfilKeycloak.username(), perfilKeycloak.email(),
+                perfilKeycloak.firstName(), perfilKeycloak.lastName());
     }
 
     private void ensureUsuarioRol(long idUsuario, String rol, LocalDate fechaInicio) {
@@ -204,6 +216,6 @@ public class DevSeedService {
         return id;
     }
 
-    private record SeedUser(String username, String rol, boolean scopeLiga, String nombre, String apellido) {
+    private record SeedUser(String username, String rol, boolean scopeLiga) {
     }
 }

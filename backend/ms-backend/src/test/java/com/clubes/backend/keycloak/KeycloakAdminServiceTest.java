@@ -16,6 +16,7 @@ import com.clubes.backend.error.ConflictException;
 import com.clubes.backend.error.ResourceNotFoundException;
 import com.clubes.backend.error.UpstreamServiceException;
 import java.net.URI;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -183,6 +184,72 @@ class KeycloakAdminServiceTest {
         assertThatThrownBy(() -> service.disableUser("user-123"))
                 .isInstanceOf(UpstreamServiceException.class)
                 .hasMessageContaining("3 intentos");
+        mockServer.verify();
+    }
+
+    @Test
+    void findUserByUsernameDevuelveLaRepresentacionCompletaDelUsuario() {
+        expectTokenRequest("admin-tok-5");
+        mockServer.expect(requestTo(
+                        BASE_URL + "/admin/realms/" + REALM + "/users?username=admin&exact=true"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer admin-tok-5"))
+                .andRespond(withSuccess("""
+                        [{
+                          "id": "sub-uuid-admin",
+                          "username": "admin",
+                          "email": "superadmin@clubes.local",
+                          "firstName": "Super",
+                          "lastName": "Admin"
+                        }]
+                        """, MediaType.APPLICATION_JSON));
+
+        Optional<KeycloakUserProfile> perfil = service.findUserByUsername("admin");
+
+        assertThat(perfil).contains(new KeycloakUserProfile(
+                "sub-uuid-admin",
+                "admin",
+                "superadmin@clubes.local",
+                "Super",
+                "Admin"));
+        mockServer.verify();
+    }
+
+    @Test
+    void findUserByUsernameDevuelveVacioCuandoNoExisteEnKeycloak() {
+        expectTokenRequest("admin-tok-6");
+        mockServer.expect(requestTo(
+                        BASE_URL + "/admin/realms/" + REALM + "/users?username=inexistente&exact=true"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer admin-tok-6"))
+                .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+
+        Optional<KeycloakUserProfile> perfil = service.findUserByUsername("inexistente");
+
+        assertThat(perfil).isEmpty();
+        mockServer.verify();
+    }
+
+    @Test
+    void findUserIdByUsernameSigueDevolviendoElIdReutilizandoLaBusquedaCompleta() {
+        expectTokenRequest("admin-tok-7");
+        mockServer.expect(requestTo(
+                        BASE_URL + "/admin/realms/" + REALM + "/users?username=admin-club&exact=true"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer admin-tok-7"))
+                .andRespond(withSuccess("""
+                        [{
+                          "id": "sub-uuid-admin-club",
+                          "username": "admin-club",
+                          "email": "admin.club@clubes.local",
+                          "firstName": "Admin",
+                          "lastName": "Club"
+                        }]
+                        """, MediaType.APPLICATION_JSON));
+
+        Optional<String> id = service.findUserIdByUsername("admin-club");
+
+        assertThat(id).contains("sub-uuid-admin-club");
         mockServer.verify();
     }
 
