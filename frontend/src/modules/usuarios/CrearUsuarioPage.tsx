@@ -330,7 +330,7 @@ export function CrearUsuarioPage() {
           </fieldset>
         ) : null}
 
-        <div className={styles.actions}>
+        <div className={`${styles.actions} ${styles.formActions}`}>
           <button
             type="submit"
             className={`${styles.button} ${styles.primaryButton}`}

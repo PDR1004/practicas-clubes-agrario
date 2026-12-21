@@ -253,7 +253,7 @@ export function UsuariosListPage() {
                       <th scope="col">Rol vigente</th>
                       <th scope="col">Alcance</th>
                       <th scope="col">Estado</th>
-                      <th scope="col">Detalle</th>
+                      <th scope="col" className={styles.detailHeader}>Detalle</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -277,7 +277,7 @@ export function UsuariosListPage() {
                               to={`/usuarios/${usuario.idUsuario}`}
                               className={styles.detailLink}
                             >
-                              Ver detalle →
+                              Ver
                             </Link>
                           </td>
                         </tr>

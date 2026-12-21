@@ -164,6 +164,20 @@ describe('CrearUsuarioPage', () => {
     expect(password).toHaveAttribute('autocomplete', 'new-password')
   })
 
+  it('agrupa Crear usuario y Cancelar con la misma base de boton y altura', () => {
+    renderAlta()
+
+    const crear = screen.getByRole('button', { name: 'Crear usuario' })
+    const cancelar = screen.getByRole('link', { name: 'Cancelar' })
+
+    expect(crear.className).toMatch(/button/)
+    expect(cancelar).toHaveAttribute('href', '/usuarios')
+    expect(cancelar.className).toMatch(/button/)
+    expect(cancelar.className).toMatch(/secondaryButton/)
+    expect(crear.parentElement).toBe(cancelar.parentElement)
+    expect(crear.parentElement?.className).toMatch(/formActions/)
+  })
+
   it('SUPERADMIN pide idLiga para SUPERADMIN y no envia idClub', async () => {
     const user = userEvent.setup()
     mocks.user = makeUser('SUPERADMIN')
