@@ -125,10 +125,12 @@ describe('UsuariosListPage', () => {
 
     pendiente.resolve(usuarios)
 
-    expect(await screen.findByText('admin-club')).toBeInTheDocument()
+    await screen.findByRole('table')
     const tabla = screen.getByRole('table')
     const tarjetas = screen.getByRole('list', { name: /tarjetas/i })
 
+    expect(within(tabla).queryByRole('columnheader', { name: 'Username' })).not.toBeInTheDocument()
+    expect(within(tabla).queryByText('admin-club')).not.toBeInTheDocument()
     expect(within(tabla).getByText('Administrador Club')).toBeInTheDocument()
     expect(within(tabla).getByText('delegado@clubes.local')).toBeInTheDocument()
     expect(within(tabla).getByText('Admin de Club')).toBeInTheDocument()
@@ -185,7 +187,7 @@ describe('UsuariosListPage', () => {
     fetchUsuariosMock.mockResolvedValue(usuariosRoles)
     renderLista()
 
-    expect(await screen.findByText('user-superadmin')).toBeInTheDocument()
+    await screen.findByRole('table')
     const tabla = screen.getByRole('table')
     const tarjetas = screen.getByRole('list', { name: /tarjetas/i })
 
@@ -216,7 +218,7 @@ describe('UsuariosListPage', () => {
     ])
     renderLista()
 
-    expect(await screen.findByText('sin-alcance')).toBeInTheDocument()
+    await screen.findByRole('table')
     const tabla = screen.getByRole('table')
     const tarjetas = screen.getByRole('list', { name: /tarjetas/i })
 
@@ -243,7 +245,7 @@ describe('UsuariosListPage', () => {
     fetchUsuariosMock.mockResolvedValue(usuarios)
     renderLista()
     await flush()
-    expect(screen.getByText('admin-club')).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('Administrador Club')).toBeInTheDocument()
     fetchUsuariosMock.mockClear()
 
     const input = screen.getByLabelText('Buscar')
@@ -406,7 +408,7 @@ describe('UsuariosListPage', () => {
     fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'DELEGADO' } })
 
     expect(await screen.findByText('1 de 2 usuarios')).toBeInTheDocument()
-    expect(screen.getByText('delegado')).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('Ana Pérez')).toBeInTheDocument()
   })
 
   it('usa N usuarios encontrados cuando el total sin filtrar todavia es desconocido', async () => {
@@ -440,7 +442,7 @@ describe('UsuariosListPage', () => {
       .mockReturnValueOnce(segunda.promise)
 
     renderLista()
-    expect(await screen.findByText('admin-club')).toBeInTheDocument()
+    await screen.findByRole('table')
 
     fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'DELEGADO' } })
     await waitFor(() => expect(fetchUsuariosMock).toHaveBeenCalledTimes(2))
@@ -449,7 +451,7 @@ describe('UsuariosListPage', () => {
     await waitFor(() => expect(fetchUsuariosMock).toHaveBeenCalledTimes(3))
 
     segunda.resolve([usuarios[1]])
-    expect(await screen.findByText('delegado')).toBeInTheDocument()
+    expect(await screen.findByText('Ana Pérez', { selector: 'td' })).toBeInTheDocument()
 
     primera.resolve([usuarios[0]])
     await act(async () => {
@@ -457,8 +459,8 @@ describe('UsuariosListPage', () => {
       await Promise.resolve()
     })
 
-    expect(screen.queryByText('admin-club')).not.toBeInTheDocument()
-    expect(screen.getByText('delegado')).toBeInTheDocument()
+    expect(screen.queryByText('Administrador Club')).not.toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('Ana Pérez')).toBeInTheDocument()
     expect(screen.getByText('1 de 2 usuarios')).toBeInTheDocument()
   })
 
@@ -470,13 +472,13 @@ describe('UsuariosListPage', () => {
       .mockResolvedValueOnce([usuarios[1]])
 
     renderLista()
-    expect(await screen.findByText('admin-club')).toBeInTheDocument()
+    await screen.findByRole('table')
 
     fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'DELEGADO' } })
     await waitFor(() => expect(fetchUsuariosMock).toHaveBeenCalledTimes(2))
 
     fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'TESORERO' } })
-    expect(await screen.findByText('delegado')).toBeInTheDocument()
+    expect(await screen.findByText('Ana Pérez', { selector: 'td' })).toBeInTheDocument()
 
     primera.reject(new Error('Fallo obsoleto'))
     await act(async () => {
@@ -485,7 +487,7 @@ describe('UsuariosListPage', () => {
     })
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(screen.getByText('delegado')).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('Ana Pérez')).toBeInTheDocument()
   })
 
   it('mantiene la tabla visible con aria-busy durante una actualizacion', async () => {
@@ -495,7 +497,7 @@ describe('UsuariosListPage', () => {
       .mockReturnValueOnce(actualizacion.promise)
 
     renderLista()
-    expect(await screen.findByText('admin-club')).toBeInTheDocument()
+    await screen.findByRole('table')
     expect(screen.getByText('2 usuarios')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Listado de usuarios' })).not.toHaveAttribute(
       'aria-busy',
@@ -504,8 +506,8 @@ describe('UsuariosListPage', () => {
     fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'DELEGADO' } })
     await waitFor(() => expect(fetchUsuariosMock).toHaveBeenCalledTimes(2))
 
-    expect(screen.getByText('admin-club')).toBeInTheDocument()
-    expect(screen.getByText('delegado')).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('Administrador Club')).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('Ana Pérez')).toBeInTheDocument()
     expect(screen.getByText('2 usuarios')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Listado de usuarios' })).toHaveAttribute(
       'aria-busy',
@@ -517,8 +519,8 @@ describe('UsuariosListPage', () => {
     actualizacion.resolve([usuarios[1]])
 
     expect(await screen.findByText('1 de 2 usuarios')).toBeInTheDocument()
-    expect(screen.queryByText('admin-club')).not.toBeInTheDocument()
-    expect(screen.getByText('delegado')).toBeInTheDocument()
+    expect(screen.queryByText('Administrador Club')).not.toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('Ana Pérez')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Listado de usuarios' })).not.toHaveAttribute(
       'aria-busy',
     )
@@ -539,20 +541,20 @@ describe('UsuariosListPage', () => {
       .mockResolvedValueOnce([usuarios[1]])
 
     renderLista()
-    expect(await screen.findByText('admin-club')).toBeInTheDocument()
+    await screen.findByRole('table')
 
     fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'DELEGADO' } })
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'El servicio de usuarios no responde',
     )
-    expect(screen.queryByText('admin-club')).not.toBeInTheDocument()
+    expect(screen.queryByText('Administrador Club')).not.toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.queryByRole('list', { name: /tarjetas/i })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
 
-    expect(await screen.findByText('delegado')).toBeInTheDocument()
+    expect(await screen.findByText('Ana Pérez', { selector: 'td' })).toBeInTheDocument()
     expect(fetchUsuariosMock).toHaveBeenCalledTimes(3)
     expect(fetchUsuariosMock).toHaveBeenLastCalledWith({ rol: 'DELEGADO' })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -579,7 +581,7 @@ describe('UsuariosListPage', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
 
-    expect(await screen.findByText('admin-club')).toBeInTheDocument()
+    await screen.findByRole('table')
     expect(fetchUsuariosMock).toHaveBeenCalledTimes(2)
   })
 

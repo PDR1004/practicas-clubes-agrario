@@ -247,7 +247,6 @@ export function UsuariosListPage() {
                   <caption className={styles.srOnly}>Usuarios registrados</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Username</th>
                       <th scope="col">Nombre y apellido</th>
                       <th scope="col">Email</th>
                       <th scope="col">Rol vigente</th>
@@ -262,7 +261,6 @@ export function UsuariosListPage() {
                         [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') || '—'
                       return (
                         <tr key={usuario.idUsuario}>
-                          <td>{usuario.username ?? '—'}</td>
                           <td>{nombreCompleto}</td>
                           <td>{usuario.email ?? '—'}</td>
                           <td>
