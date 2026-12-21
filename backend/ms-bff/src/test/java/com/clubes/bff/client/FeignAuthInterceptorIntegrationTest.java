@@ -2,6 +2,8 @@ package com.clubes.bff.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.clubes.bff.web.CambiarRolRequest;
+import com.clubes.bff.web.UsuarioDetalleResponse;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -35,6 +37,8 @@ class FeignAuthInterceptorIntegrationTest {
     private static HttpServer mockUpstreamServer;
     private static final AtomicReference<String> lastBackendAuthHeader = new AtomicReference<>();
     private static final AtomicReference<String> lastConectorAuthHeader = new AtomicReference<>();
+    private static final AtomicReference<String> lastBackendPatchMethod = new AtomicReference<>();
+    private static final AtomicReference<String> lastBackendPatchBody = new AtomicReference<>();
 
     @Autowired
     private BackendClient backendClient;
@@ -51,6 +55,21 @@ class FeignAuthInterceptorIntegrationTest {
         mockUpstreamServer.createContext("/backend/ping", exchange -> {
             lastBackendAuthHeader.set(exchange.getRequestHeaders().getFirst(HttpHeaders.AUTHORIZATION));
             byte[] response = "{\"service\":\"ms-backend\",\"status\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add(HttpHeaders.CONTENT_TYPE, "application/json");
+            exchange.sendResponseHeaders(200, response.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(response);
+            }
+        });
+        mockUpstreamServer.createContext("/backend/usuarios/7/rol", exchange -> {
+            lastBackendPatchMethod.set(exchange.getRequestMethod());
+            lastBackendPatchBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            byte[] response = ("""
+                    {"idUsuario":7,"username":"juan.delegado","email":"juan@clubes.local",
+                     "nombre":"Juan","apellido":"Perez","telefono":"+5491123456789",
+                     "dni":"30111222","activo":true,"rolVigente":"DELEGADO","idLiga":null,
+                     "idClub":1,"historialRoles":[],"categorias":[]}
+                    """).getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add(HttpHeaders.CONTENT_TYPE, "application/json");
             exchange.sendResponseHeaders(200, response.length);
             try (OutputStream os = exchange.getResponseBody()) {
@@ -82,6 +101,8 @@ class FeignAuthInterceptorIntegrationTest {
         SecurityContextHolder.clearContext();
         lastBackendAuthHeader.set(null);
         lastConectorAuthHeader.set(null);
+        lastBackendPatchMethod.set(null);
+        lastBackendPatchBody.set(null);
     }
 
     @DynamicPropertySource
@@ -128,5 +149,16 @@ class FeignAuthInterceptorIntegrationTest {
         backendClient.ping();
 
         assertThat(lastBackendAuthHeader.get()).isNull();
+    }
+
+    @Test
+    void cambiarRolUsuarioEnviaPatchYDeserializaLaRespuesta() {
+        UsuarioDetalleResponse response = backendClient.cambiarRolUsuario(7, new CambiarRolRequest("DELEGADO"));
+
+        assertThat(lastBackendPatchMethod.get()).isEqualTo("PATCH");
+        assertThat(lastBackendPatchBody.get()).contains("\"rol\":\"DELEGADO\"");
+        assertThat(response).isNotNull();
+        assertThat(response.idUsuario()).isEqualTo(7);
+        assertThat(response.rolVigente()).isEqualTo("DELEGADO");
     }
 }
