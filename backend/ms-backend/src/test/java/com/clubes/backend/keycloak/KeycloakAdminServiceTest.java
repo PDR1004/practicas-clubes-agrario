@@ -154,6 +154,47 @@ class KeycloakAdminServiceTest {
     }
 
     @Test
+    void setUserEnabledHabilitaUsuarioEnKeycloak() {
+        expectTokenRequest("admin-tok-5");
+        mockServer.expect(requestTo(BASE_URL + "/admin/realms/" + REALM + "/users/user-123"))
+                .andExpect(method(HttpMethod.PUT))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer admin-tok-5"))
+                .andExpect(content().json("{\"enabled\":true}"))
+                .andRespond(withStatus(HttpStatus.NO_CONTENT));
+
+        service.setUserEnabled("user-123", true);
+        mockServer.verify();
+    }
+
+    @Test
+    void updateUserProfileActualizaDatosDelUsuarioEnKeycloak() {
+        expectTokenRequest("admin-tok-6");
+        mockServer.expect(requestTo(BASE_URL + "/admin/realms/" + REALM + "/users/user-123"))
+                .andExpect(method(HttpMethod.PUT))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer admin-tok-6"))
+                .andExpect(jsonPath("$.username").value("nuevo.username"))
+                .andExpect(jsonPath("$.email").value("nuevo@clubes.local"))
+                .andExpect(jsonPath("$.firstName").value("Nuevo"))
+                .andExpect(jsonPath("$.lastName").value("Apellido"))
+                .andRespond(withStatus(HttpStatus.NO_CONTENT));
+
+        service.updateUserProfile("user-123", "nuevo.username", "nuevo@clubes.local", "Nuevo", "Apellido");
+        mockServer.verify();
+    }
+
+    @Test
+    void deleteUserEliminaUsuarioEnKeycloakParaCompensacion() {
+        expectTokenRequest("admin-tok-7");
+        mockServer.expect(requestTo(BASE_URL + "/admin/realms/" + REALM + "/users/user-123"))
+                .andExpect(method(HttpMethod.DELETE))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer admin-tok-7"))
+                .andRespond(withStatus(HttpStatus.NO_CONTENT));
+
+        service.deleteUser("user-123");
+        mockServer.verify();
+    }
+
+    @Test
     void reintentaAnteFallo5xxYSeRecuperaEnElSiguienteIntento() {
         // Intento 1: falla con 500
         expectTokenRequest("admin-tok-retry-1");
