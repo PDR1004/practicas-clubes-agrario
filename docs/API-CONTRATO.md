@@ -188,10 +188,12 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 - **Errores:** `401` sin token o con token inválido; `403` si el usuario está inactivo, si su `sub` no está vinculado
   a un registro en `usuario`, o si el token trae `id_liga` e `id_club` a la vez. Con el envelope de §3.
 
-#### `/usuarios` — implementado en etapa 2 (HU15, KAN-27, `ms-backend`)
+#### `/usuarios` — implementado en etapa 2 (HU15, KAN-27, `ms-backend` + `ms-bff`)
 
 - **Rutas públicas:** `/api/usuarios...` (Nginx) → `/bff/usuarios...` (`ms-bff`) → `/backend/usuarios...` (`ms-backend`).
   Requiere token con rol `SUPERADMIN` o `ADMIN_CLUB`; `TESORERO`, `DELEGADO` y `ENTRENADOR` reciben `403`.
+- **BFF:** `ms-bff` aplica la misma restricción de rol en el borde y delega los siete endpoints en `ms-backend`
+  sin duplicar lógica de negocio, tenant ni Keycloak; propaga status, envelope de errores, body y `Location`.
 - **Aislamiento:** `ADMIN_CLUB` solo lista/opera usuarios de su propio `id_club` y no puede crear ni asignar
   `SUPERADMIN`; `SUPERADMIN` tiene alcance global y elige `idLiga` (para `SUPERADMIN`) o `idClub` (resto).
   Un usuario de club nunca puede gestionar otro club (`403`).
