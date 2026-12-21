@@ -7,6 +7,7 @@ import type { CrearUsuarioPayload } from './types.ts'
 import { crearUsuario } from './usuariosApi.ts'
 import {
   LONGITUDES_MAXIMAS,
+  etiquetaRol,
   mensajeError,
   parsePositiveInt,
   rolesParaAlta,
@@ -289,7 +290,7 @@ export function CrearUsuarioPage() {
               onChange={(valor) => actualizar('rol', valor as Role | '')}
               error={errores.rol}
               placeholder="Seleccionar rol"
-              options={rolesDisponibles.map((rol) => ({ value: rol, label: rol }))}
+              options={rolesDisponibles.map((rol) => ({ value: rol, label: etiquetaRol(rol) }))}
               required
               disabled={enviando}
             />
@@ -306,7 +307,7 @@ export function CrearUsuarioPage() {
                 value={formulario.idLiga}
                 onChange={(valor) => actualizar('idLiga', valor)}
                 error={errores.idLiga}
-                hint="El rol SUPERADMIN requiere alcance de liga."
+                hint="El rol Superadmin requiere alcance de liga."
                 required
                 inputMode="numeric"
                 autoComplete="off"

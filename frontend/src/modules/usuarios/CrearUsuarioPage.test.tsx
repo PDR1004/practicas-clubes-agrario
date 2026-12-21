@@ -50,6 +50,8 @@ function makeDetalle(overrides: Partial<UsuarioDetalle> = {}): UsuarioDetalle {
     rolVigente: 'DELEGADO',
     idLiga: null,
     idClub: 1,
+    nombreLiga: null,
+    nombreClub: 'Club Agrario Rocamora',
     historialRoles: [{ rol: 'DELEGADO', fechaInicio: '2026-01-01', fechaFin: null }],
     categorias: [],
     ...overrides,
@@ -111,7 +113,18 @@ describe('CrearUsuarioPage', () => {
 
     const opciones = screen.getAllByRole('option').map((option) => option.textContent)
     expect(opciones).not.toContain('SUPERADMIN')
-    expect(opciones).toEqual(['Seleccionar rol', 'ADMIN_CLUB', 'TESORERO', 'DELEGADO', 'ENTRENADOR'])
+    expect(opciones).not.toContain('Superadmin')
+    expect(opciones).toEqual([
+      'Seleccionar rol',
+      'Admin de Club',
+      'Tesorero',
+      'Delegado',
+      'Entrenador',
+    ])
+    const valores = screen
+      .getAllByRole('option')
+      .map((option) => (option as HTMLOptionElement).value)
+    expect(valores).toEqual(['', 'ADMIN_CLUB', 'TESORERO', 'DELEGADO', 'ENTRENADOR'])
   })
 
   it('ADMIN_CLUB crea con payload exacto, omite opcionales vacios y navega con state sin password', async () => {
@@ -154,7 +167,15 @@ describe('CrearUsuarioPage', () => {
   it('SUPERADMIN pide idLiga para SUPERADMIN y no envia idClub', async () => {
     const user = userEvent.setup()
     mocks.user = makeUser('SUPERADMIN')
-    crearUsuarioMock.mockResolvedValue(makeDetalle({ rolVigente: 'SUPERADMIN', idLiga: 4, idClub: null }))
+    crearUsuarioMock.mockResolvedValue(
+      makeDetalle({
+        rolVigente: 'SUPERADMIN',
+        idLiga: 4,
+        idClub: null,
+        nombreLiga: 'Liga de Desarrollo',
+        nombreClub: null,
+      }),
+    )
     renderAlta()
 
     await completarDatosBasicos(user)

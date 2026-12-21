@@ -25,36 +25,50 @@ function renderFiltros(valores: FiltrosFormulario = { ...FILTROS_INICIALES }) {
 }
 
 describe('FiltrosUsuarios', () => {
-  it('renderiza la busqueda principal y la seccion de filtros sin formulario ni boton Filtrar', () => {
+  it('renderiza la busqueda y los controles compactos sin titulo Filtros ni boton Filtrar', () => {
     const { container } = renderFiltros()
 
     const buscar = screen.getByLabelText('Buscar')
     expect(buscar).toHaveAttribute('type', 'search')
     expect(buscar).toHaveAttribute('placeholder', 'Buscar por username, nombre o email...')
-    expect(screen.getByRole('heading', { name: 'Filtros' })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'Filtros' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Rol')).toBeInTheDocument()
+    expect(screen.getByLabelText('Estado')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Filtros' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Filtros' })).not.toBeInTheDocument()
     expect(container.querySelector('form')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Filtrar' })).not.toBeInTheDocument()
   })
 
-  it('ofrece roles canonicos y estados en singular con Todos como opcion vacia', () => {
+  it('ofrece roles canonicos con etiquetas legibles y estados en singular con Todos como opcion vacia', () => {
     renderFiltros()
 
     const rol = screen.getByLabelText('Rol')
-    expect([...rol.querySelectorAll('option')].map((option) => [option.value, option.textContent])).toEqual([
+    expect(
+      [...rol.querySelectorAll('option')].map((option) => [option.value, option.textContent]),
+    ).toEqual([
       ['', 'Todos'],
-      ...CANONICAL_ROLES.map((item) => [item, item]),
+      ['SUPERADMIN', 'Superadmin'],
+      ['ADMIN_CLUB', 'Admin de Club'],
+      ['TESORERO', 'Tesorero'],
+      ['DELEGADO', 'Delegado'],
+      ['ENTRENADOR', 'Entrenador'],
+    ])
+    expect([...rol.querySelectorAll('option')].map((option) => option.value)).toEqual([
+      '',
+      ...CANONICAL_ROLES,
     ])
 
     const estado = screen.getByLabelText('Estado')
-    expect([...estado.querySelectorAll('option')].map((option) => [option.value, option.textContent])).toEqual([
+    expect(
+      [...estado.querySelectorAll('option')].map((option) => [option.value, option.textContent]),
+    ).toEqual([
       ['', 'Todos'],
       ['true', 'Activo'],
       ['false', 'Inactivo'],
     ])
   })
 
-  it('notifica cambios de texto, rol, estado y limpieza', () => {
+  it('notifica cambios de texto, rol, estado y limpieza enviando valores tecnicos', () => {
     const { onCambiarTexto, onCambiarFiltro, onLimpiar } = renderFiltros({
       ...FILTROS_INICIALES,
       q: 'a',
@@ -70,15 +84,14 @@ describe('FiltrosUsuarios', () => {
     expect(onCambiarFiltro).toHaveBeenCalledWith({ activo: 'true' })
 
     const limpiar = screen.getByRole('button', { name: 'Limpiar filtros' })
-    expect(limpiar).toBeEnabled()
     fireEvent.click(limpiar)
     expect(onLimpiar).toHaveBeenCalledTimes(1)
   })
 
-  it('deshabilita Limpiar filtros solo cuando no hay ningun filtro ni texto cargado', () => {
+  it('muestra Limpiar filtros solo cuando hay texto crudo, rol o estado activo', () => {
     const { rerender, onCambiarTexto, onCambiarFiltro, onLimpiar } = renderFiltros()
 
-    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument()
 
     rerender(
       <FiltrosUsuarios
@@ -88,7 +101,17 @@ describe('FiltrosUsuarios', () => {
         onLimpiar={onLimpiar}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeInTheDocument()
+
+    rerender(
+      <FiltrosUsuarios
+        valores={{ ...FILTROS_INICIALES }}
+        onCambiarTexto={onCambiarTexto}
+        onCambiarFiltro={onCambiarFiltro}
+        onLimpiar={onLimpiar}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument()
 
     rerender(
       <FiltrosUsuarios
@@ -98,7 +121,7 @@ describe('FiltrosUsuarios', () => {
         onLimpiar={onLimpiar}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeInTheDocument()
 
     rerender(
       <FiltrosUsuarios
@@ -108,6 +131,6 @@ describe('FiltrosUsuarios', () => {
         onLimpiar={onLimpiar}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeInTheDocument()
   })
 })

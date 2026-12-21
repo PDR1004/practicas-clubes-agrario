@@ -90,13 +90,22 @@ class UsuariosControllerTest {
     private static UsuarioResumenResponse resumen() {
         return new UsuarioResumenResponse(
                 7, "juan.delegado", "juan@clubes.local", "Juan", "Perez",
-                "+5491123456789", "30111222", true, "DELEGADO", null, 1);
+                "+5491123456789", "30111222", true, "DELEGADO", null, 1,
+                null, "Club Agrario Rocamora");
+    }
+
+    private static UsuarioResumenResponse resumenLiga() {
+        return new UsuarioResumenResponse(
+                8, "admin", "superadmin@clubes.local", "Super", "Admin",
+                null, null, true, "SUPERADMIN", 1, null,
+                "Liga de Desarrollo", null);
     }
 
     private static UsuarioDetalleResponse detalle(String rolVigente) {
         return new UsuarioDetalleResponse(
                 7, "juan.delegado", "juan@clubes.local", "Juan", "Perez",
                 "+5491123456789", "30111222", true, rolVigente, null, 1,
+                null, "Club Agrario Rocamora",
                 List.of(
                         new RolHistorialResponse(rolVigente, LocalDate.of(2026, 1, 1), null),
                         new RolHistorialResponse("TESORERO", LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31))
@@ -133,9 +142,24 @@ class UsuariosControllerTest {
                 .andExpect(jsonPath("$[0].activo").value(true))
                 .andExpect(jsonPath("$[0].rolVigente").value("DELEGADO"))
                 .andExpect(jsonPath("$[0].idLiga").isEmpty())
-                .andExpect(jsonPath("$[0].idClub").value(1));
+                .andExpect(jsonPath("$[0].idClub").value(1))
+                .andExpect(jsonPath("$[0].nombreLiga").isEmpty())
+                .andExpect(jsonPath("$[0].nombreClub").value("Club Agrario Rocamora"));
 
         verify(backendClient).listarUsuarios(eq("DELEGADO"), eq(true), eq("juan"));
+    }
+
+    @Test
+    void listarSerializaNombreDeLigaCuandoElAlcanceEsLiga() throws Exception {
+        given(backendClient.listarUsuarios(null, null, null)).willReturn(List.of(resumenLiga()));
+
+        mockMvc.perform(get("/usuarios").with(token("SUPERADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].username").value("admin"))
+                .andExpect(jsonPath("$[0].idLiga").value(1))
+                .andExpect(jsonPath("$[0].idClub").isEmpty())
+                .andExpect(jsonPath("$[0].nombreLiga").value("Liga de Desarrollo"))
+                .andExpect(jsonPath("$[0].nombreClub").isEmpty());
     }
 
     @Test
@@ -205,6 +229,8 @@ class UsuariosControllerTest {
                 .andExpect(jsonPath("$.rolVigente").value("DELEGADO"))
                 .andExpect(jsonPath("$.idLiga").isEmpty())
                 .andExpect(jsonPath("$.idClub").value(1))
+                .andExpect(jsonPath("$.nombreLiga").isEmpty())
+                .andExpect(jsonPath("$.nombreClub").value("Club Agrario Rocamora"))
                 .andExpect(jsonPath("$.historialRoles[0].rol").value("DELEGADO"))
                 .andExpect(jsonPath("$.historialRoles[0].fechaInicio").value("2026-01-01"))
                 .andExpect(jsonPath("$.historialRoles[0].fechaFin").isEmpty())

@@ -4,6 +4,7 @@ import { asignarCategoriasUsuario, fetchCategoriasUsuario } from './usuariosApi.
 import {
   construirOpcionesCategorias,
   describirCategoria,
+  etiquetaRol,
   mensajeError,
   usaCategorias,
 } from './usuariosUtils.ts'
@@ -135,8 +136,9 @@ export function SeccionCategorias({
 
       {!puedeEditar ? (
         <p className={styles.blocked}>
-          El rol vigente {rolVigente ?? 'sin rol'} no admite asignación de categorías. Solo los
-          roles DELEGADO y ENTRENADOR pueden tener categorías asignadas.
+          El rol vigente {rolVigente ? etiquetaRol(rolVigente) : 'sin rol'} no admite asignación de
+          categorías. Solo los roles {etiquetaRol('DELEGADO')} y {etiquetaRol('ENTRENADOR')} pueden
+          tener categorías asignadas.
         </p>
       ) : null}
 

@@ -12,6 +12,8 @@ export type UsuarioResumen = {
   rolVigente: string | null
   idLiga: number | null
   idClub: number | null
+  nombreLiga: string | null
+  nombreClub: string | null
 }
 
 export type RolHistorial = {
@@ -60,6 +62,8 @@ export type UsuarioDetalle = {
   rolVigente: string | null
   idLiga: number | null
   idClub: number | null
+  nombreLiga: string | null
+  nombreClub: string | null
   historialRoles: RolHistorial[]
   categorias: CategoriaAsignada[]
 }

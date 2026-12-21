@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -65,6 +65,8 @@ const detalleUsuario = {
   rolVigente: 'TESORERO',
   idLiga: null,
   idClub: 1,
+  nombreLiga: null,
+  nombreClub: 'Club Agrario Rocamora',
   historialRoles: [{ rol: 'TESORERO', fechaInicio: '2025-01-01', fechaFin: null }],
   categorias: [],
 }
@@ -162,6 +164,10 @@ describe('AppRoutes', () => {
 
     expect(await screen.findByRole('heading', { name: 'Detalle de usuario' })).toBeInTheDocument()
     expect(await screen.findByText(/tesorero · Tito Soro/)).toBeInTheDocument()
+    const resumen = screen.getByRole('group', { name: 'Resumen del usuario' })
+    expect(within(resumen).getByText('Tesorero')).toBeInTheDocument()
+    expect(within(resumen).getByText('Alcance: Club Agrario Rocamora')).toBeInTheDocument()
+    expect(screen.queryByText('Club (1)')).not.toBeInTheDocument()
   })
 
   it('un 403 de /auth/me muestra acceso denegado, sin menu ni contenido', async () => {

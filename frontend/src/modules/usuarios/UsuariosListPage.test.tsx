@@ -29,6 +29,8 @@ const usuarios: UsuarioResumen[] = [
     rolVigente: 'ADMIN_CLUB',
     idLiga: null,
     idClub: 1,
+    nombreLiga: null,
+    nombreClub: 'Club Agrario Rocamora',
   },
   {
     idUsuario: 5,
@@ -42,8 +44,28 @@ const usuarios: UsuarioResumen[] = [
     rolVigente: 'DELEGADO',
     idLiga: 4,
     idClub: null,
+    nombreLiga: 'Liga de Desarrollo',
+    nombreClub: null,
   },
 ]
+
+const etiquetasRoles: Array<[string, string]> = [
+  ['SUPERADMIN', 'Superadmin'],
+  ['ADMIN_CLUB', 'Admin de Club'],
+  ['TESORERO', 'Tesorero'],
+  ['DELEGADO', 'Delegado'],
+  ['ENTRENADOR', 'Entrenador'],
+]
+
+const usuariosRoles: UsuarioResumen[] = etiquetasRoles.map(([rol], index) => ({
+  ...usuarios[0],
+  idUsuario: 10 + index,
+  username: `user-${rol.toLowerCase()}`,
+  email: `user${index}@clubes.local`,
+  nombre: `Nombre${index}`,
+  apellido: `Apellido${index}`,
+  rolVigente: rol,
+}))
 
 function renderLista() {
   return render(
@@ -99,20 +121,106 @@ describe('UsuariosListPage', () => {
     expect(estadoCarga).toHaveTextContent('Cargando usuarios...')
     expect(estadoCarga).toHaveAttribute('aria-busy', 'true')
     expect(screen.getByRole('heading', { name: 'Usuarios' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Filtros' })).not.toBeInTheDocument()
 
     pendiente.resolve(usuarios)
 
     expect(await screen.findByText('admin-club')).toBeInTheDocument()
-    expect(screen.getByText('Administrador Club')).toBeInTheDocument()
-    expect(screen.getByText('delegado@clubes.local')).toBeInTheDocument()
-    expect(screen.getByText('Club (1)')).toBeInTheDocument()
-    expect(screen.getByText('Liga (4)')).toBeInTheDocument()
-    expect(within(screen.getByRole('table')).getByText('Inactivo')).toBeInTheDocument()
+    const tabla = screen.getByRole('table')
+    const tarjetas = screen.getByRole('list', { name: /tarjetas/i })
+
+    expect(within(tabla).getByText('Administrador Club')).toBeInTheDocument()
+    expect(within(tabla).getByText('delegado@clubes.local')).toBeInTheDocument()
+    expect(within(tabla).getByText('Admin de Club')).toBeInTheDocument()
+    expect(within(tabla).getByText('Delegado')).toBeInTheDocument()
+    expect(within(tabla).getByText('Club Agrario Rocamora')).toBeInTheDocument()
+    expect(within(tabla).getByText('Liga de Desarrollo')).toBeInTheDocument()
+    expect(within(tabla).getByText('Inactivo')).toBeInTheDocument()
+    expect(within(tabla).queryByText('Club (1)')).not.toBeInTheDocument()
+    expect(within(tabla).queryByText('Liga (4)')).not.toBeInTheDocument()
+    expect(within(tabla).queryByText('ADMIN_CLUB')).not.toBeInTheDocument()
+    expect(screen.queryByText('Club (1)')).not.toBeInTheDocument()
+    expect(screen.queryByText('Liga (4)')).not.toBeInTheDocument()
+
+    const enlacesTabla = within(tabla).getAllByRole('link', { name: /Ver detalle/ })
+    expect(enlacesTabla[0]).toHaveAttribute('href', '/usuarios/3')
+    expect(enlacesTabla[0]).toHaveTextContent('Ver detalle →')
+
+    expect(within(tarjetas).getByText('Administrador Club')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('@admin-club')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('Admin de Club')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('Club Agrario Rocamora')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('Activo')).toBeInTheDocument()
+
     expect(screen.getByText('2 usuarios')).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: 'Ver detalle' })[0]).toHaveAttribute(
-      'href',
-      '/usuarios/3',
-    )
+  })
+
+  it('renderiza tarjetas moviles con datos, badges y link accesible', async () => {
+    fetchUsuariosMock.mockResolvedValue([usuarios[0]])
+    renderLista()
+
+    const tarjetas = await screen.findByRole('list', { name: /tarjetas/i })
+
+    expect(within(tarjetas).getByText('Administrador Club')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('@admin-club')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('admin-club@clubes.local')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('Admin de Club')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('Club Agrario Rocamora')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('Activo')).toBeInTheDocument()
+
+    const enlace = within(tarjetas).getByRole('link', { name: /Ver detalle/ })
+    expect(enlace).toHaveAttribute('href', '/usuarios/3')
+    expect(enlace).toHaveTextContent('Ver detalle →')
+  })
+
+  it('mapea los cinco roles a etiquetas legibles en tabla y tarjetas', async () => {
+    fetchUsuariosMock.mockResolvedValue(usuariosRoles)
+    renderLista()
+
+    expect(await screen.findByText('user-superadmin')).toBeInTheDocument()
+    const tabla = screen.getByRole('table')
+    const tarjetas = screen.getByRole('list', { name: /tarjetas/i })
+
+    etiquetasRoles.forEach(([valorTecnico, etiqueta]) => {
+      expect(within(tabla).getByText(etiqueta)).toBeInTheDocument()
+      expect(within(tarjetas).getByText(etiqueta)).toBeInTheDocument()
+      expect(within(tabla).queryByText(valorTecnico)).not.toBeInTheDocument()
+      expect(within(tarjetas).queryByText(valorTecnico)).not.toBeInTheDocument()
+    })
+  })
+
+  it('usa fallback de institucion y rol sin exponer IDs internos', async () => {
+    fetchUsuariosMock.mockResolvedValue([
+      { ...usuarios[0], nombreClub: null },
+      { ...usuarios[1], nombreLiga: null },
+      {
+        ...usuarios[0],
+        idUsuario: 9,
+        username: 'sin-alcance',
+        nombre: 'Solo',
+        apellido: 'Nombre',
+        rolVigente: null,
+        idLiga: null,
+        idClub: null,
+        nombreLiga: null,
+        nombreClub: null,
+      },
+    ])
+    renderLista()
+
+    expect(await screen.findByText('sin-alcance')).toBeInTheDocument()
+    const tabla = screen.getByRole('table')
+    const tarjetas = screen.getByRole('list', { name: /tarjetas/i })
+
+    expect(within(tabla).getByText('Club')).toBeInTheDocument()
+    expect(within(tabla).getByText('Liga')).toBeInTheDocument()
+    expect(within(tabla).getByText('Sin alcance')).toBeInTheDocument()
+    expect(within(tabla).getByText('Sin rol vigente')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('Club')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('Liga')).toBeInTheDocument()
+    expect(within(tarjetas).getByText('Sin rol vigente')).toBeInTheDocument()
+    expect(screen.queryByText('Club (1)')).not.toBeInTheDocument()
+    expect(screen.queryByText('Liga (4)')).not.toBeInTheDocument()
   })
 
   it('usa singular cuando hay un solo usuario sin filtros', async () => {
@@ -218,15 +326,19 @@ describe('UsuariosListPage', () => {
     expect(screen.getByLabelText('Buscar')).toHaveValue('  ana  ')
   })
 
-  it('Limpiar filtros cancela el debounce pendiente, restablece campos y consulta sin parametros una sola vez', async () => {
+  it('Limpiar filtros aparece solo con criterios y al limpiar cancela debounce, restablece campos y consulta una sola vez', async () => {
     vi.useFakeTimers()
     fetchUsuariosMock.mockResolvedValue(usuarios)
     renderLista()
     await flush()
     fetchUsuariosMock.mockClear()
 
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument()
+
     fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'TESORERO' } })
     await flush()
+    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeInTheDocument()
+
     fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'false' } })
     await flush()
 
@@ -246,7 +358,7 @@ describe('UsuariosListPage', () => {
     expect(screen.getByLabelText('Buscar')).toHaveValue('')
     expect(screen.getByLabelText('Rol')).toHaveValue('')
     expect(screen.getByLabelText('Estado')).toHaveValue('')
-    expect(limpiar).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument()
     expect(fetchUsuariosMock).toHaveBeenCalledTimes(3)
     expect(fetchUsuariosMock).toHaveBeenLastCalledWith({})
 
@@ -268,6 +380,7 @@ describe('UsuariosListPage', () => {
     await flush()
 
     expect(screen.getByLabelText('Buscar')).toHaveValue('')
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument()
     expect(fetchUsuariosMock).not.toHaveBeenCalled()
 
     await avanzar(500)
@@ -427,6 +540,7 @@ describe('UsuariosListPage', () => {
     )
     expect(screen.queryByText('admin-club')).not.toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: /tarjetas/i })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
 
@@ -467,6 +581,8 @@ describe('UsuariosListPage', () => {
 
     expect(await screen.findByText('Todavía no hay usuarios registrados.')).toBeInTheDocument()
     expect(screen.getByText('0 usuarios')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: /tarjetas/i })).not.toBeInTheDocument()
   })
 
   it('muestra vacio claro cuando los filtros no tienen coincidencias', async () => {

@@ -161,6 +161,25 @@ public class DevSeedService {
                     perfilKeycloak.firstName(), perfilKeycloak.lastName(), existente);
             return existente;
         }
+        List<String> conflictos = new java.util.ArrayList<>();
+        if (perfilKeycloak.username() != null && findLong(
+                "select id_usuario from usuario where keycloak_sub <> ? and lower(username) = lower(?)",
+                keycloakSub, perfilKeycloak.username()) != null) {
+            conflictos.add("username '" + perfilKeycloak.username() + "'");
+        }
+        if (perfilKeycloak.email() != null && findLong(
+                "select id_usuario from usuario where keycloak_sub <> ? and lower(email) = lower(?)",
+                keycloakSub, perfilKeycloak.email()) != null) {
+            conflictos.add("email '" + perfilKeycloak.email() + "'");
+        }
+        if (!conflictos.isEmpty()) {
+            throw new IllegalStateException(
+                    "El usuario '" + perfilKeycloak.username() + "' no puede proyectarse: ya existe localmente "
+                            + "una fila con otro keycloak_sub que coincide por "
+                            + String.join(" y ", conflictos)
+                            + ". La proyeccion local esta desincronizada con Keycloak y requiere reconciliacion; "
+                            + "no se insertaron ni modificaron filas.");
+        }
         Long liga = usuario.scopeLiga() ? idLiga : null;
         Long club = usuario.scopeLiga() ? null : idClub;
         return insertar("""

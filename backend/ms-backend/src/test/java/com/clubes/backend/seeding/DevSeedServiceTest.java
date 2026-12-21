@@ -276,6 +276,74 @@ class DevSeedServiceTest extends AbstractPostgresIT {
     }
 
     @Test
+    void usernameDuplicadoLocalConOtroKeycloakSubFallaSinInsertarFilasNuevas() {
+        seedService.execute();
+        Integer usuariosAntes = jdbcTemplate.queryForObject("select count(*) from usuario", Integer.class);
+        jdbcTemplate.update("""
+                insert into usuario (id_club, keycloak_sub, username, email, nombre, apellido, activo)
+                values ((select id_club from club limit 1), 'sub-huerfano-username',
+                        'TESORERO', 'huerfano.username@clubes.local', 'Huerfano', 'Local', true)
+                """);
+        when(keycloakAdminService.findUserByUsername("tesorero")).thenReturn(Optional.of(new KeycloakUserProfile(
+                "sub-tesorero-reimportado",
+                "tesorero",
+                "nuevo.tesorero@clubes.local",
+                "Tesorero",
+                "Reimportado")));
+
+        assertThatThrownBy(() -> seedService.execute())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("username")
+                .hasMessageContaining("desincronizada")
+                .hasMessageContaining("Keycloak")
+                .hasMessageContaining("reconciliacion");
+
+        assertThat(jdbcTemplate.queryForObject("select count(*) from usuario", Integer.class))
+                .isEqualTo(usuariosAntes + 1);
+        assertThat(jdbcTemplate.queryForObject(
+                "select count(*) from usuario where keycloak_sub = 'sub-tesorero-reimportado'",
+                Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject("""
+                select count(*) from usuario
+                where keycloak_sub = 'sub-huerfano-username' and username = 'TESORERO'
+                """, Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void emailDuplicadoLocalConOtroKeycloakSubFallaSinInsertarFilasNuevas() {
+        seedService.execute();
+        Integer usuariosAntes = jdbcTemplate.queryForObject("select count(*) from usuario", Integer.class);
+        jdbcTemplate.update("""
+                insert into usuario (id_club, keycloak_sub, username, email, nombre, apellido, activo)
+                values ((select id_club from club limit 1), 'sub-huerfano-email',
+                        'otro.huerfano', 'TESORERO@CLUBES.LOCAL', 'Huerfano', 'Local', true)
+                """);
+        when(keycloakAdminService.findUserByUsername("tesorero")).thenReturn(Optional.of(new KeycloakUserProfile(
+                "sub-tesorero-reimportado-email",
+                "tesorero.nuevo",
+                "Tesorero@Clubes.Local",
+                "Tesorero",
+                "Reimportado")));
+
+        assertThatThrownBy(() -> seedService.execute())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("email")
+                .hasMessageContaining("desincronizada")
+                .hasMessageContaining("Keycloak")
+                .hasMessageContaining("reconciliacion");
+
+        assertThat(jdbcTemplate.queryForObject("select count(*) from usuario", Integer.class))
+                .isEqualTo(usuariosAntes + 1);
+        assertThat(jdbcTemplate.queryForObject(
+                "select count(*) from usuario where keycloak_sub = 'sub-tesorero-reimportado-email'",
+                Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject("""
+                select count(*) from usuario
+                where keycloak_sub = 'sub-huerfano-email' and username = 'otro.huerfano'
+                """, Integer.class)).isEqualTo(1);
+    }
+
+    @Test
     void elAlcanceInstitucionalRespetaElCheckDeLaBase() {
         seedService.execute();
 

@@ -26,12 +26,35 @@ export function usaCategorias(rol: string | null | undefined): boolean {
   return rol === 'DELEGADO' || rol === 'ENTRENADOR'
 }
 
-export function describeScope(idLiga: number | null, idClub: number | null): string {
-  if (idLiga !== null) {
-    return `Liga (${idLiga})`
+const ETIQUETAS_ROL: Record<string, string> = {
+  SUPERADMIN: 'Superadmin',
+  ADMIN_CLUB: 'Admin de Club',
+  TESORERO: 'Tesorero',
+  DELEGADO: 'Delegado',
+  ENTRENADOR: 'Entrenador',
+}
+
+export function etiquetaRol(rol: string | null | undefined): string {
+  const valor = rol?.trim()
+  if (!valor) {
+    return 'Sin rol vigente'
   }
-  if (idClub !== null) {
-    return `Club (${idClub})`
+  return ETIQUETAS_ROL[valor] ?? valor
+}
+
+export type AlcanceInstitucional = {
+  idLiga: number | null
+  idClub: number | null
+  nombreLiga?: string | null
+  nombreClub?: string | null
+}
+
+export function describirInstitucion(usuario: AlcanceInstitucional): string {
+  if (usuario.idLiga !== null) {
+    return usuario.nombreLiga?.trim() || 'Liga'
+  }
+  if (usuario.idClub !== null) {
+    return usuario.nombreClub?.trim() || 'Club'
   }
   return 'Sin alcance'
 }
@@ -254,6 +277,6 @@ export function describirCategoria(categoria: CategoriaOpcion): string {
   const estadoCategoria = categoria.activa ? 'categoría activa' : 'categoría inactiva'
   const descripcion = `${nombre} · ${anio} (${estadoTemporada}) · ${estadoCategoria}`
   return categoria.rolEnCategoria
-    ? `${descripcion} · Rol en categoría: ${categoria.rolEnCategoria}`
+    ? `${descripcion} · Rol en categoría: ${etiquetaRol(categoria.rolEnCategoria)}`
     : descripcion
 }

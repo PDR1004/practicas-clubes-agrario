@@ -1,22 +1,18 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useCurrentUser } from '../../core/auth/CurrentUserGate.tsx'
 import type { Role } from '../../core/models/role.ts'
 import { CampoFormulario, SelectCampo } from './CampoFormulario.tsx'
 import { HistorialRoles } from './HistorialRoles.tsx'
 import { SeccionCategorias } from './SeccionCategorias.tsx'
+import { EstadoBadge, RolBadge } from './UsuarioBadges.tsx'
 import type { CreacionUsuarioLocationState, UsuarioDetalle } from './types.ts'
 import { actualizarUsuario, cambiarRolUsuario, fetchUsuario } from './usuariosApi.ts'
 import {
   LONGITUDES_MAXIMAS,
   construirCambiosUsuario,
-  describeScope,
+  describirInstitucion,
+  etiquetaRol,
   formEdicionDesdeDetalle,
   mensajeError,
   parsePositiveInt,
@@ -32,16 +28,6 @@ function leerEstadoCreacion(state: unknown): CreacionUsuarioLocationState | null
     return null
   }
   return state as CreacionUsuarioLocationState
-}
-
-function Badge({ children, tono }: { children: ReactNode; tono?: 'accent' | 'muted' }) {
-  const claseTono =
-    tono === 'accent'
-      ? styles.badgeAccent
-      : tono === 'muted'
-        ? styles.badgeMuted
-        : undefined
-  return <span className={`${styles.badge} ${claseTono ?? ''}`}>{children}</span>
 }
 
 export function UsuarioDetallePage() {
@@ -196,7 +182,7 @@ export function UsuarioDetallePage() {
       const actualizado = await cambiarRolUsuario(detalle.idUsuario, rol)
       setDetalle(actualizado)
       setNuevoRol('')
-      setOkRol(`Rol actualizado a ${actualizado.rolVigente ?? rol}.`)
+      setOkRol(`Rol actualizado a ${etiquetaRol(actualizado.rolVigente ?? rol)}.`)
       setRefreshCategorias((valor) => valor + 1)
     } catch (error: unknown) {
       setErrorRol(mensajeError(error, 'No se pudo cambiar el rol'))
@@ -283,8 +269,8 @@ export function UsuarioDetallePage() {
   const hayCambios = Object.keys(cambios).length > 0
   const destacarCategorias = fueCreado && usaCategorias(detalle.rolVigente)
   const tituloAvisoCreacion = usaCategorias(detalle.rolVigente)
-    ? `Usuario creado correctamente con el rol ${detalle.rolVigente}. Asigná las categorías en la sección Categorías.`
-    : `Usuario creado correctamente con el rol ${detalle.rolVigente ?? estadoCreacion?.rol ?? 'asignado'}.`
+    ? `Usuario creado correctamente con el rol ${etiquetaRol(detalle.rolVigente)}. Asigná las categorías en la sección Categorías.`
+    : `Usuario creado correctamente con el rol ${etiquetaRol(detalle.rolVigente ?? estadoCreacion?.rol)}.`
 
   return (
     <section className={styles.page}>
@@ -299,12 +285,17 @@ export function UsuarioDetallePage() {
             {detalle.username ?? 'Sin username'} · {nombreCompleto}
           </p>
         </div>
-        <div className={styles.badges}>
-          <Badge tono="accent">Rol vigente: {detalle.rolVigente ?? 'Sin rol vigente'}</Badge>
-          <Badge tono={detalle.activo ? 'accent' : 'muted'}>
-            {detalle.activo ? 'Activo' : 'Inactivo'}
-          </Badge>
-          <Badge>Alcance: {describeScope(detalle.idLiga, detalle.idClub)}</Badge>
+        <div
+          className={styles.badges}
+          role="group"
+          aria-label="Resumen del usuario"
+        >
+          <span className={styles.badgeGroup}>
+            <span className={styles.badgeGroupLabel}>Rol vigente</span>
+            <RolBadge rol={detalle.rolVigente} />
+          </span>
+          <EstadoBadge activo={detalle.activo} />
+          <span className={styles.badge}>Alcance: {describirInstitucion(detalle)}</span>
         </div>
       </div>
 
@@ -486,7 +477,7 @@ export function UsuarioDetallePage() {
                 setOkRol(null)
               }}
               placeholder="Seleccionar rol"
-              options={rolesCambio.map((rol) => ({ value: rol, label: rol }))}
+              options={rolesCambio.map((rol) => ({ value: rol, label: etiquetaRol(rol) }))}
               disabled={guardandoRol}
             />
 
@@ -497,7 +488,7 @@ export function UsuarioDetallePage() {
                 aria-label="Confirmar cambio de rol"
               >
                 <p>
-                  El rol {confirmacionRol} no usa categorías. Se quitarán{' '}
+                  El rol {etiquetaRol(confirmacionRol)} no usa categorías. Se quitarán{' '}
                   {detalle.categorias.length} categoría(s) asignada(s) al usuario. ¿Confirmás el
                   cambio?
                 </p>

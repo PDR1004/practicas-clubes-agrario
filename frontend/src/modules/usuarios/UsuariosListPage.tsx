@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Role } from '../../core/models/role.ts'
 import { FiltrosUsuarios, FILTROS_INICIALES, type FiltrosFormulario } from './FiltrosUsuarios.tsx'
+import { EstadoBadge, RolBadge } from './UsuarioBadges.tsx'
 import type { UsuarioFiltros, UsuarioResumen } from './types.ts'
 import { fetchUsuarios } from './usuariosApi.ts'
-import { describeScope, mensajeError } from './usuariosUtils.ts'
+import { describirInstitucion, mensajeError } from './usuariosUtils.ts'
 import styles from './usuarios.module.css'
 
 const DEBOUNCE_BUSQUEDA_MS = 350
@@ -231,58 +232,100 @@ export function UsuariosListPage() {
                 : 'Todavía no hay usuarios registrados.'}
             </p>
           ) : (
-            <div
-              className={styles.tableWrap}
-              role="region"
-              aria-label="Listado de usuarios"
-              aria-busy={estado.actualizando ? 'true' : undefined}
-              tabIndex={0}
-            >
-              <table
-                className={styles.table}
+            <>
+              <div
+                className={`${styles.tableWrap} ${styles.listTableWrap}`}
+                role="region"
+                aria-label="Listado de usuarios"
+                aria-busy={estado.actualizando ? 'true' : undefined}
+                tabIndex={0}
+              >
+                <table
+                  className={styles.table}
+                  aria-busy={estado.actualizando ? 'true' : undefined}
+                >
+                  <caption className={styles.srOnly}>Usuarios registrados</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Username</th>
+                      <th scope="col">Nombre y apellido</th>
+                      <th scope="col">Email</th>
+                      <th scope="col">Rol vigente</th>
+                      <th scope="col">Alcance</th>
+                      <th scope="col">Estado</th>
+                      <th scope="col">Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {estado.usuarios.map((usuario) => {
+                      const nombreCompleto =
+                        [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') || '—'
+                      return (
+                        <tr key={usuario.idUsuario}>
+                          <td>{usuario.username ?? '—'}</td>
+                          <td>{nombreCompleto}</td>
+                          <td>{usuario.email ?? '—'}</td>
+                          <td>
+                            <RolBadge rol={usuario.rolVigente} />
+                          </td>
+                          <td>{describirInstitucion(usuario)}</td>
+                          <td>
+                            <EstadoBadge activo={usuario.activo} />
+                          </td>
+                          <td>
+                            <Link
+                              to={`/usuarios/${usuario.idUsuario}`}
+                              className={styles.detailLink}
+                            >
+                              Ver detalle →
+                            </Link>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <ul
+                className={styles.userCards}
+                aria-label="Usuarios en tarjetas"
                 aria-busy={estado.actualizando ? 'true' : undefined}
               >
-                <caption className={styles.srOnly}>Usuarios registrados</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Username</th>
-                    <th scope="col">Nombre y apellido</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Rol vigente</th>
-                    <th scope="col">Alcance</th>
-                    <th scope="col">Estado</th>
-                    <th scope="col">Detalle</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {estado.usuarios.map((usuario) => {
-                    const nombreCompleto =
-                      [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') || '—'
-                    return (
-                      <tr key={usuario.idUsuario}>
-                        <td>{usuario.username ?? '—'}</td>
-                        <td>{nombreCompleto}</td>
-                        <td>{usuario.email ?? '—'}</td>
-                        <td>{usuario.rolVigente ?? 'Sin rol vigente'}</td>
-                        <td>{describeScope(usuario.idLiga, usuario.idClub)}</td>
-                        <td>
-                          <span
-                            className={`${styles.badge} ${
-                              usuario.activo ? styles.badgeAccent : styles.badgeMuted
-                            }`}
+                {estado.usuarios.map((usuario) => {
+                  const nombreCompleto =
+                    [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') || '—'
+                  return (
+                    <li key={usuario.idUsuario}>
+                      <article className={styles.userCard}>
+                        <div className={styles.userCardHeader}>
+                          <h3 className={styles.userCardName}>{nombreCompleto}</h3>
+                          <EstadoBadge activo={usuario.activo} />
+                        </div>
+                        <div className={styles.userCardBody}>
+                          <p className={styles.userCardUsername}>
+                            {usuario.username ? `@${usuario.username}` : 'Sin username'}
+                          </p>
+                          <p className={styles.userCardEmail}>{usuario.email ?? '—'}</p>
+                          <div className={styles.userCardMeta}>
+                            <RolBadge rol={usuario.rolVigente} />
+                            <span className={styles.badge}>{describirInstitucion(usuario)}</span>
+                          </div>
+                        </div>
+                        <div className={styles.userCardFooter}>
+                          <Link
+                            to={`/usuarios/${usuario.idUsuario}`}
+                            className={`${styles.detailLink} ${styles.userCardLink}`}
                           >
-                            {usuario.activo ? 'Activo' : 'Inactivo'}
-                          </span>
-                        </td>
-                        <td>
-                          <Link to={`/usuarios/${usuario.idUsuario}`}>Ver detalle</Link>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
+                            Ver detalle →
+                          </Link>
+                        </div>
+                      </article>
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
           )}
         </div>
       ) : null}

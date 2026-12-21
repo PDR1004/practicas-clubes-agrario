@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import styles from './usuarios.module.css'
 
 type TipoInput = 'text' | 'email' | 'password' | 'search'
@@ -90,6 +91,7 @@ type SelectCampoProps = {
   hint?: string
   required?: boolean
   disabled?: boolean
+  className?: string
 }
 
 export function SelectCampo({
@@ -103,34 +105,38 @@ export function SelectCampo({
   hint,
   required = false,
   disabled = false,
+  className,
 }: SelectCampoProps) {
   const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
     .filter(Boolean)
     .join(' ')
 
   return (
-    <div className={styles.field}>
+    <div className={`${styles.field} ${className ?? ''}`}>
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>
-      <select
-        id={id}
-        name={id}
-        className={styles.select}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        required={required}
-        disabled={disabled}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={describedBy || undefined}
-      >
-        {placeholder ? <option value="">{placeholder}</option> : null}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <div className={styles.selectWrap}>
+        <select
+          id={id}
+          name={id}
+          className={styles.select}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          required={required}
+          disabled={disabled}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy || undefined}
+        >
+          {placeholder ? <option value="">{placeholder}</option> : null}
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className={styles.selectChevron} size={16} aria-hidden="true" />
+      </div>
       {hint ? (
         <p id={`${id}-hint`} className={styles.hint}>
           {hint}

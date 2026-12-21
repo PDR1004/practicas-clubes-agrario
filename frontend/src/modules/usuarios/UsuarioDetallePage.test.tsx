@@ -87,6 +87,8 @@ const detalleDelegado: UsuarioDetalle = {
   rolVigente: 'DELEGADO',
   idLiga: null,
   idClub: 1,
+  nombreLiga: null,
+  nombreClub: 'Club Agrario Rocamora',
   historialRoles: [
     { rol: 'DELEGADO', fechaInicio: '2025-02-01', fechaFin: null },
     { rol: 'TESORERO', fechaInicio: '2024-01-01', fechaFin: '2025-01-31' },
@@ -152,14 +154,20 @@ describe('UsuarioDetallePage', () => {
 
     expect(await screen.findByText(/delegado · Ana Pérez/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Detalle de usuario' })).toBeInTheDocument()
-    expect(screen.getByText('Rol vigente: DELEGADO')).toBeInTheDocument()
-    expect(screen.getByText('Activo')).toBeInTheDocument()
-    expect(screen.getByText('Alcance: Club (1)')).toBeInTheDocument()
+    const resumen = screen.getByRole('group', { name: 'Resumen del usuario' })
+    expect(within(resumen).getByText('Rol vigente')).toBeInTheDocument()
+    expect(within(resumen).getByText('Delegado')).toBeInTheDocument()
+    expect(within(resumen).getByText('Activo')).toBeInTheDocument()
+    expect(within(resumen).getByText('Alcance: Club Agrario Rocamora')).toBeInTheDocument()
+    expect(screen.queryByText('Club (1)')).not.toBeInTheDocument()
     expect(screen.getByText('delegado@clubes.local')).toBeInTheDocument()
     expect(screen.getByText('3415551234')).toBeInTheDocument()
     expect(screen.getByText('30111222')).toBeInTheDocument()
 
     const historial = screen.getByRole('region', { name: 'Historial de roles' })
+    expect(within(historial).getByText('Delegado')).toBeInTheDocument()
+    expect(within(historial).getByText('Tesorero')).toBeInTheDocument()
+    expect(within(historial).queryByText('DELEGADO')).not.toBeInTheDocument()
     expect(within(historial).getByText('Vigente')).toBeInTheDocument()
     expect(within(historial).getByText('2025-02-01')).toBeInTheDocument()
     expect(within(historial).getByText('2024-01-01')).toBeInTheDocument()
@@ -168,7 +176,7 @@ describe('UsuarioDetallePage', () => {
     const checkboxReserva = screen.getByRole('checkbox', { name: /Reserva/ })
     expect(checkboxPrimera).toBeChecked()
     expect(checkboxReserva).not.toBeChecked()
-    expect(screen.getAllByText(/Rol en categoría: DELEGADO/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Rol en categoría: Delegado/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Temporada 2026/).length).toBeGreaterThan(0)
   })
 
@@ -276,10 +284,19 @@ describe('UsuarioDetallePage', () => {
     await screen.findByRole('checkbox', { name: /Primera/ })
 
     const select = screen.getByLabelText('Nuevo rol')
-    const opciones = within(select)
-      .getAllByRole('option')
-      .map((option) => option.textContent)
-    expect(opciones).toEqual(['Seleccionar rol', 'ADMIN_CLUB', 'TESORERO', 'ENTRENADOR'])
+    const opciones = within(select).getAllByRole('option')
+    expect(opciones.map((option) => option.textContent)).toEqual([
+      'Seleccionar rol',
+      'Admin de Club',
+      'Tesorero',
+      'Entrenador',
+    ])
+    expect(opciones.map((option) => (option as HTMLOptionElement).value)).toEqual([
+      '',
+      'ADMIN_CLUB',
+      'TESORERO',
+      'ENTRENADOR',
+    ])
   })
 
   it('un usuario de liga solo admite SUPERADMIN como rol valido', async () => {
@@ -288,12 +305,18 @@ describe('UsuarioDetallePage', () => {
       rolVigente: 'SUPERADMIN',
       idLiga: 4,
       idClub: null,
+      nombreLiga: 'Liga de Desarrollo',
+      nombreClub: null,
       historialRoles: [{ rol: 'SUPERADMIN', fechaInicio: '2025-02-01', fechaFin: null }],
     })
 
     renderDetalle()
 
     expect(await screen.findByText(/tesorero · Tito Soro/)).toBeInTheDocument()
+    const resumen = screen.getByRole('group', { name: 'Resumen del usuario' })
+    expect(within(resumen).getByText('Superadmin')).toBeInTheDocument()
+    expect(within(resumen).getByText('Alcance: Liga de Desarrollo')).toBeInTheDocument()
+    expect(screen.queryByText('Liga (4)')).not.toBeInTheDocument()
     expect(
       screen.getByText('No hay roles disponibles para cambiar para este usuario.'),
     ).toBeInTheDocument()
@@ -328,7 +351,7 @@ describe('UsuarioDetallePage', () => {
     await user.click(screen.getByRole('button', { name: 'Cambiar rol' }))
 
     const confirmacion = screen.getByRole('group', { name: 'Confirmar cambio de rol' })
-    expect(confirmacion).toHaveTextContent('TESORERO')
+    expect(confirmacion).toHaveTextContent('Tesorero')
     expect(confirmacion).toHaveTextContent('Se quitarán 1 categoría')
     expect(cambiarRolUsuarioMock).not.toHaveBeenCalled()
 
@@ -345,12 +368,14 @@ describe('UsuarioDetallePage', () => {
     )
 
     await waitFor(() => expect(cambiarRolUsuarioMock).toHaveBeenCalledWith(5, 'TESORERO'))
-    expect(await screen.findByText('Rol actualizado a TESORERO.')).toBeInTheDocument()
-    expect(screen.getByText('Rol vigente: TESORERO')).toBeInTheDocument()
+    expect(await screen.findByText('Rol actualizado a Tesorero.')).toBeInTheDocument()
+    const resumen = screen.getByRole('group', { name: 'Resumen del usuario' })
+    expect(within(resumen).getByText('Tesorero')).toBeInTheDocument()
 
     const historial = screen.getByRole('region', { name: 'Historial de roles' })
     expect(within(historial).getAllByText('2026-01-01')).toHaveLength(2)
-    expect(within(historial).getAllByText('TESORERO')).toHaveLength(1)
+    expect(within(historial).getAllByText('Tesorero')).toHaveLength(1)
+    expect(within(historial).queryByText('TESORERO')).not.toBeInTheDocument()
 
     await waitFor(() => expect(fetchCategoriasMock).toHaveBeenCalledTimes(2))
   })
@@ -518,7 +543,9 @@ describe('UsuarioDetallePage', () => {
 
     renderDetalle('5', { creado: true, rol: 'DELEGADO' })
 
-    expect(await screen.findByText(/Usuario creado correctamente con el rol DELEGADO/)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Usuario creado correctamente con el rol Delegado/),
+    ).toBeInTheDocument()
     expect(screen.getByText(/Asigná las categorías en la sección Categorías/)).toBeInTheDocument()
     expect(
       await screen.findByText(
@@ -533,7 +560,7 @@ describe('UsuarioDetallePage', () => {
 
     renderDetalle('5', { creado: true, rol: 'TESORERO' })
 
-    expect(await screen.findByText('Usuario creado correctamente con el rol TESORERO.')).toBeInTheDocument()
+    expect(await screen.findByText('Usuario creado correctamente con el rol Tesorero.')).toBeInTheDocument()
     expect(
       screen.queryByText(/Asigná las categorías habilitadas/),
     ).not.toBeInTheDocument()

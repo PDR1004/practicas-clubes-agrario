@@ -43,6 +43,8 @@ const resumen: UsuarioResumen = {
   rolVigente: 'DELEGADO',
   idLiga: null,
   idClub: 1,
+  nombreLiga: null,
+  nombreClub: 'Club Agrario Rocamora',
 }
 
 const detalle: UsuarioDetalle = {

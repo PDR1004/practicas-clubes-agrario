@@ -1,4 +1,5 @@
 import type { RolHistorial } from './types.ts'
+import { etiquetaRol } from './usuariosUtils.ts'
 import styles from './usuarios.module.css'
 
 type HistorialRolesProps = {
@@ -24,7 +25,7 @@ export function HistorialRoles({ historial }: HistorialRolesProps) {
         <tbody>
           {historial.map((item, index) => (
             <tr key={`${item.rol}-${item.fechaInicio ?? 'sin-inicio'}-${index}`}>
-              <td>{item.rol}</td>
+              <td>{etiquetaRol(item.rol)}</td>
               <td>{item.fechaInicio ?? '—'}</td>
               <td>{item.fechaFin ?? 'Vigente'}</td>
             </tr>

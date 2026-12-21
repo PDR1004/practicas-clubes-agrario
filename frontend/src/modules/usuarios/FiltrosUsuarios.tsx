@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
 import { CANONICAL_ROLES, type Role } from '../../core/models/role.ts'
 import { SelectCampo } from './CampoFormulario.tsx'
+import { etiquetaRol } from './usuariosUtils.ts'
 import styles from './usuarios.module.css'
 
 export type FiltrosFormulario = {
@@ -28,7 +29,7 @@ export function FiltrosUsuarios({
   onCambiarFiltro,
   onLimpiar,
 }: FiltrosUsuariosProps) {
-  const hayContenido = Boolean(valores.rol || valores.activo || valores.q)
+  const hayCriterios = Boolean(valores.rol || valores.activo || valores.q)
 
   return (
     <div className={styles.filtersPanel}>
@@ -49,49 +50,35 @@ export function FiltrosUsuarios({
         />
       </div>
 
-      <div
-        className={styles.filtersSection}
-        role="group"
-        aria-labelledby="filtros-titulo"
-      >
-        <div className={styles.filtersHeader}>
-          <h2 id="filtros-titulo" className={styles.filtersTitle}>
-            Filtros
-          </h2>
-          <button
-            type="button"
-            className={styles.clearFilters}
-            onClick={onLimpiar}
-            disabled={!hayContenido}
-          >
+      <div className={styles.filtersControls}>
+        <SelectCampo
+          id="filtro-rol"
+          label="Rol"
+          value={valores.rol}
+          onChange={(value) => onCambiarFiltro({ rol: value as Role | '' })}
+          placeholder="Todos"
+          options={CANONICAL_ROLES.map((rol) => ({ value: rol, label: etiquetaRol(rol) }))}
+          className={styles.filterSelect}
+        />
+
+        <SelectCampo
+          id="filtro-estado"
+          label="Estado"
+          value={valores.activo}
+          onChange={(value) => onCambiarFiltro({ activo: value as '' | 'true' | 'false' })}
+          placeholder="Todos"
+          options={[
+            { value: 'true', label: 'Activo' },
+            { value: 'false', label: 'Inactivo' },
+          ]}
+          className={styles.filterSelect}
+        />
+
+        {hayCriterios ? (
+          <button type="button" className={styles.clearFilters} onClick={onLimpiar}>
             Limpiar filtros
           </button>
-        </div>
-
-        <div className={styles.filtersGrid}>
-          <SelectCampo
-            id="filtro-rol"
-            label="Rol"
-            value={valores.rol}
-            onChange={(value) => onCambiarFiltro({ rol: value as Role | '' })}
-            placeholder="Todos"
-            options={CANONICAL_ROLES.map((rol) => ({ value: rol, label: rol }))}
-          />
-
-          <SelectCampo
-            id="filtro-estado"
-            label="Estado"
-            value={valores.activo}
-            onChange={(value) =>
-              onCambiarFiltro({ activo: value as '' | 'true' | 'false' })
-            }
-            placeholder="Todos"
-            options={[
-              { value: 'true', label: 'Activo' },
-              { value: 'false', label: 'Inactivo' },
-            ]}
-          />
-        </div>
+        ) : null}
       </div>
     </div>
   )

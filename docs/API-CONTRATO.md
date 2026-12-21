@@ -198,16 +198,20 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
   `SUPERADMIN`; `SUPERADMIN` tiene alcance global y elige `idLiga` (para `SUPERADMIN`) o `idClub` (resto).
   Un usuario de club nunca puede gestionar otro club (`403`).
 - **`GET /usuarios?rol=&activo=&q=`:** filtros opcionales por rol vigente (`SUPERADMIN`, `ADMIN_CLUB`, `TESORERO`,
-  `DELEGADO`, `ENTRENADOR`), estado y búsqueda en username/email/nombre/apellido. Devuelve lista de
-  `{ idUsuario, username, email, nombre, apellido, telefono, dni, activo, rolVigente, idLiga, idClub }`.
+  `DELEGADO`, `ENTRENADOR`), estado y búsqueda en username/email/nombre/apellido. Devuelve una sola fila por usuario
+  único con su rol vigente (determinístico si hubiera más de un cargo vigente accidental, y sin duplicar por historial
+  ni por proyecciones locales huérfanas repetidas por `username`: se lee solo la fila de mayor id, sin borrar ni
+  modificar datos). Cada ítem es `{ idUsuario, username, email, nombre, apellido, telefono, dni, activo, rolVigente,
+  idLiga, idClub, nombreLiga, nombreClub }`; `nombreLiga`/`nombreClub` son los nombres institucionales del alcance
+  (nullable según corresponda) para mostrar en la UI sin depender de IDs internos.
 - **`POST /usuarios`:** body `{ username, email, nombre, apellido, telefono?, dni?, passwordInicial, rol, idClub?, idLiga? }`.
   Crea el usuario en Keycloak (`ms-backend-admin`), obtiene `keycloak_sub`, asigna el realm role, inserta `usuario` y
   `usuario_rol` vigente (`fecha_inicio = hoy`) en transacción. `passwordInicial` (mínimo 8) no se persiste ni devuelve.
   Responde `201` con el detalle y `Location: /usuarios/{id}`. Coherencia de alcance: `SUPERADMIN` exige `idLiga`; los
   roles de club exigen `idClub` (el de `ADMIN_CLUB` se toma del tenant). Si Keycloak falla luego de crear el usuario, se
   elimina en Keycloak como compensación.
-- **`GET /usuarios/{id}`:** detalle con historial de roles `historialRoles: [{ rol, fechaInicio, fechaFin }]` y
-  `categorias` asignadas.
+- **`GET /usuarios/{id}`:** detalle con los mismos datos de usuario y nombres institucionales (`nombreLiga`,
+  `nombreClub`), historial de roles `historialRoles: [{ rol, fechaInicio, fechaFin }]` y `categorias` asignadas.
 - **`PATCH /usuarios/{id}`:** edición parcial (campos ausentes no cambian) de `username`, `email`, `nombre`,
   `apellido`, `telefono`, `dni`, `activo`. Sincroniza datos y `enabled` en Keycloak; no cambia el rol. Un administrador
   no puede desactivarse a sí mismo (`422`).
