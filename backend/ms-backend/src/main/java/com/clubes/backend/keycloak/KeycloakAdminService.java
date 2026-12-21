@@ -153,10 +153,11 @@ public class KeycloakAdminService {
     }
 
     /**
-     * Devuelve el id (claim {@code sub}) del usuario del realm con ese username, si existe.
-     * Lo usa la semilla de desarrollo para mapear los usuarios ya creados en Keycloak.
+     * Devuelve la representacion completa del usuario del realm con ese username, si existe.
+     * Es la fuente de verdad de identidad que usa la semilla de desarrollo para proyectar
+     * username, email, nombre y apellido en PostgreSQL.
      */
-    public Optional<String> findUserIdByUsername(String username) {
+    public Optional<KeycloakUserProfile> findUserByUsername(String username) {
         return executeWithRetry(() -> {
             String token = fetchServiceAccountToken();
 
@@ -171,13 +172,33 @@ public class KeycloakAdminService {
                     .body(new ParameterizedTypeReference<>() {});
 
             if (users == null || users.isEmpty()) {
-                return Optional.<String>empty();
+                return Optional.<KeycloakUserProfile>empty();
             }
-            Object id = users.get(0).get("id");
-            return id instanceof String value && StringUtils.hasText(value)
-                    ? Optional.of(value)
-                    : Optional.<String>empty();
+            Map<String, Object> user = users.get(0);
+            String id = asString(user.get("id"));
+            if (!StringUtils.hasText(id)) {
+                return Optional.<KeycloakUserProfile>empty();
+            }
+            return Optional.of(new KeycloakUserProfile(
+                    id,
+                    asString(user.get("username")),
+                    asString(user.get("email")),
+                    asString(user.get("firstName")),
+                    asString(user.get("lastName"))
+            ));
         });
+    }
+
+    /**
+     * Devuelve el id (claim {@code sub}) del usuario del realm con ese username, si existe.
+     * Se mantiene por compatibilidad; internamente reutiliza {@link #findUserByUsername(String)}.
+     */
+    public Optional<String> findUserIdByUsername(String username) {
+        return findUserByUsername(username).map(KeycloakUserProfile::id).filter(StringUtils::hasText);
+    }
+
+    private static String asString(Object value) {
+        return value instanceof String text ? text : null;
     }
 
     private Map<String, Object> fetchRealmRoleRepresentation(String token, String roleName) {

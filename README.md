@@ -80,7 +80,7 @@ aplicación (`clubes_db`, contenedor `postgres_db`): cada una con su volumen, cr
 | [`docs/DB-SCHEMA.md`](docs/DB-SCHEMA.md) | Mapa entidad→tabla, restricciones en DDL e invariantes |
 | [`docs/API-CONTRATO.md`](docs/API-CONTRATO.md) | Contrato HTTP, envelope de errores y accesos (borrador) |
 | [`docs/INFRA.md`](docs/INFRA.md) | Topología, puertos, Nginx, Keycloak y certificados |
-| [`docs/adr/`](docs/adr/README.md) | 13 decisiones de arquitectura con alternativas y consecuencias |
+| [`docs/adr/`](docs/adr/README.md) | 14 decisiones de arquitectura con alternativas y consecuencias |
 
 ---
 
