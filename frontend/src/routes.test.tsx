@@ -13,12 +13,28 @@ const mockAuthMe = vi.hoisted(() => ({
   fetchAuthMe: vi.fn(),
 }))
 
+const mockUsuariosApi = vi.hoisted(() => ({
+  fetchUsuarios: vi.fn(),
+  fetchUsuario: vi.fn(),
+  fetchCategoriasUsuario: vi.fn(),
+}))
+
 vi.mock('./core/auth/AuthContext.tsx', () => ({
   useAuth: () => mockAuth,
 }))
 
 vi.mock('./core/auth/authMe.ts', () => ({
   fetchAuthMe: mockAuthMe.fetchAuthMe,
+}))
+
+vi.mock('./modules/usuarios/usuariosApi.ts', () => ({
+  fetchUsuarios: mockUsuariosApi.fetchUsuarios,
+  fetchUsuario: mockUsuariosApi.fetchUsuario,
+  fetchCategoriasUsuario: mockUsuariosApi.fetchCategoriasUsuario,
+  crearUsuario: vi.fn(),
+  actualizarUsuario: vi.fn(),
+  cambiarRolUsuario: vi.fn(),
+  asignarCategoriasUsuario: vi.fn(),
 }))
 
 import { AppRoutes } from './routes.tsx'
@@ -37,6 +53,22 @@ const usuarioClub = {
   activo: true,
 }
 
+const detalleUsuario = {
+  idUsuario: 5,
+  username: 'tesorero',
+  email: 'tesorero@clubes.local',
+  nombre: 'Tito',
+  apellido: 'Soro',
+  telefono: null,
+  dni: null,
+  activo: true,
+  rolVigente: 'TESORERO',
+  idLiga: null,
+  idClub: 1,
+  historialRoles: [{ rol: 'TESORERO', fechaInicio: '2025-01-01', fechaFin: null }],
+  categorias: [],
+}
+
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
@@ -51,6 +83,14 @@ describe('AppRoutes', () => {
     mockAuth.roles = ['ADMIN_CLUB']
     mockAuthMe.fetchAuthMe.mockReset()
     mockAuthMe.fetchAuthMe.mockResolvedValue(usuarioClub)
+    mockUsuariosApi.fetchUsuarios.mockReset().mockResolvedValue([])
+    mockUsuariosApi.fetchUsuario.mockReset().mockResolvedValue(detalleUsuario)
+    mockUsuariosApi.fetchCategoriasUsuario.mockReset().mockResolvedValue({
+      idUsuario: 5,
+      rolVigente: 'TESORERO',
+      asignadas: [],
+      disponibles: [],
+    })
   })
 
   it('la raiz muestra el inicio con la identidad del usuario', async () => {
@@ -75,12 +115,53 @@ describe('AppRoutes', () => {
     expect(await screen.findByRole('heading', { name: 'Sin autorizacion' })).toBeInTheDocument()
   })
 
-  it('una seccion permitida renderiza su modulo', async () => {
+  it('las rutas de usuarios redirigen a /unauthorized para roles sin permiso', async () => {
+    mockAuth.roles = ['DELEGADO'] satisfies Role[]
+    const primera = renderAt('/usuarios/nuevo')
+
+    expect(await screen.findByRole('heading', { name: 'Sin autorizacion' })).toBeInTheDocument()
+    primera.unmount()
+
+    renderAt('/usuarios/5')
+    expect(await screen.findByRole('heading', { name: 'Sin autorizacion' })).toBeInTheDocument()
+  })
+
+  it('una seccion permitida renderiza su modulo real', async () => {
     mockAuth.roles = ['ADMIN_CLUB']
     renderAt('/usuarios')
 
     expect(await screen.findByRole('heading', { name: 'Usuarios' })).toBeInTheDocument()
+    expect(await screen.findByText('Todavía no hay usuarios registrados.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nuevo usuario' })).toBeInTheDocument()
+  })
+
+  it('otro modulo permitido sigue renderizando el placeholder', async () => {
+    mockAuth.roles = ['ADMIN_CLUB']
+    renderAt('/padron')
+
+    expect(await screen.findByRole('heading', { name: 'Padron' })).toBeInTheDocument()
     expect(screen.getByText('Modulo en construccion.')).toBeInTheDocument()
+  })
+
+  it('/usuarios/nuevo esta permitida para ADMIN_CLUB y SUPERADMIN', async () => {
+    mockAuth.roles = ['ADMIN_CLUB']
+    const primera = renderAt('/usuarios/nuevo')
+
+    expect(await screen.findByRole('heading', { name: 'Nuevo usuario' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Username')).toBeInTheDocument()
+    primera.unmount()
+
+    mockAuth.roles = ['SUPERADMIN']
+    renderAt('/usuarios/nuevo')
+    expect(await screen.findByRole('heading', { name: 'Nuevo usuario' })).toBeInTheDocument()
+  })
+
+  it('/usuarios/:id esta permitida y renderiza el detalle', async () => {
+    mockAuth.roles = ['SUPERADMIN']
+    renderAt('/usuarios/5')
+
+    expect(await screen.findByRole('heading', { name: 'Detalle de usuario' })).toBeInTheDocument()
+    expect(await screen.findByText(/tesorero · Tito Soro/)).toBeInTheDocument()
   })
 
   it('un 403 de /auth/me muestra acceso denegado, sin menu ni contenido', async () => {
