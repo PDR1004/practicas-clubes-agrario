@@ -158,7 +158,7 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 | `PATCH` | `/usuarios/{id}` | Edición parcial de datos y estado (`activo`); sincroniza Keycloak |
 | `PATCH` | `/usuarios/{id}/rol` | Cambio de rol con historial en `usuario_rol` y sincronización de realm roles |
 | `GET/PUT` | `/usuarios/{id}/categorias` | Asignación operativa por `club_temporada_categoria` |
-| `GET` | `/auth/me` | Usuario, rol vigente y alcance resuelto |
+| `GET` | `/auth/me` | Usuario, rol vigente, alcance resuelto y nombres institucionales |
 
 #### `GET /auth/me` — implementado en etapa 2 (HU14)
 
@@ -178,6 +178,8 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
   "rol": "ADMIN_CLUB",
   "idLiga": null,
   "idClub": 1,
+  "nombreLiga": null,
+  "nombreClub": "Club Atlético Rocamora",
   "activo": true
 }
 ```
@@ -185,6 +187,8 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 - `rol`: rol canónico vigente según `usuario_rol` (`fecha_fin IS NULL`), o `null` si no tiene cargo vigente.
   La autorización de los endpoints sigue leyendo los roles del token (§2.2).
 - `idLiga` / `idClub`: alcance del tenant resuelto para el request (exactamente uno no nulo, `ck_usuario_alcance`).
+- `nombreLiga` / `nombreClub`: nombres institucionales del alcance (nullable según corresponda), para mostrar
+  branding/Home legibles en la UI sin exponer IDs internos.
 - **Errores:** `401` sin token o con token inválido; `403` si el usuario está inactivo, si su `sub` no está vinculado
   a un registro en `usuario`, o si el token trae `id_liga` e `id_club` a la vez. Con el envelope de §3.
 

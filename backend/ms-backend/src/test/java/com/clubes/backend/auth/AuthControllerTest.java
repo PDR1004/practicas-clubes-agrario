@@ -56,7 +56,9 @@ class AuthControllerTest {
             String nombre,
             String apellido,
             String email,
-            String rol
+            String rol,
+            String nombreLiga,
+            String nombreClub
     ) {
         when(jdbcTemplate.query(any(String.class), any(RowMapper.class), eq(sub)))
                 .thenAnswer(invocation -> {
@@ -71,6 +73,8 @@ class AuthControllerTest {
                         when(rs.getString("email")).thenReturn(email);
                         when(rs.getBoolean("activo")).thenReturn(activo);
                         when(rs.getString("rol")).thenReturn(rol);
+                        when(rs.getString("nombre_liga")).thenReturn(nombreLiga);
+                        when(rs.getString("nombre_club")).thenReturn(nombreClub);
                     } else {
                         when(rs.getObject("id_liga")).thenReturn(idLiga);
                         when(rs.getObject("id_club")).thenReturn(idClub);
@@ -89,7 +93,8 @@ class AuthControllerTest {
     @Test
     void devuelveElUsuarioAutenticadoConSuRolYAlcance() throws Exception {
         stubUsuario("sub-admin-club", null, 1, true,
-                3, "admin-club", "Administrador", "Club", "admin-club@clubes.local", "ADMIN_CLUB");
+                3, "admin-club", "Administrador", "Club", "admin-club@clubes.local", "ADMIN_CLUB",
+                null, "Club Atlético Rocamora");
 
         mockMvc.perform(get("/auth/me")
                         .with(jwt().jwt(j -> j
@@ -106,13 +111,16 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.rol").value("ADMIN_CLUB"))
                 .andExpect(jsonPath("$.idLiga").isEmpty())
                 .andExpect(jsonPath("$.idClub").value(1))
+                .andExpect(jsonPath("$.nombreLiga").isEmpty())
+                .andExpect(jsonPath("$.nombreClub").value("Club Atlético Rocamora"))
                 .andExpect(jsonPath("$.activo").value(true));
     }
 
     @Test
     void devuelveRolNuloSiElUsuarioNoTieneCargoVigente() throws Exception {
         stubUsuario("sub-sin-rol", 1, null, true,
-                9, "admin", "Super", "Admin", "superadmin@clubes.local", null);
+                9, "admin", "Super", "Admin", "superadmin@clubes.local", null,
+                "Liga de Fútbol de Concepción del Uruguay", null);
 
         mockMvc.perform(get("/auth/me")
                         .with(jwt().jwt(j -> j
@@ -122,7 +130,9 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rol").value(nullValue()))
                 .andExpect(jsonPath("$.idLiga").value(1))
-                .andExpect(jsonPath("$.idClub").isEmpty());
+                .andExpect(jsonPath("$.idClub").isEmpty())
+                .andExpect(jsonPath("$.nombreLiga").value("Liga de Fútbol de Concepción del Uruguay"))
+                .andExpect(jsonPath("$.nombreClub").isEmpty());
     }
 
     @Test
@@ -137,7 +147,8 @@ class AuthControllerTest {
     @Test
     void usuarioInactivoDevuelve403ConEnvelope() throws Exception {
         stubUsuario("sub-inactivo", null, 1, false,
-                4, "tesorero", "Tesorero", "Desarrollo", "tesorero@clubes.local", "TESORERO");
+                4, "tesorero", "Tesorero", "Desarrollo", "tesorero@clubes.local", "TESORERO",
+                null, "Club Atlético Rocamora");
 
         mockMvc.perform(get("/auth/me")
                         .with(jwt().jwt(j -> j

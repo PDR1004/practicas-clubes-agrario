@@ -1,24 +1,39 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { Landmark } from 'lucide-react'
 import logoUrl from '../../assets/logo-club.jpg'
 import { useAuth } from '../auth/AuthContext.tsx'
+import { useCurrentUser } from '../auth/CurrentUserGate.tsx'
 import { HOME_PATH, navItemsFor } from '../constants/navigation.ts'
-import { APP_NAME } from '../constants/app.ts'
+import { isCanonicalRole } from '../models/role.ts'
 import styles from './AppLayout.module.css'
 
 /**
  * Layout base mobile-first: en pantallas chicas la navegacion es una barra horizontal
  * desplazable; desde 768px pasa a ser una columna lateral con el escudo del club al pie
- * (RNF01 / RNF02).
+ * (RNF01 / RNF02). La sesion de liga usa branding neutro sin escudo ni paleta de club.
  */
 export function AppLayout() {
-  const { roles, logout } = useAuth()
-  const items = navItemsFor(roles)
+  const user = useCurrentUser()
+  const { logout } = useAuth()
+  const esLiga = user.rol === 'SUPERADMIN'
+  const items = navItemsFor(user.rol && isCanonicalRole(user.rol) ? [user.rol] : [])
+  const ligaName = user.nombreLiga?.trim() || 'Gestión de Liga'
+  const clubName = user.nombreClub?.trim() || 'Club Agrario Rocamora'
 
   return (
     <div className={styles.shell}>
-      <div className={styles.sidebar}>
+      <div className={`${styles.sidebar} ${esLiga ? styles.sidebarLiga : ''}`}>
         <header className={styles.header}>
-          <span className={styles.brand}>{APP_NAME}</span>
+          <span className={styles.brand}>
+            {esLiga ? (
+              <>
+                <Landmark className={styles.brandIcon} aria-hidden="true" />
+                <span>{ligaName}</span>
+              </>
+            ) : (
+              clubName
+            )}
+          </span>
           <button type="button" className={styles.logout} onClick={logout}>
             Salir
           </button>
@@ -44,7 +59,9 @@ export function AppLayout() {
           ))}
         </nav>
 
-        <img className={styles.logo} src={logoUrl} alt="Club Agrario de Rocamora" />
+        {!esLiga && (
+          <img className={styles.logo} src={logoUrl} alt={`Escudo de ${clubName}`} />
+        )}
       </div>
 
       <main className={styles.main}>

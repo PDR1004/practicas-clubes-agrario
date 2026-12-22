@@ -1,5 +1,5 @@
 import { ApiError } from '../../core/models/api-error.ts'
-import { CANONICAL_ROLES, type Role } from '../../core/models/role.ts'
+import { CANONICAL_ROLES, etiquetaRol, type Role } from '../../core/models/role.ts'
 import type {
   ActualizarUsuarioPayload,
   CategoriaAsignada,
@@ -7,6 +7,9 @@ import type {
   CategoriasUsuario,
   UsuarioDetalle,
 } from './types.ts'
+
+export { describirInstitucion, type AlcanceInstitucional } from '../../core/auth/authMe.ts'
+export { etiquetaRol } from '../../core/models/role.ts'
 
 export const CLUB_ROLES: readonly Role[] = ['ADMIN_CLUB', 'TESORERO', 'DELEGADO', 'ENTRENADOR']
 export const CATEGORY_ROLES: readonly Role[] = ['DELEGADO', 'ENTRENADOR']
@@ -24,39 +27,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function usaCategorias(rol: string | null | undefined): boolean {
   return rol === 'DELEGADO' || rol === 'ENTRENADOR'
-}
-
-const ETIQUETAS_ROL: Record<string, string> = {
-  SUPERADMIN: 'Superadmin',
-  ADMIN_CLUB: 'Admin de Club',
-  TESORERO: 'Tesorero',
-  DELEGADO: 'Delegado',
-  ENTRENADOR: 'Entrenador',
-}
-
-export function etiquetaRol(rol: string | null | undefined): string {
-  const valor = rol?.trim()
-  if (!valor) {
-    return 'Sin rol vigente'
-  }
-  return ETIQUETAS_ROL[valor] ?? valor
-}
-
-export type AlcanceInstitucional = {
-  idLiga: number | null
-  idClub: number | null
-  nombreLiga?: string | null
-  nombreClub?: string | null
-}
-
-export function describirInstitucion(usuario: AlcanceInstitucional): string {
-  if (usuario.idLiga !== null) {
-    return usuario.nombreLiga?.trim() || 'Liga'
-  }
-  if (usuario.idClub !== null) {
-    return usuario.nombreClub?.trim() || 'Club'
-  }
-  return 'Sin alcance'
 }
 
 export function rolesParaAlta(actorRol: string | null): Role[] {

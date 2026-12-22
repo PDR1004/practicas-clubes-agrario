@@ -22,10 +22,14 @@ public class CurrentUserService {
                    u.apellido,
                    u.email,
                    u.activo,
-                   r.nombre AS rol
+                   r.nombre AS rol,
+                   l.nombre AS nombre_liga,
+                   c.nombre AS nombre_club
             FROM usuario u
             LEFT JOIN usuario_rol ur ON ur.id_usuario = u.id_usuario AND ur.fecha_fin IS NULL
             LEFT JOIN rol r ON r.id_rol = ur.id_rol
+            LEFT JOIN liga l ON l.id_liga = u.id_liga
+            LEFT JOIN club c ON c.id_club = u.id_club
             WHERE u.keycloak_sub = ?
             """;
 
@@ -36,7 +40,9 @@ public class CurrentUserService {
             rs.getString("apellido"),
             rs.getString("email"),
             rs.getBoolean("activo"),
-            rs.getString("rol")
+            rs.getString("rol"),
+            rs.getString("nombre_liga"),
+            rs.getString("nombre_club")
     );
 
     private final JdbcTemplate jdbcTemplate;
@@ -61,6 +67,8 @@ public class CurrentUserService {
                 row.rol(),
                 context.idLiga(),
                 context.idClub(),
+                row.nombreLiga(),
+                row.nombreClub(),
                 row.activo()
         );
     }
@@ -72,7 +80,9 @@ public class CurrentUserService {
             String apellido,
             String email,
             boolean activo,
-            String rol
+            String rol,
+            String nombreLiga,
+            String nombreClub
     ) {
     }
 }

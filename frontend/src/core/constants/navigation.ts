@@ -19,14 +19,19 @@ export const UNAUTHORIZED_PATH = '/unauthorized'
  */
 export const NAV_ITEMS: readonly NavItem[] = [
   { path: HOME_PATH, label: 'Inicio', roles: CANONICAL_ROLES, icon: House },
-  { path: '/padron', label: 'Padron', roles: CANONICAL_ROLES, icon: Users },
-  { path: '/fichajes', label: 'Fichajes', roles: ['SUPERADMIN', 'ADMIN_CLUB', 'DELEGADO'], icon: FilePenLine },
-  { path: '/cuotas', label: 'Cuotas', roles: ['SUPERADMIN', 'ADMIN_CLUB', 'TESORERO'], icon: CreditCard },
+  {
+    path: '/padron',
+    label: 'Padron',
+    roles: ['ADMIN_CLUB', 'TESORERO', 'DELEGADO', 'ENTRENADOR'],
+    icon: Users,
+  },
+  { path: '/fichajes', label: 'Fichajes', roles: ['ADMIN_CLUB', 'DELEGADO'], icon: FilePenLine },
+  { path: '/cuotas', label: 'Cuotas', roles: ['ADMIN_CLUB', 'TESORERO'], icon: CreditCard },
   { path: '/partidos', label: 'Partidos', roles: ['SUPERADMIN', 'ADMIN_CLUB', 'DELEGADO'], icon: Trophy },
   {
     path: '/convocatorias',
     label: 'Convocatorias',
-    roles: ['SUPERADMIN', 'ADMIN_CLUB', 'DELEGADO', 'ENTRENADOR'],
+    roles: ['ADMIN_CLUB', 'DELEGADO', 'ENTRENADOR'],
     icon: ClipboardList,
   },
   { path: '/usuarios', label: 'Usuarios', roles: ['SUPERADMIN', 'ADMIN_CLUB'], icon: Shield },

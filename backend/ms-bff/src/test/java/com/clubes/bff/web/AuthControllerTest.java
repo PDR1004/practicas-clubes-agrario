@@ -71,7 +71,7 @@ class AuthControllerTest {
     void devuelveElUsuarioAutenticadoDelegandoEnElBackend() throws Exception {
         given(backendClient.authMe()).willReturn(new AuthMeResponse(
                 3, "admin-club", "Administrador", "Club", "admin-club@clubes.local",
-                "ADMIN_CLUB", null, 1, true));
+                "ADMIN_CLUB", null, 1, null, "Club Atlético Rocamora", true));
 
         mockMvc.perform(get("/auth/me").with(token()))
                 .andExpect(status().isOk())
@@ -83,6 +83,8 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.rol").value("ADMIN_CLUB"))
                 .andExpect(jsonPath("$.idLiga").isEmpty())
                 .andExpect(jsonPath("$.idClub").value(1))
+                .andExpect(jsonPath("$.nombreLiga").isEmpty())
+                .andExpect(jsonPath("$.nombreClub").value("Club Atlético Rocamora"))
                 .andExpect(jsonPath("$.activo").value(true));
     }
 

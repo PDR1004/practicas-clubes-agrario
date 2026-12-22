@@ -117,6 +117,8 @@ function makeUser(rol: string): AuthMeResponse {
     rol,
     idLiga: rol === 'SUPERADMIN' ? 4 : null,
     idClub: rol === 'SUPERADMIN' ? null : 1,
+    nombreLiga: rol === 'SUPERADMIN' ? 'Liga de Desarrollo' : null,
+    nombreClub: rol === 'SUPERADMIN' ? null : 'Club Agrario Rocamora',
     activo: true,
   }
 }
