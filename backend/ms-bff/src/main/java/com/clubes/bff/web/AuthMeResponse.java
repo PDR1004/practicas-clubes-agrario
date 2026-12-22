@@ -15,6 +15,8 @@ public record AuthMeResponse(
         String rol,
         Integer idLiga,
         Integer idClub,
+        String nombreLiga,
+        String nombreClub,
         boolean activo
 ) {
 }

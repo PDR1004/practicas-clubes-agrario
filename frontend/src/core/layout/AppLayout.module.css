@@ -8,6 +8,7 @@
 .sidebar {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
   background: var(--brand-bg);
   color: var(--text-muted);
@@ -37,6 +38,23 @@
   height: 0.5rem;
   border-radius: 50%;
   background: var(--brand-accent);
+}
+
+/* Sesion de liga: sin dorado de club ni escudo; acento neutro sobre el mismo carbon. */
+.sidebarLiga {
+  --brand-accent: #cbd5e1;
+  --brand-line: rgba(203, 213, 225, 0.45);
+  --brand-active: rgba(203, 213, 225, 0.12);
+}
+
+.sidebarLiga .brand::before {
+  display: none;
+}
+
+.brandIcon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
 }
 
 .logout {

@@ -48,10 +48,21 @@ public class UsuariosService {
                    u.telefono,
                    u.dni,
                    u.activo,
-                   r.nombre AS rol_vigente
+                   r.nombre AS rol_vigente,
+                   l.nombre AS nombre_liga,
+                   c.nombre AS nombre_club
             FROM usuario u
-            LEFT JOIN usuario_rol ur ON ur.id_usuario = u.id_usuario AND ur.fecha_fin IS NULL
-            LEFT JOIN rol r ON r.id_rol = ur.id_rol
+            LEFT JOIN LATERAL (
+                SELECT ur.id_rol
+                FROM usuario_rol ur
+                WHERE ur.id_usuario = u.id_usuario
+                  AND ur.fecha_fin IS NULL
+                ORDER BY ur.fecha_inicio DESC, ur.id_rol DESC
+                LIMIT 1
+            ) ur_vigente ON TRUE
+            LEFT JOIN rol r ON r.id_rol = ur_vigente.id_rol
+            LEFT JOIN liga l ON l.id_liga = u.id_liga
+            LEFT JOIN club c ON c.id_club = u.id_club
             """;
 
     private static final RowMapper<UsuarioRow> USUARIO_MAPPER = (rs, rowNum) -> new UsuarioRow(
@@ -66,7 +77,9 @@ public class UsuariosService {
             rs.getString("telefono"),
             rs.getString("dni"),
             rs.getBoolean("activo"),
-            rs.getString("rol_vigente")
+            rs.getString("rol_vigente"),
+            rs.getString("nombre_liga"),
+            rs.getString("nombre_club")
     );
 
     private static final RowMapper<CategoriaAsignadaResponse> CATEGORIA_ASIGNADA_MAPPER = (rs, rowNum) -> {
@@ -113,6 +126,15 @@ public class UsuariosService {
         String rolFiltro = StringUtils.hasText(rol) ? normalizeRol(rol) : null;
 
         StringBuilder sql = new StringBuilder(SELECT_USUARIO).append(" WHERE 1 = 1");
+        // Excluye proyecciones locales huérfanas repetidas por username: conserva solo la
+        // fila de mayor id_usuario por lower(username) (los username NULL no se colapsan
+        // entre sí). Es una regla de lectura: no borra ni modifica datos.
+        sql.append(" AND NOT EXISTS ("
+                + " SELECT 1"
+                + " FROM usuario duplicado"
+                + " WHERE duplicado.username IS NOT NULL"
+                + " AND lower(duplicado.username) = lower(u.username)"
+                + " AND duplicado.id_usuario > u.id_usuario)");
         List<Object> params = new ArrayList<>();
         if (!context.isSuperAdmin()) {
             if (!context.hasClubScope()) {
@@ -122,6 +144,7 @@ public class UsuariosService {
             params.add(context.idClub());
         }
         if (rolFiltro != null) {
+            // r proviene del LEFT JOIN LATERAL: filtra por el rol vigente único, sin multiplicar filas.
             sql.append(" AND r.nombre = ?");
             params.add(rolFiltro);
         }
@@ -607,7 +630,8 @@ public class UsuariosService {
     private UsuarioResumenResponse toResumen(UsuarioRow row) {
         return new UsuarioResumenResponse(
                 row.idUsuario(), row.username(), row.email(), row.nombre(), row.apellido(),
-                row.telefono(), row.dni(), row.activo(), row.rolVigente(), row.idLiga(), row.idClub());
+                row.telefono(), row.dni(), row.activo(), row.rolVigente(), row.idLiga(), row.idClub(),
+                row.nombreLiga(), row.nombreClub());
     }
 
     private UsuarioDetalleResponse toDetalle(
@@ -618,7 +642,7 @@ public class UsuariosService {
         return new UsuarioDetalleResponse(
                 row.idUsuario(), row.username(), row.email(), row.nombre(), row.apellido(),
                 row.telefono(), row.dni(), row.activo(), row.rolVigente(), row.idLiga(), row.idClub(),
-                historial, categorias);
+                row.nombreLiga(), row.nombreClub(), historial, categorias);
     }
 
     private void deleteKeycloakUserSafely(String keycloakSub) {
@@ -725,7 +749,9 @@ public class UsuariosService {
             String telefono,
             String dni,
             boolean activo,
-            String rolVigente
+            String rolVigente,
+            String nombreLiga,
+            String nombreClub
     ) {
     }
 

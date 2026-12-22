@@ -33,6 +33,8 @@ const usuarioClub: AuthMeResponse = {
   rol: 'ADMIN_CLUB',
   idLiga: null,
   idClub: 1,
+  nombreLiga: null,
+  nombreClub: 'Club Agrario Rocamora',
   activo: true,
 }
 

@@ -17,6 +17,8 @@ public record UsuarioDetalleResponse(
         String rolVigente,
         Integer idLiga,
         Integer idClub,
+        String nombreLiga,
+        String nombreClub,
         List<RolHistorialResponse> historialRoles,
         List<CategoriaAsignadaResponse> categorias
 ) {

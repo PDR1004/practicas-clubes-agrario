@@ -5,7 +5,7 @@ vi.mock('../api/client.ts', () => ({
 }))
 
 import { baseApi } from '../api/client.ts'
-import { fetchAuthMe, type AuthMeResponse } from './authMe.ts'
+import { describirInstitucion, fetchAuthMe, type AuthMeResponse } from './authMe.ts'
 
 const getMock = baseApi.get as unknown as ReturnType<typeof vi.fn>
 
@@ -19,6 +19,8 @@ describe('fetchAuthMe', () => {
     rol: 'ADMIN_CLUB',
     idLiga: null,
     idClub: 1,
+    nombreLiga: null,
+    nombreClub: 'Club Agrario Rocamora',
     activo: true,
   }
 
@@ -31,5 +33,59 @@ describe('fetchAuthMe', () => {
 
     await expect(fetchAuthMe()).resolves.toEqual(user)
     expect(getMock).toHaveBeenCalledWith('/auth/me')
+  })
+})
+
+describe('describirInstitucion', () => {
+  it('muestra el nombre de la liga cuando el alcance es de liga', () => {
+    expect(
+      describirInstitucion({
+        idLiga: 4,
+        idClub: null,
+        nombreLiga: '  Liga de Desarrollo  ',
+        nombreClub: null,
+      }),
+    ).toBe('Liga de Desarrollo')
+  })
+
+  it('usa el fallback Liga si falta el nombre y nunca expone el ID', () => {
+    const texto = describirInstitucion({
+      idLiga: 4,
+      idClub: null,
+      nombreLiga: null,
+      nombreClub: null,
+    })
+
+    expect(texto).toBe('Liga')
+    expect(texto).not.toContain('4')
+  })
+
+  it('muestra el nombre del club cuando el alcance es de club', () => {
+    expect(
+      describirInstitucion({
+        idLiga: null,
+        idClub: 1,
+        nombreLiga: null,
+        nombreClub: 'Club Agrario Rocamora',
+      }),
+    ).toBe('Club Agrario Rocamora')
+  })
+
+  it('usa el fallback Club si falta el nombre y nunca expone el ID', () => {
+    const texto = describirInstitucion({
+      idLiga: null,
+      idClub: 7,
+      nombreLiga: null,
+      nombreClub: '   ',
+    })
+
+    expect(texto).toBe('Club')
+    expect(texto).not.toContain('7')
+  })
+
+  it('devuelve Sin alcance cuando no hay liga ni club', () => {
+    expect(
+      describirInstitucion({ idLiga: null, idClub: null, nombreLiga: null, nombreClub: null }),
+    ).toBe('Sin alcance')
   })
 })

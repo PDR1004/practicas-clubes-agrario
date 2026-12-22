@@ -11,6 +11,8 @@ public record UsuarioResumenResponse(
         boolean activo,
         String rolVigente,
         Integer idLiga,
-        Integer idClub
+        Integer idClub,
+        String nombreLiga,
+        String nombreClub
 ) {
 }

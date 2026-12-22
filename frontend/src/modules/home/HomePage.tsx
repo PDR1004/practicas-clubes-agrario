@@ -1,15 +1,6 @@
 import { useCurrentUser } from '../../core/auth/CurrentUserGate.tsx'
-import type { AuthMeResponse } from '../../core/auth/authMe.ts'
-
-function describeScope(user: AuthMeResponse): string {
-  if (user.idLiga !== null) {
-    return `Liga (${user.idLiga})`
-  }
-  if (user.idClub !== null) {
-    return `Club (${user.idClub})`
-  }
-  return 'Sin alcance'
-}
+import { describirInstitucion } from '../../core/auth/authMe.ts'
+import { etiquetaRol } from '../../core/models/role.ts'
 
 /**
  * Inicio (HU14): muestra la identidad del usuario autenticado, su rol vigente y el
@@ -26,8 +17,8 @@ export function HomePage() {
         {nombreCompleto}
         {user.username ? ` (${user.username})` : ''}
       </p>
-      <p>Rol vigente: {user.rol ?? 'Sin rol vigente'}</p>
-      <p>Alcance: {describeScope(user)}</p>
+      <p>Rol vigente: {etiquetaRol(user.rol)}</p>
+      <p>Institución: {describirInstitucion(user)}</p>
     </section>
   )
 }

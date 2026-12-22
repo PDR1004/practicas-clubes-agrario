@@ -27,6 +27,7 @@ import com.clubes.backend.error.ConflictException;
 import com.clubes.backend.error.UpstreamServiceException;
 import com.clubes.backend.keycloak.KeycloakAdminService;
 import com.clubes.backend.keycloak.KeycloakCreateUserCommand;
+import com.clubes.backend.keycloak.KeycloakUserProfile;
 import com.clubes.backend.seeding.DevSeedService;
 import com.clubes.backend.security.KeycloakRealmRoleConverter;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -80,6 +81,16 @@ class UsuariosApiIT extends AbstractPostgresIT {
         cleanFixtures();
         when(keycloakAdminService.findUserIdByUsername(anyString()))
                 .thenAnswer(invocation -> Optional.of("sub-" + invocation.getArgument(0)));
+        when(keycloakAdminService.findUserByUsername(anyString()))
+                .thenAnswer(invocation -> {
+                    String username = invocation.getArgument(0);
+                    return Optional.of(new KeycloakUserProfile(
+                            "sub-" + username,
+                            username,
+                            username + "@clubes.local",
+                            "Test",
+                            "User"));
+                });
         devSeedService.execute();
 
         idLiga = jdbcTemplate.queryForObject(
@@ -171,18 +182,27 @@ class UsuariosApiIT extends AbstractPostgresIT {
     }
 
     private Integer crearUsuarioFixture(String username, Integer club, Integer liga, String rol) {
+        return crearUsuarioConSub(username, "sub-" + username, club, liga, rol);
+    }
+
+    private Integer crearUsuarioConSub(
+            String username, String keycloakSub, Integer club, Integer liga, String rol) {
         Integer id = jdbcTemplate.queryForObject("""
                 INSERT INTO usuario (id_liga, id_club, keycloak_sub, username, email, nombre, apellido, activo)
                 VALUES (?, ?, ?, ?, ?, 'Test', 'User', true)
                 RETURNING id_usuario
-                """, Integer.class, liga, club, "sub-" + username, username, username + "@it.local");
+                """, Integer.class, liga, club, keycloakSub, username, username + "@it.local");
+        asignarRolFixture(id, rol, LocalDate.parse(TEMPORADA_INICIO), null);
+        return id;
+    }
+
+    private void asignarRolFixture(Integer idUsuario, String rol, LocalDate inicio, LocalDate fin) {
         Integer idRol = jdbcTemplate.queryForObject(
                 "SELECT id_rol FROM rol WHERE nombre = ?", Integer.class, rol);
         jdbcTemplate.update("""
-                INSERT INTO usuario_rol (id_usuario, id_rol, fecha_inicio)
-                VALUES (?, ?, ?)
-                """, id, idRol, LocalDate.parse(TEMPORADA_INICIO));
-        return id;
+                INSERT INTO usuario_rol (id_usuario, id_rol, fecha_inicio, fecha_fin)
+                VALUES (?, ?, ?, ?)
+                """, idUsuario, idRol, inicio, fin);
     }
 
     private void asignarCategoriaFixture(Integer idUsuario, Integer idCcc, String rol) {
@@ -236,6 +256,167 @@ class UsuariosApiIT extends AbstractPostgresIT {
     }
 
     @Test
+    void listadoYDetalleIncluyenNombresInstitucionalesDeLigaYClub() throws Exception {
+        mockMvc.perform(get("/usuarios").param("rol", "SUPERADMIN").with(user("admin", "SUPERADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].username").value("admin"))
+                .andExpect(jsonPath("$[0].nombreLiga").value("Liga de Desarrollo"))
+                .andExpect(jsonPath("$[0].nombreClub").isEmpty());
+
+        mockMvc.perform(get("/usuarios").param("q", "delegado").with(user("admin-club", "ADMIN_CLUB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].username").value("delegado"))
+                .andExpect(jsonPath("$[0].nombreClub").value("Club Agrario Rocamora"))
+                .andExpect(jsonPath("$[0].nombreLiga").isEmpty());
+
+        mockMvc.perform(get("/usuarios/{id}", idUsuario("delegado")).with(user("admin-club", "ADMIN_CLUB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombreClub").value("Club Agrario Rocamora"))
+                .andExpect(jsonPath("$.nombreLiga").isEmpty());
+
+        mockMvc.perform(get("/usuarios/{id}", idUsuario("admin")).with(user("admin", "SUPERADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombreLiga").value("Liga de Desarrollo"))
+                .andExpect(jsonPath("$.nombreClub").isEmpty());
+    }
+
+    @Test
+    void usuarioConHistorialDeRolesApareceUnaSolaVezConRolVigente() throws Exception {
+        Integer id = crearUsuarioFixture("it-hist", idClub, null, "DELEGADO");
+        asignarRolFixture(id, "TESORERO", LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31));
+        asignarRolFixture(id, "ENTRENADOR", LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31));
+
+        mockMvc.perform(get("/usuarios").param("q", "it-hist").with(user("admin-club", "ADMIN_CLUB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].idUsuario").value(id))
+                .andExpect(jsonPath("$[0].username").value("it-hist"))
+                .andExpect(jsonPath("$[0].rolVigente").value("DELEGADO"))
+                .andExpect(jsonPath("$[0].nombreClub").value("Club Agrario Rocamora"));
+
+        mockMvc.perform(get("/usuarios").param("q", "it-hist").param("rol", "DELEGADO")
+                        .with(user("admin-club", "ADMIN_CLUB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        mockMvc.perform(get("/usuarios").param("q", "it-hist").param("rol", "TESORERO")
+                        .with(user("admin-club", "ADMIN_CLUB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        mockMvc.perform(get("/usuarios/{id}", id).with(user("admin-club", "ADMIN_CLUB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rolVigente").value("DELEGADO"))
+                .andExpect(jsonPath("$.historialRoles.length()").value(3));
+    }
+
+    @Test
+    void proyeccionesHuerfanasDuplicadasPorUsernameSeColapsanSinModificarDatos() throws Exception {
+        Integer idViejo = crearUsuarioConSub("IT-DUP", "sub-it-dup-viejo", idClub, null, "TESORERO");
+        Integer idNuevo = crearUsuarioConSub("it-dup", "sub-it-dup-nuevo", idClub, null, "DELEGADO");
+        assertThat(idNuevo).isGreaterThan(idViejo);
+
+        List<Map<String, Object>> filasAntes = jdbcTemplate.queryForList("""
+                SELECT id_usuario, keycloak_sub, username, email, nombre, apellido,
+                       telefono, dni, activo, id_liga, id_club
+                FROM usuario
+                WHERE lower(username) = 'it-dup'
+                ORDER BY id_usuario
+                """);
+        Integer usuariosUnicosClub = jdbcTemplate.queryForObject("""
+                SELECT count(DISTINCT lower(username)) FROM usuario WHERE id_club = ?
+                """, Integer.class, idClub);
+        Integer filasFisicasClub = jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM usuario WHERE id_club = ?", Integer.class, idClub);
+        assertThat(filasFisicasClub).isEqualTo(usuariosUnicosClub + 1);
+
+        mockMvc.perform(get("/usuarios").with(user("admin-club", "ADMIN_CLUB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(usuariosUnicosClub))
+                .andExpect(jsonPath("$[*].username", not(hasItem("IT-DUP"))));
+
+        mockMvc.perform(get("/usuarios").param("q", "it-dup").with(user("admin-club", "ADMIN_CLUB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].idUsuario").value(idNuevo))
+                .andExpect(jsonPath("$[0].username").value("it-dup"))
+                .andExpect(jsonPath("$[0].rolVigente").value("DELEGADO"));
+
+        mockMvc.perform(get("/usuarios").param("q", "it-dup").with(user("admin", "SUPERADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].idUsuario").value(idNuevo));
+
+        mockMvc.perform(get("/usuarios/{id}", idNuevo).with(user("admin-club", "ADMIN_CLUB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("it-dup"))
+                .andExpect(jsonPath("$.rolVigente").value("DELEGADO"));
+        mockMvc.perform(get("/usuarios/{id}", idViejo).with(user("admin-club", "ADMIN_CLUB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("IT-DUP"))
+                .andExpect(jsonPath("$.rolVigente").value("TESORERO"));
+
+        List<Map<String, Object>> filasDespues = jdbcTemplate.queryForList("""
+                SELECT id_usuario, keycloak_sub, username, email, nombre, apellido,
+                       telefono, dni, activo, id_liga, id_club
+                FROM usuario
+                WHERE lower(username) = 'it-dup'
+                ORDER BY id_usuario
+                """);
+        assertThat(filasDespues).isEqualTo(filasAntes);
+        assertThat(filasDespues).hasSize(2);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM usuario WHERE id_club = ?", Integer.class, idClub))
+                .isEqualTo(filasFisicasClub);
+    }
+
+    @Test
+    void dosRolesVigentesAccidentalesNoMultiplicanYEligenElMasReciente() throws Exception {
+        Integer id = null;
+        try {
+            jdbcTemplate.execute("DROP INDEX IF EXISTS uq_usuario_rol_vigente");
+            id = crearUsuarioFixture("it-dos-vigentes", idClub, null, "TESORERO");
+            jdbcTemplate.update("""
+                    UPDATE usuario_rol SET fecha_inicio = ? WHERE id_usuario = ?
+                    """, LocalDate.of(2025, 1, 1), id);
+            asignarRolFixture(id, "DELEGADO", LocalDate.of(2026, 1, 1), null);
+
+            assertThat(jdbcTemplate.queryForObject("""
+                    SELECT count(*) FROM usuario_rol WHERE id_usuario = ? AND fecha_fin IS NULL
+                    """, Integer.class, id)).isEqualTo(2);
+
+            mockMvc.perform(get("/usuarios").param("q", "it-dos-vigentes")
+                            .with(user("admin-club", "ADMIN_CLUB")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(1))
+                    .andExpect(jsonPath("$[0].idUsuario").value(id))
+                    .andExpect(jsonPath("$[0].rolVigente").value("DELEGADO"));
+
+            mockMvc.perform(get("/usuarios").param("q", "it-dos-vigentes").param("rol", "TESORERO")
+                            .with(user("admin-club", "ADMIN_CLUB")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(0));
+
+            mockMvc.perform(get("/usuarios/{id}", id).with(user("admin-club", "ADMIN_CLUB")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.rolVigente").value("DELEGADO"))
+                    .andExpect(jsonPath("$.historialRoles.length()").value(2));
+        } finally {
+            if (id != null) {
+                jdbcTemplate.update("DELETE FROM usuario_rol WHERE id_usuario = ?", id);
+                jdbcTemplate.update("DELETE FROM usuario_categoria WHERE id_usuario = ?", id);
+                jdbcTemplate.update("DELETE FROM usuario WHERE id_usuario = ?", id);
+            }
+            jdbcTemplate.execute("""
+                    CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_rol_vigente
+                    ON usuario_rol (id_usuario) WHERE fecha_fin IS NULL
+                    """);
+        }
+    }
+
+    @Test
     void altaDeUsuarioDeClubSincronizaKeycloakYBase() throws Exception {
         when(keycloakAdminService.createUser(any())).thenReturn("sub-it-nuevo");
 
@@ -249,6 +430,8 @@ class UsuariosApiIT extends AbstractPostgresIT {
                 .andExpect(jsonPath("$.rolVigente").value("DELEGADO"))
                 .andExpect(jsonPath("$.idClub").value(idClub))
                 .andExpect(jsonPath("$.idLiga").isEmpty())
+                .andExpect(jsonPath("$.nombreClub").value("Club Agrario Rocamora"))
+                .andExpect(jsonPath("$.nombreLiga").isEmpty())
                 .andExpect(jsonPath("$.historialRoles[0].rol").value("DELEGADO"))
                 .andExpect(jsonPath("$.historialRoles[0].fechaInicio").value(LocalDate.now().toString()))
                 .andExpect(jsonPath("$.historialRoles[0].fechaFin").isEmpty())
@@ -294,7 +477,9 @@ class UsuariosApiIT extends AbstractPostgresIT {
                         .content(json(payloadLiga)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.idLiga").value(idLiga))
-                .andExpect(jsonPath("$.idClub").isEmpty());
+                .andExpect(jsonPath("$.idClub").isEmpty())
+                .andExpect(jsonPath("$.nombreLiga").value("Liga de Desarrollo"))
+                .andExpect(jsonPath("$.nombreClub").isEmpty());
 
         when(keycloakAdminService.createUser(any())).thenReturn("sub-it-club-ajeno");
         Map<String, Object> payloadClub = crearPayload("it-club-ajeno", "ADMIN_CLUB");
@@ -439,6 +624,8 @@ class UsuariosApiIT extends AbstractPostgresIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("it-detalle"))
                 .andExpect(jsonPath("$.rolVigente").value("DELEGADO"))
+                .andExpect(jsonPath("$.nombreClub").value("Club Agrario Rocamora"))
+                .andExpect(jsonPath("$.nombreLiga").isEmpty())
                 .andExpect(jsonPath("$.historialRoles.length()").value(1))
                 .andExpect(jsonPath("$.categorias.length()").value(1))
                 .andExpect(jsonPath("$.categorias[0].idClubTemporadaCategoria").value(cccClub1))
