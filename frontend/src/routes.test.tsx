@@ -108,6 +108,9 @@ function renderAt(path: string) {
 
 describe('AppRoutes', () => {
   beforeEach(() => {
+    window.localStorage.clear()
+    document.documentElement.removeAttribute('data-theme')
+    document.documentElement.style.removeProperty('color-scheme')
     mockAuth.authenticated = true
     mockAuth.roles = ['ADMIN_CLUB']
     mockAuthMe.fetchAuthMe.mockReset()

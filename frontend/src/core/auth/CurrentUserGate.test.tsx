@@ -45,6 +45,9 @@ function Hijo() {
 
 describe('CurrentUserGate', () => {
   beforeEach(() => {
+    window.localStorage.clear()
+    document.documentElement.removeAttribute('data-theme')
+    document.documentElement.style.removeProperty('color-scheme')
     mocks.fetchAuthMe.mockReset()
     mocks.logout.mockReset()
   })
@@ -60,6 +63,22 @@ describe('CurrentUserGate', () => {
 
     expect(screen.getByText('Verificando sesion...')).toBeInTheDocument()
     expect(await screen.findByText('Hola admin-club')).toBeInTheDocument()
+  })
+
+  it('aplica el tema local del usuario resuelto despues de /auth/me', async () => {
+    mocks.fetchAuthMe.mockResolvedValue(usuarioClub)
+    window.localStorage.setItem('clubes:theme:admin-club', 'light')
+
+    render(
+      <CurrentUserGate>
+        <Hijo />
+      </CurrentUserGate>,
+    )
+
+    expect(await screen.findByText('Hola admin-club')).toBeInTheDocument()
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(document.documentElement.style.colorScheme).toBe('light')
+    expect(window.localStorage.getItem('clubes:theme:active')).toBe('light')
   })
 
   it('con 403 muestra acceso denegado, sin el contenido protegido', async () => {

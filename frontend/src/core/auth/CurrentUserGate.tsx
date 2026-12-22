@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { AccessDeniedPage } from '../../modules/auth/AccessDeniedPage.tsx'
 import { ApiError } from '../models/api-error.ts'
+import { ThemeProvider } from '../theme/ThemeContext.tsx'
 import { useAuth } from './AuthContext.tsx'
 import { fetchAuthMe, type AuthMeResponse } from './authMe.ts'
 
@@ -88,5 +89,13 @@ export function CurrentUserGate({ children }: { children: ReactNode }) {
     )
   }
 
-  return <CurrentUserContext.Provider value={state.user}>{children}</CurrentUserContext.Provider>
+  const userKey = state.user.username?.trim() || String(state.user.idUsuario)
+
+  return (
+    <CurrentUserContext.Provider value={state.user}>
+      <ThemeProvider key={userKey} userKey={userKey}>
+        {children}
+      </ThemeProvider>
+    </CurrentUserContext.Provider>
+  )
 }

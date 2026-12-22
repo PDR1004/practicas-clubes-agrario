@@ -2,16 +2,17 @@
   display: grid;
   grid-template-rows: auto 1fr;
   min-height: 100vh;
+  background: var(--color-bg);
 }
 
-/* Columna de marca: fondo carbon con el amarillo del escudo como acento. */
+/* Columna de marca: tokens Clubes (slate/midnight + acento teal) para liga y club. */
 .sidebar {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: var(--brand-bg);
-  color: var(--text-muted);
+  background: var(--color-sidebar);
+  color: var(--color-text-muted);
 }
 
 .header {
@@ -20,56 +21,54 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.85rem 1rem;
-  border-bottom: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
-/* El nombre del club queda en amarillo siempre. */
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
   font-weight: 700;
-  color: var(--brand-accent);
-}
-
-.brand::before {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--brand-accent);
-}
-
-/* Sesion de liga: sin dorado de club ni escudo; acento neutro sobre el mismo carbon. */
-.sidebarLiga {
-  --brand-accent: #cbd5e1;
-  --brand-line: rgba(203, 213, 225, 0.45);
-  --brand-active: rgba(203, 213, 225, 0.12);
-}
-
-.sidebarLiga .brand::before {
-  display: none;
+  color: var(--color-text-strong);
+  overflow-wrap: anywhere;
 }
 
 .brandIcon {
   width: 1.15rem;
   height: 1.15rem;
   flex: 0 0 auto;
+  color: var(--accent);
 }
 
 .logout {
+  flex: 0 0 auto;
   padding: 0.35rem 0.85rem;
-  border: 1px solid var(--brand-accent);
+  border: 1px solid var(--accent-border);
   border-radius: 999px;
   background: transparent;
-  color: var(--brand-accent);
+  color: var(--accent);
   cursor: pointer;
   font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
-.logout:hover {
-  background: var(--brand-accent);
-  color: var(--brand-bg);
+.logout:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.logout:active:not(:disabled) {
+  border-color: var(--accent-active);
+  background: var(--accent-active);
+  color: var(--accent-ink);
+}
+
+.logout:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .nav {
@@ -77,10 +76,10 @@
   gap: 0.35rem;
   padding: 0.75rem;
   overflow-x: auto;
-  border-bottom: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
-/* Cada seccion es una tarjeta: gris por defecto, amarilla cuando esta activa. */
+/* Cada seccion es una tarjeta: neutra por defecto, con acento teal cuando esta activa. */
 .link {
   display: flex;
   align-items: center;
@@ -88,34 +87,97 @@
   padding: 0.5rem 0.7rem;
   border: 1px solid transparent;
   border-radius: 0.6rem;
-  color: var(--text-muted);
+  color: var(--color-text-muted);
   text-decoration: none;
   white-space: nowrap;
 }
 
 .link:hover {
-  background: var(--surface);
-  border-color: var(--surface-border);
-  color: var(--text-strong);
+  background: var(--color-surface-subtle);
+  border-color: var(--color-border);
+  color: var(--color-text);
 }
 
 .active {
-  background: var(--brand-active);
-  border-color: var(--brand-line);
-  color: var(--brand-accent);
+  background: var(--accent-subtle);
+  border-color: var(--accent-border);
+  color: var(--accent);
   font-weight: 700;
 }
 
 .active:hover {
-  background: var(--brand-active);
-  border-color: var(--brand-line);
-  color: var(--brand-accent);
+  background: var(--accent-subtle);
+  border-color: var(--accent-border);
+  color: var(--accent);
 }
 
 .icon {
   width: 1.15rem;
   height: 1.15rem;
   flex: 0 0 auto;
+}
+
+.logout:focus-visible,
+.link:focus-visible,
+.themeToggleOption:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sidebarTools {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.themeToggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  background: var(--color-surface-subtle);
+}
+
+.themeToggleOption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.themeToggleOption svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+.themeToggleOption:hover:not(:disabled) {
+  background: var(--color-row-hover);
+  color: var(--color-text);
+}
+
+.themeToggleOption[aria-pressed='true'] {
+  border-color: var(--accent-border);
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.themeToggleOption:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* En movil el escudo no entra en la barra horizontal: se muestra desde 768px. */
@@ -130,8 +192,8 @@
 
 /* Tarjeta de contenido: separa los datos del fondo general. */
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   padding: 1.25rem;
 }
@@ -145,7 +207,7 @@
   }
 
   .sidebar {
-    border-right: 1px solid var(--surface-border);
+    border-right: 1px solid var(--color-border);
   }
 
   .nav {
@@ -157,13 +219,22 @@
     border-bottom: none;
   }
 
+  .sidebarTools {
+    padding: 0 0.75rem 0.75rem;
+    border-bottom: none;
+  }
+
   .logo {
     display: block;
+    box-sizing: border-box;
     width: 7.5rem;
     height: auto;
-    margin: auto auto 1.25rem;
-    /* El JPG tiene fondo negro puro: screen lo funde con el carbon del sidebar. */
-    mix-blend-mode: screen;
+    margin: 0 auto 1.25rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0.9rem;
+    background: var(--color-institution-logo-bg);
+    object-fit: contain;
   }
 
   .main {

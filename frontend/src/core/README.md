@@ -9,9 +9,23 @@ Estructura definida en KAN-45. Cada carpeta la completa una tarea distinta del B
 | `auth/` | `keycloak-js` y `AuthContext` | KAN-46 |
 | `api/` | `baseApi` e interceptores HTTP (`authInterceptor`, `errorInterceptor`) | KAN-47 |
 | `guards/` | `ProtectedRoute`: sesión y roles, redirección a `/unauthorized` | KAN-48 |
-| `layout/` | `AppLayout` mobile-first con navegación por rol | KAN-48 |
+| `layout/` | `AppLayout` mobile-first con navegación por rol e `InstitutionalBrand` (marca liga/club) | KAN-48 |
+| `theme/` | `ThemeProvider`/`useTheme` y `ThemeToggle` para claro/oscuro por usuario | — |
 | `models/` | Tipos compartidos: roles canónicos y envelope de error de la API | KAN-46, KAN-47 |
 
 Las carpetas vacías llevan `.gitkeep` para que existan en el repositorio hasta que su tarea las complete.
 
 Los módulos funcionales (una carpeta por RF/HU) van en `src/modules/`, y no son parte del Bloque 0.
+
+## Tema y tokens visuales
+
+- Los tokens de color están centralizados en `frontend/src/index.css` bajo `:root`/`[data-theme='dark']` y
+  `[data-theme='light']`, separados en tema, acento de marca y colores semánticos. El bloque de acento
+  (`--accent*`, `--focus-ring`) está pensado para sobrescribirse a futuro con paletas institucionales.
+- `theme/ThemeProvider` guarda la preferencia del usuario en `localStorage` bajo `clubes:theme:<username|idUsuario>`
+  y aplica `data-theme` + `color-scheme` en `<html>` con `useLayoutEffect`. La clave por usuario evita heredar el tema
+  entre sesiones del mismo navegador.
+- Limitación actual: la preferencia vive solo en el navegador hasta que exista persistencia de tema en el perfil
+  backend. `clubes:theme:active` es únicamente un hint para el script anti-FOUC de `frontend/index.html`; la fuente de
+  verdad es la preferencia por usuario y el script lo reescribe al resolver `/auth/me`.
+- `theme/ThemeToggle` expone botones accesibles `Claro`/`Oscuro` (`aria-pressed`) integrados en el sidebar.

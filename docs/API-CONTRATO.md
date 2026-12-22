@@ -189,6 +189,9 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 - `idLiga` / `idClub`: alcance del tenant resuelto para el request (exactamente uno no nulo, `ck_usuario_alcance`).
 - `nombreLiga` / `nombreClub`: nombres institucionales del alcance (nullable según corresponda), para mostrar
   branding/Home legibles en la UI sin exponer IDs internos.
+- **Branding / logo institucional:** el contrato actual no incluye un logo por institución. La UI resuelve el
+  branding con `nombreLiga`/`nombreClub` y el asset local del club; a futuro se podría sumar un campo opcional
+  `logoUrl` en `/auth/me` sin romper compatibilidad con los clientes existentes.
 - **Errores:** `401` sin token o con token inválido; `403` si el usuario está inactivo, si su `sub` no está vinculado
   a un registro en `usuario`, o si el token trae `id_liga` e `id_club` a la vez. Con el envelope de §3.
 

@@ -3,8 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Clubes Agrario</title>
+    <title>Clubes</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <script>
+      // Anti-FOUC: aplica el ultimo tema activo antes de que React pinte.
+      // `clubes:theme:active` es solo un hint; la fuente de verdad es la clave por usuario.
+      ;(function () {
+        var theme = 'dark'
+        try {
+          var stored = window.localStorage.getItem('clubes:theme:active')
+          if (stored === 'light' || stored === 'dark') {
+            theme = stored
+          }
+        } catch (error) {
+          theme = 'dark'
+        }
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

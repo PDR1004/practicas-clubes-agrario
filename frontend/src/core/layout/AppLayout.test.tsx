@@ -24,6 +24,7 @@ vi.mock('../auth/CurrentUserGate.tsx', () => ({
 }))
 
 import { AppLayout } from './AppLayout.tsx'
+import { ThemeProvider, THEME_ACTIVE_HINT_KEY, themeStorageKey } from '../theme/ThemeContext.tsx'
 
 function makeUser(overrides: Partial<AuthMeResponse> = {}): AuthMeResponse {
   return {
@@ -43,14 +44,17 @@ function makeUser(overrides: Partial<AuthMeResponse> = {}): AuthMeResponse {
 }
 
 function renderLayout() {
+  const userKey = mockCurrentUser.user?.username?.trim() || String(mockCurrentUser.user?.idUsuario ?? 'anon')
   return render(
-    <MemoryRouter initialEntries={['/']}>
-      <Routes>
-        <Route path="/" element={<AppLayout />}>
-          <Route index element={<p>contenido del hijo</p>} />
-        </Route>
-      </Routes>
-    </MemoryRouter>,
+    <ThemeProvider userKey={userKey}>
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path="/" element={<AppLayout />}>
+            <Route index element={<p>contenido del hijo</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </ThemeProvider>,
   )
 }
 
@@ -63,6 +67,9 @@ function navLabels(): string[] {
 
 describe('AppLayout', () => {
   beforeEach(() => {
+    window.localStorage.clear()
+    document.documentElement.removeAttribute('data-theme')
+    document.documentElement.style.removeProperty('color-scheme')
     mockAuth.roles = []
     mockAuth.logout.mockReset()
     mockCurrentUser.user = makeUser()
@@ -91,10 +98,57 @@ describe('AppLayout', () => {
     mockCurrentUser.user = makeUser({ nombreClub: null })
     renderLayout()
 
+    expect(screen.getByRole('banner')).toHaveTextContent('Club')
+    expect(screen.getByRole('img', { name: 'Escudo de Club' })).toBeInTheDocument()
+  })
+
+  it('resuelve el branding por alcance idLiga/idClub y no por el nombre del rol', () => {
+    mockCurrentUser.user = makeUser({
+      rol: 'ADMIN_CLUB',
+      idLiga: 4,
+      idClub: null,
+      nombreLiga: 'Liga de Desarrollo',
+      nombreClub: null,
+    })
+    const liga = renderLayout()
+
+    const headerLiga = screen.getByRole('banner')
+    expect(headerLiga).toHaveTextContent('Liga de Desarrollo')
+    expect(headerLiga.querySelector('svg')).not.toBeNull()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(screen.queryByAltText(/Escudo/)).not.toBeInTheDocument()
+    liga.unmount()
+
+    mockCurrentUser.user = makeUser({
+      rol: 'SUPERADMIN',
+      idLiga: null,
+      idClub: 1,
+      nombreLiga: null,
+      nombreClub: 'Club Agrario Rocamora',
+    })
+    renderLayout()
+
     expect(screen.getByRole('banner')).toHaveTextContent('Club Agrario Rocamora')
     expect(
       screen.getByRole('img', { name: 'Escudo de Club Agrario Rocamora' }),
     ).toBeInTheDocument()
+  })
+
+  it('ofrece el selector de tema accesible en el sidebar y cambia el tema', async () => {
+    renderLayout()
+
+    const group = screen.getByRole('group', { name: 'Tema de la interfaz' })
+    const claro = within(group).getByRole('button', { name: 'Claro' })
+    const oscuro = within(group).getByRole('button', { name: 'Oscuro' })
+    expect(oscuro).toHaveAttribute('aria-pressed', 'true')
+
+    await userEvent.click(claro)
+
+    expect(claro).toHaveAttribute('aria-pressed', 'true')
+    expect(oscuro).toHaveAttribute('aria-pressed', 'false')
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(window.localStorage.getItem(themeStorageKey('admin-club'))).toBe('light')
+    expect(window.localStorage.getItem(THEME_ACTIVE_HINT_KEY)).toBe('light')
   })
 
   it('SUPERADMIN ve solo Inicio, Partidos y Usuarios con branding neutro de liga', () => {

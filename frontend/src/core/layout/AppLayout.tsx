@@ -1,37 +1,37 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Landmark } from 'lucide-react'
-import logoUrl from '../../assets/logo-club.jpg'
 import { useAuth } from '../auth/AuthContext.tsx'
 import { useCurrentUser } from '../auth/CurrentUserGate.tsx'
 import { HOME_PATH, navItemsFor } from '../constants/navigation.ts'
 import { isCanonicalRole } from '../models/role.ts'
+import { ThemeToggle } from '../theme/ThemeToggle.tsx'
+import { InstitutionMark, resolveInstitution } from './InstitutionalBrand.tsx'
 import styles from './AppLayout.module.css'
 
 /**
  * Layout base mobile-first: en pantallas chicas la navegacion es una barra horizontal
  * desplazable; desde 768px pasa a ser una columna lateral con el escudo del club al pie
- * (RNF01 / RNF02). La sesion de liga usa branding neutro sin escudo ni paleta de club.
+ * (RNF01 / RNF02). El alcance institucional se resuelve por `idLiga`/`idClub`: la liga
+ * usa marca neutra y el club muestra su escudo.
  */
 export function AppLayout() {
   const user = useCurrentUser()
   const { logout } = useAuth()
-  const esLiga = user.rol === 'SUPERADMIN'
+  const institution = resolveInstitution(user)
+  const esClub = institution.kind === 'club'
   const items = navItemsFor(user.rol && isCanonicalRole(user.rol) ? [user.rol] : [])
-  const ligaName = user.nombreLiga?.trim() || 'Gestión de Liga'
-  const clubName = user.nombreClub?.trim() || 'Club Agrario Rocamora'
 
   return (
     <div className={styles.shell}>
-      <div className={`${styles.sidebar} ${esLiga ? styles.sidebarLiga : ''}`}>
+      <div className={styles.sidebar}>
         <header className={styles.header}>
           <span className={styles.brand}>
-            {esLiga ? (
-              <>
-                <Landmark className={styles.brandIcon} aria-hidden="true" />
-                <span>{ligaName}</span>
-              </>
+            {esClub ? (
+              institution.nombre
             ) : (
-              clubName
+              <>
+                <InstitutionMark user={user} className={styles.brandIcon} decorative />
+                <span>{institution.nombre}</span>
+              </>
             )}
           </span>
           <button type="button" className={styles.logout} onClick={logout}>
@@ -59,9 +59,11 @@ export function AppLayout() {
           ))}
         </nav>
 
-        {!esLiga && (
-          <img className={styles.logo} src={logoUrl} alt={`Escudo de ${clubName}`} />
-        )}
+        <div className={styles.sidebarTools}>
+          <ThemeToggle className={styles.themeToggle} buttonClassName={styles.themeToggleOption} />
+        </div>
+
+        {esClub && <InstitutionMark user={user} className={styles.logo} />}
       </div>
 
       <main className={styles.main}>
