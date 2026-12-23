@@ -131,7 +131,9 @@ describe('AppLayout', () => {
     const asideLiga = within(sidebarEl())
     expect(asideLiga.getByText('Liga de Desarrollo')).toBeInTheDocument()
     expect(asideLiga.getByText('LIGA')).toBeInTheDocument()
-    expect(sidebarEl().querySelector('svg.lucide-landmark')).not.toBeNull()
+    const logoLiga = asideLiga.getByRole('img', { name: 'Logo de Liga de Desarrollo' })
+    expect(logoLiga).toHaveAttribute('src')
+    expect(sidebarEl().querySelector('svg.lucide-landmark')).toBeNull()
     expect(asideLiga.queryByRole('img', { name: /Escudo/ })).not.toBeInTheDocument()
     expect(asideLiga.queryByAltText(/Escudo/)).not.toBeInTheDocument()
     expect(
@@ -486,7 +488,7 @@ describe('AppLayout', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('SUPERADMIN ve solo Inicio, Partidos y Usuarios con branding neutro de liga', () => {
+  it('SUPERADMIN ve solo Inicio, Partidos y Usuarios con el logo de liga', () => {
     mockCurrentUser.user = makeUser({
       rol: 'SUPERADMIN',
       idLiga: 4,
@@ -503,6 +505,7 @@ describe('AppLayout', () => {
     expect(aside.getByText('LIGA')).toBeInTheDocument()
     expect(aside.queryByText('Clubes Agrario')).not.toBeInTheDocument()
     expect(aside.queryByText('Club Agrario Rocamora')).not.toBeInTheDocument()
+    expect(aside.getByRole('img', { name: 'Logo de Liga de Desarrollo' })).toHaveAttribute('src')
     expect(aside.queryByRole('img', { name: /Escudo/ })).not.toBeInTheDocument()
     expect(aside.queryByAltText(/Escudo/)).not.toBeInTheDocument()
   })

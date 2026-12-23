@@ -71,12 +71,19 @@ describe('resolveInstitution', () => {
 })
 
 describe('InstitutionMark', () => {
-  it('dibuja el icono Landmark para liga, sin escudo', () => {
-    const { container } = render(<InstitutionMark user={alcanceLiga} className="marca" />)
+  it('muestra el logo local para liga con alt descriptivo o decorativo', () => {
+    const { container, rerender } = render(
+      <InstitutionMark user={alcanceLiga} className="marca" />,
+    )
 
-    expect(container.querySelector('svg')).not.toBeNull()
-    expect(container.querySelector('svg')).toHaveClass('marca')
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    const logo = screen.getByRole('img', { name: 'Logo de Liga de Desarrollo' })
+    expect(logo).toHaveAttribute('src')
+    expect(logo).toHaveClass('marca')
+    expect(container.querySelector('svg')).toBeNull()
+
+    rerender(<InstitutionMark user={alcanceLiga} decorative />)
+
+    expect(container.querySelector('img')).toHaveAttribute('alt', '')
   })
 
   it('muestra el escudo del club con alt descriptivo o decorativo', () => {

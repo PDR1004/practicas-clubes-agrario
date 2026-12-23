@@ -1,5 +1,6 @@
 import { Landmark } from 'lucide-react'
 import logoClubUrl from '../../assets/logo-club.jpg'
+import logoLigaUrl from '../../assets/logo-liga.png'
 import type { AuthMeResponse } from '../auth/authMe.ts'
 
 export type InstitutionScope =
@@ -37,10 +38,11 @@ type InstitutionMarkProps = {
  * Marca visual del alcance institucional reutilizable en sidebar, header,
  * dashboard y reportes.
  *
- * Hoy el escudo del club sale de un asset local y el contrato de `/auth/me`
- * no incluye logo por institucion. A futuro se podria sumar un `logoUrl`
- * opcional al contrato sin romper la compatibilidad; mientras tanto este
- * componente resuelve el fallback local/neutro actual.
+ * Hoy el escudo del club y el logo de la liga salen de assets locales y el
+ * contrato de `/auth/me` no incluye logo por institucion. A futuro se podria
+ * sumar un `logoUrl` opcional al contrato sin romper la compatibilidad;
+ * mientras tanto este componente resuelve el asset local por alcance y el
+ * fallback neutro para instituciones no validas.
  */
 export function InstitutionMark({ user, className, decorative = false }: InstitutionMarkProps) {
   const institution = resolveInstitution(user)
@@ -50,6 +52,16 @@ export function InstitutionMark({ user, className, decorative = false }: Institu
       <img
         src={logoClubUrl}
         alt={decorative ? '' : `Escudo de ${institution.nombre}`}
+        className={className}
+      />
+    )
+  }
+
+  if (institution.kind === 'liga') {
+    return (
+      <img
+        src={logoLigaUrl}
+        alt={decorative ? '' : `Logo de ${institution.nombre}`}
         className={className}
       />
     )
