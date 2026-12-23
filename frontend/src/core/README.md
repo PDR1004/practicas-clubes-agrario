@@ -9,8 +9,8 @@ Estructura definida en KAN-45. Cada carpeta la completa una tarea distinta del B
 | `auth/` | `keycloak-js` y `AuthContext` | KAN-46 |
 | `api/` | `baseApi` e interceptores HTTP (`authInterceptor`, `errorInterceptor`) | KAN-47 |
 | `guards/` | `ProtectedRoute`: sesión y roles, redirección a `/unauthorized` | KAN-48 |
-| `layout/` | `AppLayout` mobile-first con navegación por rol e `InstitutionalBrand` (marca liga/club) | KAN-48 |
-| `theme/` | `ThemeProvider`/`useTheme` y `ThemeToggle` para claro/oscuro por usuario | — |
+| `layout/` | `AppLayout` AppShell de 3 zonas: sidebar colapsable con preferencia persistida, topbar con perfil/tema y drawer móvil; navegación por rol e `InstitutionalBrand` (marca liga/club) | KAN-48 |
+| `theme/` | `ThemeProvider`/`useTheme` y `ThemeToggle` compacto (ícono sol/luna) para claro/oscuro por usuario | — |
 | `models/` | Tipos compartidos: roles canónicos y envelope de error de la API | KAN-46, KAN-47 |
 
 Las carpetas vacías llevan `.gitkeep` para que existan en el repositorio hasta que su tarea las complete.
@@ -28,4 +28,5 @@ Los módulos funcionales (una carpeta por RF/HU) van en `src/modules/`, y no son
 - Limitación actual: la preferencia vive solo en el navegador hasta que exista persistencia de tema en el perfil
   backend. `clubes:theme:active` es únicamente un hint para el script anti-FOUC de `frontend/index.html`; la fuente de
   verdad es la preferencia por usuario y el script lo reescribe al resolver `/auth/me`.
-- `theme/ThemeToggle` expone botones accesibles `Claro`/`Oscuro` (`aria-pressed`) integrados en el sidebar.
+- `theme/ThemeToggle` expone un botón compacto accesible (ícono sol/luna, `aria-label`/`title` dinámico)
+  integrado en la topbar.

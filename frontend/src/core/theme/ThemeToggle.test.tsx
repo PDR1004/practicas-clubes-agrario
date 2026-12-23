@@ -1,13 +1,13 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { THEME_ACTIVE_HINT_KEY, ThemeProvider, themeStorageKey } from './ThemeContext.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
 
-function renderToggle() {
+function renderToggle(className?: string) {
   return render(
     <ThemeProvider userKey="tester">
-      <ThemeToggle />
+      <ThemeToggle className={className} />
     </ThemeProvider>,
   )
 }
@@ -19,38 +19,39 @@ describe('ThemeToggle', () => {
     document.documentElement.style.removeProperty('color-scheme')
   })
 
-  it('expone un grupo accesible con botones Claro y Oscuro e iconos', () => {
-    renderToggle()
+  it('es un boton compacto accesible con icono de sol en modo oscuro', () => {
+    renderToggle('mi-clase')
 
-    const group = screen.getByRole('group', { name: 'Tema de la interfaz' })
-    const claro = within(group).getByRole('button', { name: 'Claro' })
-    const oscuro = within(group).getByRole('button', { name: 'Oscuro' })
-
-    expect(claro.querySelector('svg')).not.toBeNull()
-    expect(oscuro.querySelector('svg')).not.toBeNull()
-    expect(claro).toHaveAttribute('aria-pressed', 'false')
-    expect(oscuro).toHaveAttribute('aria-pressed', 'true')
+    const toggle = screen.getByRole('button', { name: 'Cambiar a modo claro' })
+    expect(toggle).toHaveAttribute('title', 'Cambiar a modo claro')
+    expect(toggle).toHaveClass('mi-clase')
+    const icon = toggle.querySelector('svg')
+    expect(icon).not.toBeNull()
+    expect(icon).toHaveClass('lucide-sun')
+    expect(screen.queryByRole('group', { name: 'Tema de la interfaz' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Claro' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Oscuro' })).not.toBeInTheDocument()
   })
 
-  it('cambia el tema con un clic y actualiza aria-pressed', async () => {
+  it('alterna dark/light actualizando etiqueta, icono y persistencia', async () => {
     renderToggle()
 
-    const group = screen.getByRole('group', { name: 'Tema de la interfaz' })
-    const claro = within(group).getByRole('button', { name: 'Claro' })
-    const oscuro = within(group).getByRole('button', { name: 'Oscuro' })
+    const toggle = screen.getByRole('button', { name: 'Cambiar a modo claro' })
 
-    await userEvent.click(claro)
+    await userEvent.click(toggle)
 
-    expect(claro).toHaveAttribute('aria-pressed', 'true')
-    expect(oscuro).toHaveAttribute('aria-pressed', 'false')
+    expect(toggle).toHaveAccessibleName('Cambiar a modo oscuro')
+    expect(toggle).toHaveAttribute('title', 'Cambiar a modo oscuro')
+    expect(toggle.querySelector('svg')).toHaveClass('lucide-moon')
     expect(document.documentElement.dataset.theme).toBe('light')
     expect(window.localStorage.getItem(themeStorageKey('tester'))).toBe('light')
     expect(window.localStorage.getItem(THEME_ACTIVE_HINT_KEY)).toBe('light')
 
-    await userEvent.click(oscuro)
+    await userEvent.click(toggle)
 
-    expect(claro).toHaveAttribute('aria-pressed', 'false')
-    expect(oscuro).toHaveAttribute('aria-pressed', 'true')
+    expect(toggle).toHaveAccessibleName('Cambiar a modo claro')
+    expect(toggle).toHaveAttribute('title', 'Cambiar a modo claro')
+    expect(toggle.querySelector('svg')).toHaveClass('lucide-sun')
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(window.localStorage.getItem(themeStorageKey('tester'))).toBe('dark')
     expect(window.localStorage.getItem(THEME_ACTIVE_HINT_KEY)).toBe('dark')

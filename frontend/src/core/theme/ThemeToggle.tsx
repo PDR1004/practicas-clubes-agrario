@@ -3,37 +3,31 @@ import { useTheme } from './ThemeContext.tsx'
 
 type ThemeToggleProps = {
   className?: string
-  buttonClassName?: string
 }
 
 /**
- * Selector accesible de tema claro/oscuro para el sidebar.
- * Los estilos los aporta el layout via `className`/`buttonClassName` y los tokens
- * de `index.css`; el estado activo se expone con `aria-pressed`.
+ * Boton compacto de tema claro/oscuro para la topbar.
+ * Llama a `toggleTheme` (persistencia por usuario en `ThemeContext`) y expone
+ * la accion como `aria-label`/`title`; los estilos los aporta el layout.
  */
-export function ThemeToggle({ className, buttonClassName }: ThemeToggleProps) {
-  const { theme, setTheme } = useTheme()
+export function ThemeToggle({ className }: ThemeToggleProps) {
+  const { theme, toggleTheme } = useTheme()
+  const esOscuro = theme === 'dark'
+  const etiqueta = esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
 
   return (
-    <div className={className} role="group" aria-label="Tema de la interfaz">
-      <button
-        type="button"
-        className={buttonClassName}
-        aria-pressed={theme === 'light'}
-        onClick={() => setTheme('light')}
-      >
-        <Sun size={16} aria-hidden="true" />
-        <span>Claro</span>
-      </button>
-      <button
-        type="button"
-        className={buttonClassName}
-        aria-pressed={theme === 'dark'}
-        onClick={() => setTheme('dark')}
-      >
-        <Moon size={16} aria-hidden="true" />
-        <span>Oscuro</span>
-      </button>
-    </div>
+    <button
+      type="button"
+      className={className}
+      onClick={toggleTheme}
+      aria-label={etiqueta}
+      title={etiqueta}
+    >
+      {esOscuro ? (
+        <Sun size={18} aria-hidden="true" />
+      ) : (
+        <Moon size={18} aria-hidden="true" />
+      )}
+    </button>
   )
 }

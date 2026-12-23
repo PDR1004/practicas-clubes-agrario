@@ -23,7 +23,7 @@ vi.mock('../auth/CurrentUserGate.tsx', () => ({
   useCurrentUser: () => mockCurrentUser.user,
 }))
 
-import { AppLayout } from './AppLayout.tsx'
+import { AppLayout, SIDEBAR_COLLAPSED_KEY, obtenerIniciales } from './AppLayout.tsx'
 import { ThemeProvider, THEME_ACTIVE_HINT_KEY, themeStorageKey } from '../theme/ThemeContext.tsx'
 
 function makeUser(overrides: Partial<AuthMeResponse> = {}): AuthMeResponse {
@@ -43,19 +43,27 @@ function makeUser(overrides: Partial<AuthMeResponse> = {}): AuthMeResponse {
   }
 }
 
-function renderLayout() {
+function renderLayout(initialEntries: string[] = ['/']) {
   const userKey = mockCurrentUser.user?.username?.trim() || String(mockCurrentUser.user?.idUsuario ?? 'anon')
   return render(
     <ThemeProvider userKey={userKey}>
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={initialEntries}>
         <Routes>
           <Route path="/" element={<AppLayout />}>
             <Route index element={<p>contenido del hijo</p>} />
+            <Route path="padron" element={<p>contenido padron</p>} />
+            <Route path="usuarios" element={<p>contenido usuarios</p>} />
           </Route>
         </Routes>
       </MemoryRouter>
     </ThemeProvider>,
   )
+}
+
+function sidebarEl(): HTMLElement {
+  const sidebar = document.getElementById('app-sidebar')
+  expect(sidebar).not.toBeNull()
+  return sidebar as HTMLElement
 }
 
 function navLabels(): string[] {
@@ -70,6 +78,8 @@ describe('AppLayout', () => {
     window.localStorage.clear()
     document.documentElement.removeAttribute('data-theme')
     document.documentElement.style.removeProperty('color-scheme')
+    document.documentElement.className = ''
+    document.body.style.removeProperty('overflow')
     mockAuth.roles = []
     mockAuth.logout.mockReset()
     mockCurrentUser.user = makeUser()
@@ -79,27 +89,31 @@ describe('AppLayout', () => {
     renderLayout()
 
     expect(screen.getByText('contenido del hijo')).toBeInTheDocument()
-    expect(screen.getByRole('banner')).toHaveTextContent('Club Agrario Rocamora')
-    expect(screen.queryByText('Clubes Agrario')).not.toBeInTheDocument()
-    const escudo = screen.getByRole('img', { name: 'Escudo de Club Agrario Rocamora' })
+    const sidebar = within(sidebarEl())
+    expect(sidebar.getByText('Club Agrario Rocamora')).toBeInTheDocument()
+    expect(sidebar.getByText('GESTIÓN DEPORTIVA')).toBeInTheDocument()
+    expect(sidebar.queryByText('Clubes Agrario')).not.toBeInTheDocument()
+    const escudo = sidebar.getByRole('img', { name: 'Escudo de Club Agrario Rocamora' })
     expect(escudo).toBeInTheDocument()
+    expect(escudo).toHaveAttribute('src')
   })
 
   it('usa el nombre real del club y el fallback cuando falta', () => {
     mockCurrentUser.user = makeUser({ nombreClub: 'Club Atlético Rocamora' })
     const primero = renderLayout()
 
-    expect(screen.getByRole('banner')).toHaveTextContent('Club Atlético Rocamora')
+    expect(within(sidebarEl()).getByText('Club Atlético Rocamora')).toBeInTheDocument()
     expect(
-      screen.getByRole('img', { name: 'Escudo de Club Atlético Rocamora' }),
+      within(sidebarEl()).getByRole('img', { name: 'Escudo de Club Atlético Rocamora' }),
     ).toBeInTheDocument()
     primero.unmount()
 
     mockCurrentUser.user = makeUser({ nombreClub: null })
     renderLayout()
 
-    expect(screen.getByRole('banner')).toHaveTextContent('Club')
-    expect(screen.getByRole('img', { name: 'Escudo de Club' })).toBeInTheDocument()
+    expect(within(sidebarEl()).getByText('Club')).toBeInTheDocument()
+    expect(within(sidebarEl()).getByText('GESTIÓN DEPORTIVA')).toBeInTheDocument()
+    expect(within(sidebarEl()).getByRole('img', { name: 'Escudo de Club' })).toBeInTheDocument()
   })
 
   it('resuelve el branding por alcance idLiga/idClub y no por el nombre del rol', () => {
@@ -112,11 +126,12 @@ describe('AppLayout', () => {
     })
     const liga = renderLayout()
 
-    const headerLiga = screen.getByRole('banner')
-    expect(headerLiga).toHaveTextContent('Liga de Desarrollo')
-    expect(headerLiga.querySelector('svg')).not.toBeNull()
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
-    expect(screen.queryByAltText(/Escudo/)).not.toBeInTheDocument()
+    const asideLiga = within(sidebarEl())
+    expect(asideLiga.getByText('Liga de Desarrollo')).toBeInTheDocument()
+    expect(asideLiga.getByText('LIGA')).toBeInTheDocument()
+    expect(sidebarEl().querySelector('svg.lucide-landmark')).not.toBeNull()
+    expect(asideLiga.queryByRole('img')).not.toBeInTheDocument()
+    expect(asideLiga.queryByAltText(/Escudo/)).not.toBeInTheDocument()
     liga.unmount()
 
     mockCurrentUser.user = makeUser({
@@ -128,27 +143,231 @@ describe('AppLayout', () => {
     })
     renderLayout()
 
-    expect(screen.getByRole('banner')).toHaveTextContent('Club Agrario Rocamora')
+    const asideClub = within(sidebarEl())
+    expect(asideClub.getByText('Club Agrario Rocamora')).toBeInTheDocument()
+    expect(asideClub.getByText('GESTIÓN DEPORTIVA')).toBeInTheDocument()
     expect(
-      screen.getByRole('img', { name: 'Escudo de Club Agrario Rocamora' }),
+      asideClub.getByRole('img', { name: 'Escudo de Club Agrario Rocamora' }),
     ).toBeInTheDocument()
   })
 
-  it('ofrece el selector de tema accesible en el sidebar y cambia el tema', async () => {
+  it('usa el fallback de liga y el branding neutro cuando no hay institucion valida', () => {
+    mockCurrentUser.user = makeUser({
+      rol: 'SUPERADMIN',
+      idLiga: 4,
+      idClub: null,
+      nombreLiga: null,
+      nombreClub: null,
+    })
+    const liga = renderLayout()
+
+    expect(within(sidebarEl()).getByText('Gestión de Liga')).toBeInTheDocument()
+    expect(within(sidebarEl()).getByText('LIGA')).toBeInTheDocument()
+    liga.unmount()
+
+    mockCurrentUser.user = makeUser({
+      rol: 'ADMIN_CLUB',
+      idLiga: null,
+      idClub: null,
+      nombreLiga: null,
+      nombreClub: null,
+    })
     renderLayout()
 
-    const group = screen.getByRole('group', { name: 'Tema de la interfaz' })
-    const claro = within(group).getByRole('button', { name: 'Claro' })
-    const oscuro = within(group).getByRole('button', { name: 'Oscuro' })
-    expect(oscuro).toHaveAttribute('aria-pressed', 'true')
+    const aside = within(sidebarEl())
+    expect(aside.getByText('Sin institución')).toBeInTheDocument()
+    expect(aside.getByText('SIN INSTITUCIÓN')).toBeInTheDocument()
+    expect(sidebarEl().querySelector('svg.lucide-landmark')).not.toBeNull()
+    expect(aside.queryByRole('img')).not.toBeInTheDocument()
+  })
 
-    await userEvent.click(claro)
+  it('muestra nombre completo, rol legible, avatar con iniciales y toggle compacto en la topbar', async () => {
+    renderLayout()
 
-    expect(claro).toHaveAttribute('aria-pressed', 'true')
-    expect(oscuro).toHaveAttribute('aria-pressed', 'false')
+    const topbar = within(screen.getByRole('banner'))
+    expect(topbar.getByText('Administrador Club')).toBeInTheDocument()
+    expect(topbar.getByText('Admin de Club')).toBeInTheDocument()
+    expect(topbar.getByText('Inicio')).toBeInTheDocument()
+
+    const avatar = topbar.getByRole('img', { name: 'Avatar de Administrador Club' })
+    expect(avatar).toHaveTextContent('AC')
+    expect(avatar).toHaveAttribute('title', 'Administrador Club · Admin de Club')
+
+    const toggle = topbar.getByRole('button', { name: 'Cambiar a modo claro' })
+    expect(toggle).toHaveAttribute('title', 'Cambiar a modo claro')
+    expect(toggle.querySelector('svg')).not.toBeNull()
+    expect(screen.queryByRole('group', { name: 'Tema de la interfaz' })).not.toBeInTheDocument()
+
+    await userEvent.click(toggle)
+
+    const toggleClaro = topbar.getByRole('button', { name: 'Cambiar a modo oscuro' })
+    expect(toggleClaro).toHaveAttribute('title', 'Cambiar a modo oscuro')
+    expect(toggleClaro.querySelector('svg')).not.toBeNull()
     expect(document.documentElement.dataset.theme).toBe('light')
     expect(window.localStorage.getItem(themeStorageKey('admin-club'))).toBe('light')
     expect(window.localStorage.getItem(THEME_ACTIVE_HINT_KEY)).toBe('light')
+  })
+
+  it('muestra iniciales AL para Administrador Liga y la seccion activa segun la ruta', () => {
+    mockCurrentUser.user = makeUser({
+      rol: 'SUPERADMIN',
+      nombre: 'Administrador',
+      apellido: 'Liga',
+      idLiga: 4,
+      idClub: null,
+      nombreLiga: 'Liga de Desarrollo',
+      nombreClub: null,
+    })
+    renderLayout(['/usuarios'])
+
+    const topbar = within(screen.getByRole('banner'))
+    expect(topbar.getByText('Administrador Liga')).toBeInTheDocument()
+    expect(topbar.getByText('Superadmin')).toBeInTheDocument()
+    expect(topbar.getByRole('img', { name: 'Avatar de Administrador Liga' })).toHaveTextContent('AL')
+    expect(topbar.getByText('Usuarios')).toBeInTheDocument()
+    expect(screen.getByText('contenido usuarios')).toBeInTheDocument()
+  })
+
+  it('calcula iniciales con fallbacks de username, id o signo de pregunta', () => {
+    expect(obtenerIniciales({ nombre: 'Ana', apellido: 'López' })).toBe('AL')
+    expect(obtenerIniciales({ nombre: null, apellido: null, username: 'ana.lopez' })).toBe('AL')
+    expect(obtenerIniciales({ nombre: null, apellido: null, username: 'mari' })).toBe('MA')
+    expect(
+      obtenerIniciales({ nombre: null, apellido: null, username: null, idUsuario: 7 }),
+    ).toBe('7')
+    expect(
+      obtenerIniciales({ nombre: null, apellido: null, username: null, idUsuario: null }),
+    ).toBe('?')
+  })
+
+  it('el pie del sidebar solo tiene Cerrar sesion y no duplica el perfil', () => {
+    renderLayout()
+
+    const sidebar = within(sidebarEl())
+    const logout = sidebar.getByRole('button', { name: 'Cerrar sesión' })
+    expect(logout).toHaveAttribute('title', 'Cerrar sesión')
+    expect(logout).toHaveTextContent('Cerrar sesión')
+    expect(sidebar.queryByText('Administrador Club')).not.toBeInTheDocument()
+    expect(sidebar.queryByText('Admin de Club')).not.toBeInTheDocument()
+    expect(sidebar.queryByText('AC')).not.toBeInTheDocument()
+    expect(sidebar.queryByRole('img', { name: /Avatar/ })).not.toBeInTheDocument()
+  })
+
+  it('colapsa y expande el sidebar, persiste la preferencia y mantiene controles accesibles', async () => {
+    const primera = renderLayout()
+    const shell = sidebarEl().parentElement as HTMLElement
+    expect(shell.className).not.toMatch(/collapsed/i)
+    expect(shell).toHaveAttribute('data-collapsed', 'false')
+
+    const colapsar = screen.getByRole('button', { name: 'Colapsar menú' })
+    expect(colapsar).toHaveAttribute('aria-expanded', 'true')
+    expect(colapsar).toHaveAttribute('aria-controls', 'app-sidebar')
+
+    await userEvent.click(colapsar)
+
+    const expandir = screen.getByRole('button', { name: 'Expandir menú' })
+    expect(expandir).toHaveAttribute('aria-expanded', 'false')
+    expect(expandir).toHaveAttribute('aria-controls', 'app-sidebar')
+    expect(shell.className).toMatch(/collapsed/i)
+    expect(shell).toHaveAttribute('data-collapsed', 'true')
+    expect(window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY)).toBe('true')
+    const logoutColapsado = within(sidebarEl()).getByRole('button', { name: 'Cerrar sesión' })
+    expect(logoutColapsado).toHaveAttribute('aria-label', 'Cerrar sesión')
+    expect(logoutColapsado).toHaveAttribute('title', 'Cerrar sesión')
+    const linkColapsado = within(sidebarEl()).getByRole('link', { name: 'Inicio' })
+    expect(linkColapsado).toHaveAttribute('title', 'Inicio')
+    primera.unmount()
+
+    const segunda = renderLayout()
+    const shellColapsado = sidebarEl().parentElement as HTMLElement
+    expect(shellColapsado.className).toMatch(/collapsed/i)
+    expect(shellColapsado).toHaveAttribute('data-collapsed', 'true')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Expandir menú' }))
+
+    expect(screen.getByRole('button', { name: 'Colapsar menú' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(shellColapsado.className).not.toMatch(/collapsed/i)
+    expect(shellColapsado).toHaveAttribute('data-collapsed', 'false')
+    expect(window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY)).toBe('false')
+    segunda.unmount()
+  })
+
+  it('abre y cierra el drawer movil con el boton X, el backdrop y Escape', async () => {
+    renderLayout()
+
+    const abrir = screen.getByRole('button', { name: 'Abrir menú' })
+    expect(abrir).toHaveAttribute('aria-controls', 'app-sidebar')
+    expect(abrir).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(abrir)
+    expect(abrir).toHaveAttribute('aria-expanded', 'true')
+    expect(sidebarEl().className).toMatch(/drawerOpen/i)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar menú' }))
+    expect(abrir).toHaveAttribute('aria-expanded', 'false')
+    expect(sidebarEl().className).not.toMatch(/drawerOpen/i)
+    expect(
+      screen.queryByRole('button', { name: 'Cerrar menú al tocar fuera' }),
+    ).not.toBeInTheDocument()
+
+    await userEvent.click(abrir)
+    expect(abrir).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar menú al tocar fuera' }))
+    expect(abrir).toHaveAttribute('aria-expanded', 'false')
+    expect(sidebarEl().className).not.toMatch(/drawerOpen/i)
+
+    await userEvent.click(abrir)
+    expect(abrir).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.keyboard('{Escape}')
+    expect(abrir).toHaveAttribute('aria-expanded', 'false')
+    expect(sidebarEl().className).not.toMatch(/drawerOpen/i)
+  })
+
+  it('el drawer abierto no duplica perfil/avatar y su pie cierra sesion', async () => {
+    renderLayout()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    const sidebar = within(sidebarEl())
+    expect(sidebar.getByText('Club Agrario Rocamora')).toBeInTheDocument()
+    expect(sidebar.getByText('GESTIÓN DEPORTIVA')).toBeInTheDocument()
+    expect(sidebar.queryByText('Administrador Club')).not.toBeInTheDocument()
+    expect(sidebar.queryByText('Admin de Club')).not.toBeInTheDocument()
+    expect(sidebar.queryByText('AC')).not.toBeInTheDocument()
+    expect(sidebar.queryByRole('img', { name: /Avatar/ })).not.toBeInTheDocument()
+
+    await userEvent.click(sidebar.getByRole('button', { name: 'Cerrar sesión' }))
+
+    expect(mockAuth.logout).toHaveBeenCalledOnce()
+  })
+
+  it('el drawer se cierra automaticamente al navegar a otra seccion', async () => {
+    renderLayout()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+
+    await userEvent.click(within(sidebarEl()).getByRole('link', { name: 'Padron' }))
+
+    expect(await screen.findByText('contenido padron')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    expect(sidebarEl().className).not.toMatch(/drawerOpen/i)
+  })
+
+  it('el boton Cerrar sesion del sidebar dispara el logout', async () => {
+    renderLayout()
+
+    await userEvent.click(within(sidebarEl()).getByRole('button', { name: 'Cerrar sesión' }))
+
+    expect(mockAuth.logout).toHaveBeenCalledOnce()
   })
 
   it('SUPERADMIN ve solo Inicio, Partidos y Usuarios con branding neutro de liga', () => {
@@ -163,28 +382,13 @@ describe('AppLayout', () => {
     renderLayout()
 
     expect(navLabels()).toEqual(['Inicio', 'Partidos', 'Usuarios'])
-    const header = screen.getByRole('banner')
-    expect(header).toHaveTextContent('Liga de Desarrollo')
-    expect(header).not.toHaveTextContent('Clubes Agrario')
-    expect(header).not.toHaveTextContent('Club Agrario Rocamora')
-    expect(header.querySelector('svg')).not.toBeNull()
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
-    expect(screen.queryByAltText(/Escudo/)).not.toBeInTheDocument()
-  })
-
-  it('SUPERADMIN sin nombre de liga usa el fallback Gestión de Liga', () => {
-    mockCurrentUser.user = makeUser({
-      rol: 'SUPERADMIN',
-      idLiga: 4,
-      idClub: null,
-      nombreLiga: null,
-      nombreClub: null,
-    })
-
-    renderLayout()
-
-    expect(screen.getByRole('banner')).toHaveTextContent('Gestión de Liga')
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    const aside = within(sidebarEl())
+    expect(aside.getByText('Liga de Desarrollo')).toBeInTheDocument()
+    expect(aside.getByText('LIGA')).toBeInTheDocument()
+    expect(aside.queryByText('Clubes Agrario')).not.toBeInTheDocument()
+    expect(aside.queryByText('Club Agrario Rocamora')).not.toBeInTheDocument()
+    expect(aside.queryByRole('img')).not.toBeInTheDocument()
+    expect(aside.queryByAltText(/Escudo/)).not.toBeInTheDocument()
   })
 
   it('ADMIN_CLUB ve los 7 modulos con el branding del club', () => {
@@ -199,9 +403,9 @@ describe('AppLayout', () => {
       'Convocatorias',
       'Usuarios',
     ])
-    expect(screen.getByRole('banner')).toHaveTextContent('Club Agrario Rocamora')
+    expect(within(sidebarEl()).getByText('Club Agrario Rocamora')).toBeInTheDocument()
     expect(
-      screen.getByRole('img', { name: 'Escudo de Club Agrario Rocamora' }),
+      within(sidebarEl()).getByRole('img', { name: 'Escudo de Club Agrario Rocamora' }),
     ).toBeInTheDocument()
   })
 
@@ -242,13 +446,5 @@ describe('AppLayout', () => {
     renderLayout()
 
     expect(navLabels()).toEqual(['Inicio', 'Padron', 'Cuotas'])
-  })
-
-  it('el boton Salir dispara el logout', async () => {
-    renderLayout()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Salir' }))
-
-    expect(mockAuth.logout).toHaveBeenCalledOnce()
   })
 })

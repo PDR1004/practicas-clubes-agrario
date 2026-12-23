@@ -21,6 +21,7 @@
   --color-neutral-bg: rgba(148, 163, 184, 0.1);
   --color-neutral-border: rgba(148, 163, 184, 0.24);
   --color-institution-logo-bg: #070b14;
+  --color-backdrop: rgba(2, 6, 23, 0.72);
 
   /* Acento de marca Clubes: sobrescribible a futuro por institucion. */
   --accent: #2dd4bf;
@@ -63,6 +64,7 @@
   --color-neutral-bg: #f1f5f9;
   --color-neutral-border: #d5dde7;
   --color-institution-logo-bg: #0f172a;
+  --color-backdrop: rgba(15, 23, 42, 0.42);
 
   /* Acento de marca Clubes en claro: teal oscurecido con contraste WCAG AA. */
   --accent: #0f766e;
