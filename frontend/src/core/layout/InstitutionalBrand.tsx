@@ -1,5 +1,5 @@
 import { Landmark } from 'lucide-react'
-import logoClubUrl from '../../assets/logo-club.jpg'
+import logoClubUrl from '../../assets/logo-club.png'
 import logoLigaUrl from '../../assets/logo-liga.png'
 import type { AuthMeResponse } from '../auth/authMe.ts'
 

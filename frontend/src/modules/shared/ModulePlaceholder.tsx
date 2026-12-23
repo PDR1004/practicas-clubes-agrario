@@ -10,7 +10,7 @@ export function ModulePlaceholder({ title }: ModulePlaceholderProps) {
   return (
     <section>
       <h1>{title}</h1>
-      <p>Modulo en construccion.</p>
+      <p>Módulo en construcción.</p>
     </section>
   )
 }

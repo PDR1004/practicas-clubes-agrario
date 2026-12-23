@@ -194,7 +194,7 @@ describe('AppRoutes', () => {
     const partidos = renderAt('/partidos')
 
     expect(await screen.findByRole('heading', { name: 'Partidos' })).toBeInTheDocument()
-    expect(screen.getByText('Modulo en construccion.')).toBeInTheDocument()
+    expect(screen.getByText('Módulo en construcción.')).toBeInTheDocument()
     partidos.unmount()
 
     renderAt('/usuarios')
@@ -215,8 +215,8 @@ describe('AppRoutes', () => {
     setUsuario('ADMIN_CLUB')
     renderAt('/padron')
 
-    expect(await screen.findByRole('heading', { name: 'Padron' })).toBeInTheDocument()
-    expect(screen.getByText('Modulo en construccion.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Padrón' })).toBeInTheDocument()
+    expect(screen.getByText('Módulo en construcción.')).toBeInTheDocument()
   })
 
   it('/usuarios/nuevo esta permitida para ADMIN_CLUB y SUPERADMIN', async () => {

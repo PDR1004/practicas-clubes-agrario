@@ -301,7 +301,7 @@ export function UsuariosListPage() {
                           <EstadoBadge activo={usuario.activo} />
                         </div>
                         <div className={styles.userCardBody}>
-                          <p className={styles.userCardUsername}>
+                          <p className={`${styles.userCardUsername} font-mono`}>
                             {usuario.username ? `@${usuario.username}` : 'Sin username'}
                           </p>
                           <p className={styles.userCardEmail}>{usuario.email ?? '—'}</p>

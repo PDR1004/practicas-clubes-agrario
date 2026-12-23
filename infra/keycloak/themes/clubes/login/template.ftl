@@ -47,7 +47,7 @@
             <link href="${url.resourcesCommonPath}/${style}" rel="stylesheet" />
         </#list>
     </#if>
-    <link href="${url.resourcesPath}/css/login.css?v=4" rel="stylesheet" />
+    <link href="${url.resourcesPath}/css/login.css?v=5" rel="stylesheet" />
     <script type="importmap">
         {
             "imports": {

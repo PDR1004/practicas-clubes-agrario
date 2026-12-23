@@ -71,7 +71,6 @@ export function AppLayout() {
   const { logout } = useAuth()
   const location = useLocation()
   const institution = resolveInstitution(user)
-  const esClub = institution.kind === 'club'
   const subtituloInstitucional =
     institution.kind === 'liga'
       ? 'LIGA'
@@ -194,9 +193,7 @@ export function AppLayout() {
       >
         <div className={styles.sidebarHeader}>
           <div className={styles.brandBlock}>
-            <span
-              className={`${styles.markFrame} ${esClub ? styles.clubMark : styles.genericMark}`}
-            >
+            <span className={styles.markFrame}>
               <InstitutionMark user={user} className={styles.brandMark} />
             </span>
             <span className={styles.brandText}>

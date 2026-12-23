@@ -323,7 +323,7 @@ export function UsuarioDetallePage() {
         <dl className={styles.dataList}>
           <div className={styles.dataItem}>
             <dt>Username</dt>
-            <dd>{detalle.username ?? 'Sin username'}</dd>
+            <dd className="font-mono">{detalle.username ?? 'Sin username'}</dd>
           </div>
           <div className={styles.dataItem}>
             <dt>Nombre y apellido</dt>
@@ -339,7 +339,7 @@ export function UsuarioDetallePage() {
           </div>
           <div className={styles.dataItem}>
             <dt>DNI</dt>
-            <dd>{detalle.dni ?? 'Sin DNI'}</dd>
+            <dd className="font-mono">{detalle.dni ?? 'Sin DNI'}</dd>
           </div>
         </dl>
       </section>

@@ -448,7 +448,7 @@ describe('AppLayout', () => {
 
     await userEvent.click(trigger)
     expect(screen.getByRole('menu')).toBeInTheDocument()
-    await userEvent.click(within(sidebarEl()).getByRole('link', { name: 'Padron' }))
+    await userEvent.click(within(sidebarEl()).getByRole('link', { name: 'Padrón' }))
     expect(await screen.findByText('contenido padron')).toBeInTheDocument()
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
@@ -515,7 +515,7 @@ describe('AppLayout', () => {
 
     expect(navLabels()).toEqual([
       'Inicio',
-      'Padron',
+      'Padrón',
       'Fichajes',
       'Cuotas',
       'Partidos',
@@ -528,34 +528,34 @@ describe('AppLayout', () => {
     ).toBeInTheDocument()
   })
 
-  it('TESORERO ve Inicio, Padron y Cuotas', () => {
+  it('TESORERO ve Inicio, Padrón y Cuotas', () => {
     mockCurrentUser.user = makeUser({ rol: 'TESORERO' })
 
     renderLayout()
 
-    expect(navLabels()).toEqual(['Inicio', 'Padron', 'Cuotas'])
+    expect(navLabels()).toEqual(['Inicio', 'Padrón', 'Cuotas'])
   })
 
-  it('DELEGADO ve Inicio, Padron, Fichajes, Partidos y Convocatorias', () => {
+  it('DELEGADO ve Inicio, Padrón, Fichajes, Partidos y Convocatorias', () => {
     mockCurrentUser.user = makeUser({ rol: 'DELEGADO' })
 
     renderLayout()
 
     expect(navLabels()).toEqual([
       'Inicio',
-      'Padron',
+      'Padrón',
       'Fichajes',
       'Partidos',
       'Convocatorias',
     ])
   })
 
-  it('ENTRENADOR ve Inicio, Padron y Convocatorias', () => {
+  it('ENTRENADOR ve Inicio, Padrón y Convocatorias', () => {
     mockCurrentUser.user = makeUser({ rol: 'ENTRENADOR' })
 
     renderLayout()
 
-    expect(navLabels()).toEqual(['Inicio', 'Padron', 'Convocatorias'])
+    expect(navLabels()).toEqual(['Inicio', 'Padrón', 'Convocatorias'])
   })
 
   it('arma la navegacion con el rol vigente de /auth/me y no con los roles del token', () => {
@@ -564,6 +564,6 @@ describe('AppLayout', () => {
 
     renderLayout()
 
-    expect(navLabels()).toEqual(['Inicio', 'Padron', 'Cuotas'])
+    expect(navLabels()).toEqual(['Inicio', 'Padrón', 'Cuotas'])
   })
 })
