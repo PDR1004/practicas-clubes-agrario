@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -127,6 +127,21 @@ describe('CrearUsuarioPage', () => {
       .getAllByRole('option')
       .map((option) => (option as HTMLOptionElement).value)
     expect(valores).toEqual(['', 'ADMIN_CLUB', 'TESORERO', 'DELEGADO', 'ENTRENADOR'])
+  })
+
+  it('muestra breadcrumb Usuarios > Nuevo usuario sin Inicio ni Volver a usuarios', () => {
+    renderAlta()
+
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    const usuarios = within(breadcrumb).getByRole('link', { name: 'Usuarios' })
+    expect(usuarios).toHaveAttribute('href', '/usuarios')
+    expect(within(breadcrumb).getByText('Nuevo usuario')).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(breadcrumb).queryByText('Inicio')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Volver a usuarios' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Nuevo usuario' })).toBeInTheDocument()
   })
 
   it('ADMIN_CLUB crea con payload exacto, omite opcionales vacios y navega con state sin password', async () => {

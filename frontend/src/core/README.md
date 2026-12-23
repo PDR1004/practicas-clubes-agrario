@@ -9,7 +9,7 @@ Estructura definida en KAN-45. Cada carpeta la completa una tarea distinta del B
 | `auth/` | `keycloak-js`, `AuthContext`, `CurrentUserGate`, `authMe`, `userDisplay` y `UserAvatar` (iniciales/nombre visibles reutilizables) | KAN-46 |
 | `api/` | `baseApi` e interceptores HTTP (`authInterceptor`, `errorInterceptor`) | KAN-47 |
 | `guards/` | `ProtectedRoute`: sesión y roles, redirección a `/unauthorized` | KAN-48 |
-| `layout/` | `AppLayout` AppShell de 3 zonas: sidebar colapsable con preferencia persistida y pie con perfil + logout, topbar con título de sección, tema compacto y dropdown de cuenta (`Mi perfil`, `Configuración`, `Cerrar sesión`), drawer móvil; navegación por rol e `InstitutionalBrand` (marca liga/club) | KAN-48 |
+| `layout/` | `AppLayout` AppShell de 3 zonas: sidebar colapsable con preferencia persistida y pie con perfil + logout, topbar con título de sección, tema compacto y dropdown de cuenta (`Mi perfil`, `Configuración`, `Cerrar sesión`), drawer móvil; navegación por rol e `InstitutionalBrand` (marca liga/club) y `Breadcrumb` reutilizable para vistas internas | KAN-48 |
 | `theme/` | `ThemeProvider`/`useTheme` y `ThemeToggle` compacto (ícono sol/luna) para claro/oscuro por usuario | — |
 | `models/` | Tipos compartidos: roles canónicos y envelope de error de la API | KAN-46, KAN-47 |
 
@@ -42,6 +42,9 @@ Los módulos funcionales (una carpeta por RF/HU) van en `src/modules/`, y no son
   `NAV_ITEMS` para no alterar el menú de módulos ni el RBAC existente.
 - `core/auth/userDisplay.ts` centraliza `obtenerIniciales` y `obtenerNombreVisible`; `core/auth/UserAvatar.tsx`
   renderiza el avatar con iniciales (`role="img"`) y se reutiliza en sidebar, topbar y vistas de cuenta.
+- `core/layout/Breadcrumb.tsx` centraliza el breadcrumb reusable (enlaces secundarios, separador discreto y
+  segmento actual con `aria-current="page"`): `Inicio > Perfil`/`Configuración` en cuenta,
+  `Usuarios > Nuevo usuario` en alta y `Usuarios > Detalle de usuario` en detalle.
 - El pie del sidebar muestra el perfil (nombre, rol y avatar) como acceso a `/perfil` junto a un botón de logout
   independiente; en desktop colapsado queda solo el avatar y el logout compacto. La topbar conserva el
   `ThemeToggle` y suma el dropdown accesible de cuenta con `Mi perfil`, `Configuración` y `Cerrar sesión`.

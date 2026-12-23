@@ -1,9 +1,9 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { Check, ChevronRight, Info, Moon, Sun } from 'lucide-react'
+import { Check, Info, Moon, Sun } from 'lucide-react'
 import { useCurrentUser } from '../../core/auth/CurrentUserGate.tsx'
 import { UserAvatar } from '../../core/auth/UserAvatar.tsx'
 import { HOME_PATH } from '../../core/constants/navigation.ts'
+import { Breadcrumb } from '../../core/layout/Breadcrumb.tsx'
 import { useTheme, type Theme } from '../../core/theme/ThemeContext.tsx'
 import styles from './cuenta.module.css'
 
@@ -65,23 +65,12 @@ export function ConfiguracionPage() {
 
   return (
     <section className={styles.page} aria-label="Configuración de la cuenta">
-      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-        <ol className={styles.breadcrumbList}>
-          <li className={styles.breadcrumbItem}>
-            <Link to={HOME_PATH} className={styles.breadcrumbLink}>
-              Inicio
-            </Link>
-            <span className={styles.breadcrumbSeparator} aria-hidden="true">
-              <ChevronRight size={14} />
-            </span>
-          </li>
-          <li className={styles.breadcrumbItem}>
-            <span className={styles.breadcrumbCurrent} aria-current="page">
-              Configuración
-            </span>
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumb
+        items={[
+          { label: 'Inicio', to: HOME_PATH },
+          { label: 'Configuración' },
+        ]}
+      />
 
       <div className={styles.tabs} role="tablist" aria-label="Configuración de la cuenta">
         {TABS.map((tab, indice) => {

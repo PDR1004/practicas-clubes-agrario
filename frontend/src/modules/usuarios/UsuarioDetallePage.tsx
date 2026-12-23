@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { useCurrentUser } from '../../core/auth/CurrentUserGate.tsx'
+import { Breadcrumb } from '../../core/layout/Breadcrumb.tsx'
 import type { Role } from '../../core/models/role.ts'
 import { CampoFormulario, SelectCampo } from './CampoFormulario.tsx'
 import { HistorialRoles } from './HistorialRoles.tsx'
@@ -214,9 +215,12 @@ export function UsuarioDetallePage() {
   if (idUsuario === null) {
     return (
       <section className={styles.page}>
-        <Link to="/usuarios" className={styles.backLink}>
-          Volver a usuarios
-        </Link>
+        <Breadcrumb
+          items={[
+            { label: 'Usuarios', to: '/usuarios' },
+            { label: 'Detalle de usuario' },
+          ]}
+        />
         <h1>Usuario inválido</h1>
         <div role="alert" className={styles.alertError}>
           El identificador de usuario no es válido.
@@ -228,9 +232,12 @@ export function UsuarioDetallePage() {
   if (cargando) {
     return (
       <section className={styles.page}>
-        <Link to="/usuarios" className={styles.backLink}>
-          Volver a usuarios
-        </Link>
+        <Breadcrumb
+          items={[
+            { label: 'Usuarios', to: '/usuarios' },
+            { label: 'Detalle de usuario' },
+          ]}
+        />
         <h1>Cargando usuario</h1>
         <p role="status" aria-busy="true" className={styles.statusText}>
           Cargando usuario...
@@ -242,9 +249,12 @@ export function UsuarioDetallePage() {
   if (!detalle || errorCarga) {
     return (
       <section className={styles.page}>
-        <Link to="/usuarios" className={styles.backLink}>
-          Volver a usuarios
-        </Link>
+        <Breadcrumb
+          items={[
+            { label: 'Usuarios', to: '/usuarios' },
+            { label: 'Detalle de usuario' },
+          ]}
+        />
         <h1>Error al cargar usuario</h1>
         <div className={styles.actions}>
           <div role="alert" className={styles.alertError}>
@@ -274,9 +284,12 @@ export function UsuarioDetallePage() {
 
   return (
     <section className={styles.page}>
-      <Link to="/usuarios" className={styles.backLink}>
-        Volver a usuarios
-      </Link>
+      <Breadcrumb
+        items={[
+          { label: 'Usuarios', to: '/usuarios' },
+          { label: 'Detalle de usuario' },
+        ]}
+      />
 
       <div className={styles.pageHeader}>
         <div className={styles.headerText}>

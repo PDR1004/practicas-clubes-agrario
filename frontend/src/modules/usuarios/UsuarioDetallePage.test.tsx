@@ -156,6 +156,15 @@ describe('UsuarioDetallePage', () => {
 
     expect(await screen.findByText(/delegado · Ana Pérez/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Detalle de usuario' })).toBeInTheDocument()
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    const usuarios = within(breadcrumb).getByRole('link', { name: 'Usuarios' })
+    expect(usuarios).toHaveAttribute('href', '/usuarios')
+    expect(within(breadcrumb).getByText('Detalle de usuario')).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(breadcrumb).queryByText('Inicio')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Volver a usuarios' })).not.toBeInTheDocument()
     const resumen = screen.getByRole('group', { name: 'Resumen del usuario' })
     expect(within(resumen).getByText('Rol vigente')).toBeInTheDocument()
     expect(within(resumen).getByText('Delegado')).toBeInTheDocument()
@@ -182,16 +191,22 @@ describe('UsuarioDetallePage', () => {
     expect(screen.getAllByText(/Temporada 2026/).length).toBeGreaterThan(0)
   })
 
-  it('maneja un id no numerico con error y link al listado', () => {
+  it('maneja un id no numerico con error y breadcrumb al listado', () => {
     renderDetalle('abc')
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'El identificador de usuario no es válido.',
     )
-    expect(screen.getByRole('link', { name: 'Volver a usuarios' })).toHaveAttribute(
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(breadcrumb).getByRole('link', { name: 'Usuarios' })).toHaveAttribute(
       'href',
       '/usuarios',
     )
+    expect(within(breadcrumb).getByText('Detalle de usuario')).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(screen.queryByRole('link', { name: 'Volver a usuarios' })).not.toBeInTheDocument()
     expect(fetchUsuarioMock).not.toHaveBeenCalled()
   })
 
