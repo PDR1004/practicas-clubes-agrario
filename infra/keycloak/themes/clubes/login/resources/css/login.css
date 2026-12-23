@@ -5,8 +5,9 @@
  * fondo oscuro con grilla y resplandores turquesa, panel informativo a la
  * izquierda, tarjeta glass de login a la derecha y footer inferior.
  *
- * Mobile-first: 1 columna (encabezado compacto, formulario, funcionalidades).
- * Escritorio (>=1024px): 2 columnas + footer.
+ * Mobile-first (<1024px): 1 columna centrada con marca compacta arriba,
+ * tarjeta de acceso primero, bloque institucional debajo y footer centrado.
+ * Escritorio (>=1024px): 2 columnas + footer de 2 extremos.
  */
 
 /* Plus Jakarta Sans Variable self-hosted: solo subsets latin y latin-ext. */
@@ -73,12 +74,7 @@ textarea {
 .login-pf body#keycloak-bg,
 body#keycloak-bg {
   background-color: var(--clubes-bg) !important;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
-  background-size: 56px 56px !important;
-  background-position: center top !important;
-  background-attachment: scroll !important;
+  background-image: none !important;
   min-height: 100vh;
 }
 
@@ -102,12 +98,20 @@ body#keycloak-bg {
     max(1.25rem, env(safe-area-inset-bottom))
     max(1rem, env(safe-area-inset-left));
   color: var(--clubes-text);
+  background-color: var(--clubes-bg);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
+  background-repeat: repeat;
+  overflow: clip;
 }
 
 .clubes-page::before,
 .clubes-page::after {
   content: '';
-  position: fixed;
+  position: absolute;
   z-index: -1;
   border-radius: 50%;
   pointer-events: none;
@@ -131,45 +135,55 @@ body#keycloak-bg {
 
 .clubes-shell {
   width: 100%;
-  max-width: 30rem;
+  max-width: 29rem;
   margin-inline: auto;
 }
 
 .clubes-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "hero"
-    "auth"
-    "extras";
-  gap: 1.75rem;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: stretch;
+  min-width: 0;
 }
 
 .clubes-hero {
-  grid-area: hero;
+  display: contents;
+}
+
+.clubes-hero-copy {
+  order: 3;
   min-width: 0;
 }
 
 .clubes-auth {
-  grid-area: auth;
+  order: 2;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
 .clubes-extras {
-  grid-area: extras;
+  order: 4;
   min-width: 0;
 }
 
 /* ---------- Panel informativo ---------- */
 
 .clubes-brand {
+  order: 1;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.55rem 0.7rem;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 0.75rem;
+}
+
+.clubes-brand-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
 }
 
 .clubes-brand-icon {
@@ -217,7 +231,7 @@ body#keycloak-bg {
 }
 
 .clubes-eyebrow {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 0.55rem;
   margin: clamp(1.5rem, 4vw, 2.75rem) 0 0;
@@ -331,7 +345,7 @@ body#keycloak-bg {
 }
 
 .clubes-closing {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 0.6rem;
   margin: 1.6rem 0 0;
@@ -354,8 +368,8 @@ body#keycloak-bg {
 .clubes-card {
   display: block;
   width: 100%;
-  max-width: 25rem;
-  margin-inline: auto;
+  max-width: none;
+  margin-inline: 0;
   overflow: hidden;
   border: 1px solid var(--clubes-border);
   border-radius: 1rem;
@@ -842,7 +856,7 @@ input[type="password"]::-ms-clear {
 /* ---------- Footer ---------- */
 
 .clubes-footer {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
+  margin-top: 1.75rem;
 }
 
 .clubes-footer-line {
@@ -853,17 +867,18 @@ input[type="password"]::-ms-clear {
 .clubes-footer-content {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   padding-top: 1.15rem;
   color: var(--clubes-subtle);
   font-size: 0.72rem;
   line-height: 1.4;
+  text-align: center;
 }
 
 .clubes-footer-right {
-  display: inline-flex;
+  display: none;
   align-items: center;
   gap: 0.45rem;
 }
@@ -1017,6 +1032,7 @@ input[type="password"]::-ms-clear {
 
   /* Alineado con la grilla de 56px: 64 (padding) + 304 (hero) + 24 (gap) = 392 = 7 x 56. */
   .clubes-layout {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
     grid-template-areas:
       "hero auth"
@@ -1027,15 +1043,55 @@ input[type="password"]::-ms-clear {
   }
 
   .clubes-hero {
+    display: block;
+    grid-area: hero;
+    min-width: 0;
     min-height: 304px;
   }
 
-  .clubes-card {
-    margin-inline: 0;
+  .clubes-hero-copy {
+    order: initial;
+  }
+
+  .clubes-brand {
+    order: initial;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 0.55rem 0.7rem;
+  }
+
+  .clubes-eyebrow,
+  .clubes-closing {
+    display: flex;
   }
 
   .clubes-auth {
+    grid-area: auth;
+    order: initial;
     align-self: start;
+  }
+
+  .clubes-extras {
+    grid-area: extras;
+    order: initial;
+  }
+
+  .clubes-card {
+    max-width: 25rem;
+    margin-inline: 0;
+  }
+
+  .clubes-footer {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .clubes-footer-content {
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .clubes-footer-right {
+    display: inline-flex;
   }
 }
 

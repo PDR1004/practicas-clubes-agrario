@@ -47,7 +47,7 @@
             <link href="${url.resourcesCommonPath}/${style}" rel="stylesheet" />
         </#list>
     </#if>
-    <link href="${url.resourcesPath}/css/login.css?v=5" rel="stylesheet" />
+    <link href="${url.resourcesPath}/css/login.css?v=6" rel="stylesheet" />
     <script type="importmap">
         {
             "imports": {
@@ -144,22 +144,26 @@
     <div class="clubes-layout">
       <header id="kc-header" class="clubes-hero">
         <div class="clubes-brand">
-          <span class="clubes-brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 28 28" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="7" y="3" width="14" height="22" rx="2.5"/>
-              <path d="M7 14h14"/>
-              <circle cx="14" cy="14" r="2.8"/>
-              <path d="M11 3v3h6V3"/>
-              <path d="M11 25v-3h6v3"/>
-            </svg>
+          <span class="clubes-brand-main">
+            <span class="clubes-brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7" y="3" width="14" height="22" rx="2.5"/>
+                <path d="M7 14h14"/>
+                <circle cx="14" cy="14" r="2.8"/>
+                <path d="M11 3v3h6V3"/>
+                <path d="M11 25v-3h6v3"/>
+              </svg>
+            </span>
+            <span class="clubes-brand-name">${kcSanitize(msg("loginTitleHtml",(realm.displayNameHtml!'')))?no_esc}<span class="clubes-brand-dot">.</span></span>
           </span>
-          <span class="clubes-brand-name">${kcSanitize(msg("loginTitleHtml",(realm.displayNameHtml!'')))?no_esc}<span class="clubes-brand-dot">.</span></span>
           <span class="clubes-brand-pill">Gestión Deportiva</span>
         </div>
-        <p class="clubes-eyebrow"><span class="clubes-eyebrow-dot" aria-hidden="true"></span>MENOS ADMINISTRACIÓN. MÁS DEPORTE.</p>
-        <p class="clubes-headline"><span>Sistema de Gestión</span> <span>Integral de <span class="clubes-accent">Clubes</span></span></p>
-        <p class="clubes-subtitle">Gestioná tu club desde un solo lugar.</p>
-        <p class="clubes-lead">Todo lo que tu institución necesita para organizarse, crecer y enfocarse en lo que importa: el deporte.</p>
+        <div class="clubes-hero-copy">
+          <p class="clubes-eyebrow"><span class="clubes-eyebrow-dot" aria-hidden="true"></span>MENOS ADMINISTRACIÓN. MÁS DEPORTE.</p>
+          <p class="clubes-headline"><span>Sistema de Gestión</span> <span>Integral de <span class="clubes-accent">Clubes</span></span></p>
+          <p class="clubes-subtitle">Gestioná tu club desde un solo lugar.</p>
+          <p class="clubes-lead">Todo lo que tu institución necesita para organizarse, crecer y enfocarse en lo que importa: el deporte.</p>
+        </div>
       </header>
       <div class="clubes-auth">
         <main class="clubes-card">

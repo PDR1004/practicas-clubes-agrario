@@ -125,17 +125,19 @@ describe('AppRoutes', () => {
     })
   })
 
-  it('la raiz muestra el inicio con la identidad, rol e institucion del usuario', async () => {
+  it('la raiz muestra el resumen KPI de ejemplo para un usuario de club', async () => {
     renderAt('/')
 
     expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument()
-    expect(screen.getByText('Administrador Club (admin-club)')).toBeInTheDocument()
-    expect(screen.getByText('Rol vigente: Admin de Club')).toBeInTheDocument()
-    expect(screen.getByText('Institución: Club Agrario Rocamora')).toBeInTheDocument()
-    expect(screen.queryByText(/Club \(1\)/)).not.toBeInTheDocument()
+    expect(screen.getByText('Resumen general de la institución')).toBeInTheDocument()
+    expect(screen.getByText('Ejemplo visual')).toBeInTheDocument()
+    expect(screen.getByText('Temporada 2026')).toBeInTheDocument()
+    expect(screen.getByText('Jugadores activos')).toBeInTheDocument()
+    expect(screen.getByText('Recaudación')).toBeInTheDocument()
+    expect(screen.queryByText('Rol vigente: Admin de Club')).not.toBeInTheDocument()
   })
 
-  it('home de SUPERADMIN muestra rol e institucion legibles de liga', async () => {
+  it('home de SUPERADMIN mantiene la vista actual de liga', async () => {
     setUsuario('SUPERADMIN')
     renderAt('/')
 
@@ -143,6 +145,7 @@ describe('AppRoutes', () => {
     expect(screen.getByText('Rol vigente: Superadmin')).toBeInTheDocument()
     expect(screen.getByText('Institución: Liga de Desarrollo')).toBeInTheDocument()
     expect(screen.queryByText(/Liga \(4\)/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Ejemplo visual')).not.toBeInTheDocument()
   })
 
   it('una ruta inexistente redirige al inicio', async () => {
