@@ -13,6 +13,7 @@ export type AuthMeResponse = {
   nombre: string | null
   apellido: string | null
   email: string | null
+  telefono?: string | null
   rol: string | null
   idLiga: number | null
   idClub: number | null

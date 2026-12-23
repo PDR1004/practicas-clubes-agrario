@@ -53,6 +53,8 @@ function renderLayout(initialEntries: string[] = ['/']) {
             <Route index element={<p>contenido del hijo</p>} />
             <Route path="padron" element={<p>contenido padron</p>} />
             <Route path="usuarios" element={<p>contenido usuarios</p>} />
+            <Route path="perfil" element={<p>contenido perfil</p>} />
+            <Route path="configuracion" element={<p>contenido configuracion</p>} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -130,8 +132,11 @@ describe('AppLayout', () => {
     expect(asideLiga.getByText('Liga de Desarrollo')).toBeInTheDocument()
     expect(asideLiga.getByText('LIGA')).toBeInTheDocument()
     expect(sidebarEl().querySelector('svg.lucide-landmark')).not.toBeNull()
-    expect(asideLiga.queryByRole('img')).not.toBeInTheDocument()
+    expect(asideLiga.queryByRole('img', { name: /Escudo/ })).not.toBeInTheDocument()
     expect(asideLiga.queryByAltText(/Escudo/)).not.toBeInTheDocument()
+    expect(
+      asideLiga.getByRole('img', { name: 'Avatar de Administrador Club' }),
+    ).toBeInTheDocument()
     liga.unmount()
 
     mockCurrentUser.user = makeUser({
@@ -178,7 +183,7 @@ describe('AppLayout', () => {
     expect(aside.getByText('Sin institución')).toBeInTheDocument()
     expect(aside.getByText('SIN INSTITUCIÓN')).toBeInTheDocument()
     expect(sidebarEl().querySelector('svg.lucide-landmark')).not.toBeNull()
-    expect(aside.queryByRole('img')).not.toBeInTheDocument()
+    expect(aside.queryByRole('img', { name: /Escudo/ })).not.toBeInTheDocument()
   })
 
   it('muestra nombre completo, rol legible, avatar con iniciales y toggle compacto en la topbar', async () => {
@@ -228,6 +233,17 @@ describe('AppLayout', () => {
     expect(screen.getByText('contenido usuarios')).toBeInTheDocument()
   })
 
+  it('muestra Perfil y Configuración como seccion activa en sus rutas', () => {
+    const perfil = renderLayout(['/perfil'])
+    expect(within(screen.getByRole('banner')).getByText('Perfil')).toBeInTheDocument()
+    expect(screen.getByText('contenido perfil')).toBeInTheDocument()
+    perfil.unmount()
+
+    renderLayout(['/configuracion'])
+    expect(within(screen.getByRole('banner')).getByText('Configuración')).toBeInTheDocument()
+    expect(screen.getByText('contenido configuracion')).toBeInTheDocument()
+  })
+
   it('calcula iniciales con fallbacks de username, id o signo de pregunta', () => {
     expect(obtenerIniciales({ nombre: 'Ana', apellido: 'López' })).toBe('AL')
     expect(obtenerIniciales({ nombre: null, apellido: null, username: 'ana.lopez' })).toBe('AL')
@@ -240,17 +256,23 @@ describe('AppLayout', () => {
     ).toBe('?')
   })
 
-  it('el pie del sidebar solo tiene Cerrar sesion y no duplica el perfil', () => {
+  it('el pie del sidebar muestra el perfil clickeable y un logout independiente', () => {
     renderLayout()
 
     const sidebar = within(sidebarEl())
+    const perfil = sidebar.getByRole('link', { name: 'Ver perfil de Administrador Club' })
+    expect(perfil).toHaveAttribute('href', '/perfil')
+    expect(perfil).toHaveAttribute('title', 'Ver perfil de Administrador Club')
+    expect(
+      within(perfil).getByRole('img', { name: 'Avatar de Administrador Club' }),
+    ).toHaveTextContent('AC')
+    expect(within(perfil).getByText('Administrador Club')).toBeInTheDocument()
+    expect(within(perfil).getByText('Admin de Club')).toBeInTheDocument()
+
     const logout = sidebar.getByRole('button', { name: 'Cerrar sesión' })
     expect(logout).toHaveAttribute('title', 'Cerrar sesión')
-    expect(logout).toHaveTextContent('Cerrar sesión')
-    expect(sidebar.queryByText('Administrador Club')).not.toBeInTheDocument()
-    expect(sidebar.queryByText('Admin de Club')).not.toBeInTheDocument()
-    expect(sidebar.queryByText('AC')).not.toBeInTheDocument()
-    expect(sidebar.queryByRole('img', { name: /Avatar/ })).not.toBeInTheDocument()
+    expect(logout.querySelector('svg')).not.toBeNull()
+    expect(perfil.contains(logout)).toBe(false)
   })
 
   it('colapsa y expande el sidebar, persiste la preferencia y mantiene controles accesibles', async () => {
@@ -271,10 +293,19 @@ describe('AppLayout', () => {
     expect(shell.className).toMatch(/collapsed/i)
     expect(shell).toHaveAttribute('data-collapsed', 'true')
     expect(window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY)).toBe('true')
-    const logoutColapsado = within(sidebarEl()).getByRole('button', { name: 'Cerrar sesión' })
+    const sidebar = within(sidebarEl())
+    const logoutColapsado = sidebar.getByRole('button', { name: 'Cerrar sesión' })
     expect(logoutColapsado).toHaveAttribute('aria-label', 'Cerrar sesión')
     expect(logoutColapsado).toHaveAttribute('title', 'Cerrar sesión')
-    const linkColapsado = within(sidebarEl()).getByRole('link', { name: 'Inicio' })
+    const perfilColapsado = sidebar.getByRole('link', {
+      name: 'Ver perfil de Administrador Club',
+    })
+    expect(perfilColapsado).toHaveAttribute('href', '/perfil')
+    expect(perfilColapsado).toHaveAttribute('title', 'Ver perfil de Administrador Club')
+    expect(
+      within(perfilColapsado).getByRole('img', { name: 'Avatar de Administrador Club' }),
+    ).toHaveTextContent('AC')
+    const linkColapsado = sidebar.getByRole('link', { name: 'Inicio' })
     expect(linkColapsado).toHaveAttribute('title', 'Inicio')
     primera.unmount()
 
@@ -326,35 +357,24 @@ describe('AppLayout', () => {
     expect(sidebarEl().className).not.toMatch(/drawerOpen/i)
   })
 
-  it('el drawer abierto no duplica perfil/avatar y su pie cierra sesion', async () => {
+  it('el drawer movil muestra el perfil y navega a /perfil cerrando el drawer', async () => {
     renderLayout()
 
     await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
     const sidebar = within(sidebarEl())
     expect(sidebar.getByText('Club Agrario Rocamora')).toBeInTheDocument()
     expect(sidebar.getByText('GESTIÓN DEPORTIVA')).toBeInTheDocument()
-    expect(sidebar.queryByText('Administrador Club')).not.toBeInTheDocument()
-    expect(sidebar.queryByText('Admin de Club')).not.toBeInTheDocument()
-    expect(sidebar.queryByText('AC')).not.toBeInTheDocument()
-    expect(sidebar.queryByRole('img', { name: /Avatar/ })).not.toBeInTheDocument()
-
-    await userEvent.click(sidebar.getByRole('button', { name: 'Cerrar sesión' }))
-
-    expect(mockAuth.logout).toHaveBeenCalledOnce()
-  })
-
-  it('el drawer se cierra automaticamente al navegar a otra seccion', async () => {
-    renderLayout()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
-    expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
+    expect(sidebar.getByText('Administrador Club')).toBeInTheDocument()
+    expect(sidebar.getByText('Admin de Club')).toBeInTheDocument()
+    expect(sidebar.getByRole('img', { name: 'Avatar de Administrador Club' })).toHaveTextContent(
+      'AC',
     )
+    const perfil = sidebar.getByRole('link', { name: 'Ver perfil de Administrador Club' })
+    expect(perfil).toHaveAttribute('href', '/perfil')
 
-    await userEvent.click(within(sidebarEl()).getByRole('link', { name: 'Padron' }))
+    await userEvent.click(perfil)
 
-    expect(await screen.findByText('contenido padron')).toBeInTheDocument()
+    expect(await screen.findByText('contenido perfil')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveAttribute(
       'aria-expanded',
       'false',
@@ -368,6 +388,102 @@ describe('AppLayout', () => {
     await userEvent.click(within(sidebarEl()).getByRole('button', { name: 'Cerrar sesión' }))
 
     expect(mockAuth.logout).toHaveBeenCalledOnce()
+  })
+
+  it('abre el dropdown de cuenta con sus tres acciones y lo cierra con Escape devolviendo foco', async () => {
+    renderLayout()
+
+    const topbar = within(screen.getByRole('banner'))
+    const trigger = topbar.getByRole('button', {
+      name: 'Menú de cuenta de Administrador Club',
+    })
+    expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(trigger).toHaveAttribute('aria-controls', 'profile-menu')
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+
+    await userEvent.click(trigger)
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    const menu = screen.getByRole('menu', { name: 'Menú de cuenta' })
+    expect(menu).toHaveAttribute('id', 'profile-menu')
+    const items = within(menu).getAllByRole('menuitem')
+    expect(items.map((item) => item.textContent?.trim())).toEqual([
+      'Mi perfil',
+      'Configuración',
+      'Cerrar sesión',
+    ])
+    expect(within(menu).getByRole('separator')).toBeInTheDocument()
+    expect(within(menu).getByRole('menuitem', { name: 'Mi perfil' })).toHaveAttribute(
+      'href',
+      '/perfil',
+    )
+    expect(within(menu).getByRole('menuitem', { name: 'Configuración' })).toHaveAttribute(
+      'href',
+      '/configuracion',
+    )
+    expect(within(menu).queryByText(/notificaci|campana/i)).not.toBeInTheDocument()
+
+    await userEvent.keyboard('{Escape}')
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(trigger).toHaveFocus()
+  })
+
+  it('cierra el dropdown al hacer click afuera o al navegar', async () => {
+    renderLayout()
+
+    const trigger = screen.getByRole('button', {
+      name: 'Menú de cuenta de Administrador Club',
+    })
+
+    await userEvent.click(trigger)
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+    await userEvent.click(screen.getByText('contenido del hijo'))
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(trigger)
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+    await userEvent.click(within(sidebarEl()).getByRole('link', { name: 'Padron' }))
+    expect(await screen.findByText('contenido padron')).toBeInTheDocument()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('navega desde el dropdown a Mi perfil y Configuración cerrando el menu', async () => {
+    renderLayout()
+
+    const trigger = screen.getByRole('button', {
+      name: 'Menú de cuenta de Administrador Club',
+    })
+
+    await userEvent.click(trigger)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Mi perfil' }))
+    expect(await screen.findByText('contenido perfil')).toBeInTheDocument()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(trigger)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Configuración' }))
+    expect(await screen.findByText('contenido configuracion')).toBeInTheDocument()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('Cerrar sesion desde el dropdown ejecuta logout y cierra el menu', async () => {
+    renderLayout()
+
+    const trigger = screen.getByRole('button', {
+      name: 'Menú de cuenta de Administrador Club',
+    })
+    await userEvent.click(trigger)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }))
+
+    expect(mockAuth.logout).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('SUPERADMIN ve solo Inicio, Partidos y Usuarios con branding neutro de liga', () => {
@@ -387,7 +503,7 @@ describe('AppLayout', () => {
     expect(aside.getByText('LIGA')).toBeInTheDocument()
     expect(aside.queryByText('Clubes Agrario')).not.toBeInTheDocument()
     expect(aside.queryByText('Club Agrario Rocamora')).not.toBeInTheDocument()
-    expect(aside.queryByRole('img')).not.toBeInTheDocument()
+    expect(aside.queryByRole('img', { name: /Escudo/ })).not.toBeInTheDocument()
     expect(aside.queryByAltText(/Escudo/)).not.toBeInTheDocument()
   })
 
