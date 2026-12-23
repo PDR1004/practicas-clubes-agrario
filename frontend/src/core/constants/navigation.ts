@@ -24,7 +24,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: HOME_PATH, label: 'Inicio', roles: CANONICAL_ROLES, icon: House },
   {
     path: '/padron',
-    label: 'Padron',
+    label: 'Padrón',
     roles: ['ADMIN_CLUB', 'TESORERO', 'DELEGADO', 'ENTRENADOR'],
     icon: Users,
   },

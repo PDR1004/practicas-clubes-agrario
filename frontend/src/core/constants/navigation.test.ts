@@ -10,7 +10,7 @@ describe('NAV_ITEMS', () => {
   it('declara la matriz exacta de roles permitidos por modulo', () => {
     expect(rolesPorModulo).toEqual({
       Inicio: [...CANONICAL_ROLES],
-      Padron: ['ADMIN_CLUB', 'TESORERO', 'DELEGADO', 'ENTRENADOR'],
+      Padrón: ['ADMIN_CLUB', 'TESORERO', 'DELEGADO', 'ENTRENADOR'],
       Fichajes: ['ADMIN_CLUB', 'DELEGADO'],
       Cuotas: ['ADMIN_CLUB', 'TESORERO'],
       Partidos: ['SUPERADMIN', 'ADMIN_CLUB', 'DELEGADO'],
@@ -34,19 +34,19 @@ describe('NAV_ITEMS', () => {
   it('conserva la visibilidad de los roles de club', () => {
     expect(navItemsFor(['TESORERO']).map((item) => item.label)).toEqual([
       'Inicio',
-      'Padron',
+      'Padrón',
       'Cuotas',
     ])
     expect(navItemsFor(['DELEGADO']).map((item) => item.label)).toEqual([
       'Inicio',
-      'Padron',
+      'Padrón',
       'Fichajes',
       'Partidos',
       'Convocatorias',
     ])
     expect(navItemsFor(['ENTRENADOR']).map((item) => item.label)).toEqual([
       'Inicio',
-      'Padron',
+      'Padrón',
       'Convocatorias',
     ])
   })
