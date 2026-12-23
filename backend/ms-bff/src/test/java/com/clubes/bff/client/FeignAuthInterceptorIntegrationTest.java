@@ -2,6 +2,8 @@ package com.clubes.bff.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.clubes.bff.web.ActualizarPerfilRequest;
+import com.clubes.bff.web.AuthMeResponse;
 import com.clubes.bff.web.CambiarRolRequest;
 import com.clubes.bff.web.UsuarioDetalleResponse;
 import com.sun.net.httpserver.HttpServer;
@@ -39,6 +41,9 @@ class FeignAuthInterceptorIntegrationTest {
     private static final AtomicReference<String> lastConectorAuthHeader = new AtomicReference<>();
     private static final AtomicReference<String> lastBackendPatchMethod = new AtomicReference<>();
     private static final AtomicReference<String> lastBackendPatchBody = new AtomicReference<>();
+    private static final AtomicReference<String> lastAuthMeAuthHeader = new AtomicReference<>();
+    private static final AtomicReference<String> lastAuthMeMethod = new AtomicReference<>();
+    private static final AtomicReference<String> lastAuthMeBody = new AtomicReference<>();
 
     @Autowired
     private BackendClient backendClient;
@@ -76,6 +81,23 @@ class FeignAuthInterceptorIntegrationTest {
                 os.write(response);
             }
         });
+        mockUpstreamServer.createContext("/backend/auth/me", exchange -> {
+            lastAuthMeAuthHeader.set(exchange.getRequestHeaders().getFirst(HttpHeaders.AUTHORIZATION));
+            lastAuthMeMethod.set(exchange.getRequestMethod());
+            lastAuthMeBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            byte[] response = ("""
+                    {"idUsuario":3,"username":"admin-club","nombre":"Nuevo Nombre",
+                     "apellido":"Club","email":"admin-club@clubes.local",
+                     "telefono":"3415559999","rol":"ADMIN_CLUB","idLiga":null,
+                     "idClub":1,"nombreLiga":null,"nombreClub":"Club Atlético Rocamora",
+                     "activo":true}
+                    """).getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add(HttpHeaders.CONTENT_TYPE, "application/json");
+            exchange.sendResponseHeaders(200, response.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(response);
+            }
+        });
         mockUpstreamServer.createContext("/conector/ping", exchange -> {
             lastConectorAuthHeader.set(exchange.getRequestHeaders().getFirst(HttpHeaders.AUTHORIZATION));
             byte[] response = "{\"service\":\"ms-conector\",\"status\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
@@ -103,6 +125,9 @@ class FeignAuthInterceptorIntegrationTest {
         lastConectorAuthHeader.set(null);
         lastBackendPatchMethod.set(null);
         lastBackendPatchBody.set(null);
+        lastAuthMeAuthHeader.set(null);
+        lastAuthMeMethod.set(null);
+        lastAuthMeBody.set(null);
     }
 
     @DynamicPropertySource
@@ -160,5 +185,26 @@ class FeignAuthInterceptorIntegrationTest {
         assertThat(response).isNotNull();
         assertThat(response.idUsuario()).isEqualTo(7);
         assertThat(response.rolVigente()).isEqualTo("DELEGADO");
+    }
+
+    @Test
+    void actualizarPerfilEnviaPatchConBearerYDeserializaTelefono() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer token-perfil-789");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+        AuthMeResponse response = backendClient.actualizarPerfil(
+                new ActualizarPerfilRequest("Nuevo Nombre", "Club", "admin-club@clubes.local", "3415559999"));
+
+        assertThat(lastAuthMeMethod.get()).isEqualTo("PATCH");
+        assertThat(lastAuthMeAuthHeader.get()).isEqualTo("Bearer token-perfil-789");
+        assertThat(lastAuthMeBody.get())
+                .contains("\"nombre\":\"Nuevo Nombre\"")
+                .contains("\"apellido\":\"Club\"")
+                .contains("\"email\":\"admin-club@clubes.local\"")
+                .contains("\"telefono\":\"3415559999\"");
+        assertThat(response).isNotNull();
+        assertThat(response.nombre()).isEqualTo("Nuevo Nombre");
+        assertThat(response.telefono()).isEqualTo("3415559999");
     }
 }
