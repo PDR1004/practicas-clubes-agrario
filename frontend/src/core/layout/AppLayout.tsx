@@ -64,7 +64,7 @@ function etiquetaSeccion(pathname: string): string {
  * AppShell de tres zonas: sidebar fija colapsable (o drawer off-canvas en movil),
  * topbar fija con seccion activa, toggle compacto de tema y dropdown de cuenta, y
  * contenido principal. El alcance institucional se resuelve por `idLiga`/`idClub`:
- * la liga usa marca neutra y el club muestra su escudo.
+ * la liga muestra su logo y el club su escudo; el fallback sin alcance usa Landmark.
  */
 export function AppLayout() {
   const user = useCurrentUser()
