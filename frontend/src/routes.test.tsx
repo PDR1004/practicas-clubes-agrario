@@ -40,7 +40,7 @@ vi.mock('./modules/usuarios/usuariosApi.ts', () => ({
 
 import { AppRoutes } from './routes.tsx'
 import { ApiError } from './core/models/api-error.ts'
-import type { Role } from './core/models/role.ts'
+import { CANONICAL_ROLES, type Role } from './core/models/role.ts'
 
 const usuarioClub = {
   idUsuario: 3,
@@ -108,6 +108,9 @@ function renderAt(path: string) {
 
 describe('AppRoutes', () => {
   beforeEach(() => {
+    window.localStorage.clear()
+    document.documentElement.removeAttribute('data-theme')
+    document.documentElement.style.removeProperty('color-scheme')
     mockAuth.authenticated = true
     mockAuth.roles = ['ADMIN_CLUB']
     mockAuthMe.fetchAuthMe.mockReset()
@@ -239,6 +242,44 @@ describe('AppRoutes', () => {
     expect(within(resumen).getByText('Tesorero')).toBeInTheDocument()
     expect(within(resumen).getByText('Alcance: Club Agrario Rocamora')).toBeInTheDocument()
     expect(screen.queryByText('Club (1)')).not.toBeInTheDocument()
+  })
+
+  it('/perfil es accesible para todos los roles canonicos con la vista real', async () => {
+    for (const rol of CANONICAL_ROLES) {
+      setUsuario(rol)
+      const vista = renderAt('/perfil')
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Perfil' }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText('Visualizá y gestioná la información de tu cuenta.'),
+      ).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Editar perfil' })).toHaveAttribute(
+        'href',
+        '/configuracion',
+      )
+      vista.unmount()
+    }
+  })
+
+  it('/configuracion es accesible para todos los roles canonicos y abre Perfil por defecto', async () => {
+    for (const rol of CANONICAL_ROLES) {
+      setUsuario(rol)
+      const vista = renderAt('/configuracion')
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Perfil' }),
+      ).toBeInTheDocument()
+      expect(screen.getByRole('tab', { name: 'Perfil' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      )
+      expect(screen.getByRole('tab', { name: 'Apariencia' })).toHaveAttribute(
+        'aria-selected',
+        'false',
+      )
+      expect(screen.getByText('Actualizá tu información personal.')).toBeInTheDocument()
+      vista.unmount()
+    }
   })
 
   it('un 403 de /auth/me muestra acceso denegado, sin menu ni contenido', async () => {

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCurrentUser } from '../../core/auth/CurrentUserGate.tsx'
+import { Breadcrumb } from '../../core/layout/Breadcrumb.tsx'
 import { CampoFormulario, SelectCampo } from './CampoFormulario.tsx'
 import type { Role } from '../../core/models/role.ts'
 import type { CrearUsuarioPayload } from './types.ts'
@@ -169,9 +170,12 @@ export function CrearUsuarioPage() {
 
   return (
     <section className={styles.page}>
-      <Link to="/usuarios" className={styles.backLink}>
-        Volver a usuarios
-      </Link>
+      <Breadcrumb
+        items={[
+          { label: 'Usuarios', to: '/usuarios' },
+          { label: 'Nuevo usuario' },
+        ]}
+      />
 
       <div className={styles.headerText}>
         <h1>Nuevo usuario</h1>

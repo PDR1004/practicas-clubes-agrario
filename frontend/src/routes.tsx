@@ -1,10 +1,19 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { CurrentUserGate } from './core/auth/CurrentUserGate.tsx'
-import { HOME_PATH, NAV_ITEMS, UNAUTHORIZED_PATH } from './core/constants/navigation.ts'
+import {
+  CONFIGURACION_PATH,
+  HOME_PATH,
+  NAV_ITEMS,
+  PERFIL_PATH,
+  UNAUTHORIZED_PATH,
+} from './core/constants/navigation.ts'
 import { ProtectedRoute } from './core/guards/ProtectedRoute.tsx'
 import { RoleRoute } from './core/guards/RoleRoute.tsx'
 import { AppLayout } from './core/layout/AppLayout.tsx'
+import { CANONICAL_ROLES } from './core/models/role.ts'
 import { UnauthorizedPage } from './modules/auth/UnauthorizedPage.tsx'
+import { ConfiguracionPage } from './modules/cuenta/ConfiguracionPage.tsx'
+import { PerfilPage } from './modules/cuenta/PerfilPage.tsx'
 import { HomePage } from './modules/home/HomePage.tsx'
 import { ModulePlaceholder } from './modules/shared/ModulePlaceholder.tsx'
 import { CrearUsuarioPage } from './modules/usuarios/CrearUsuarioPage.tsx'
@@ -39,6 +48,22 @@ export function AppRoutes() {
           element={
             <RoleRoute allowedRoles={inicioRoles}>
               <HomePage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path={PERFIL_PATH}
+          element={
+            <RoleRoute allowedRoles={CANONICAL_ROLES}>
+              <PerfilPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path={CONFIGURACION_PATH}
+          element={
+            <RoleRoute allowedRoles={CANONICAL_ROLES}>
+              <ConfiguracionPage />
             </RoleRoute>
           }
         />

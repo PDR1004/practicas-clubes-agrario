@@ -11,6 +11,9 @@ export type NavItem = {
 
 export const HOME_PATH = '/'
 export const UNAUTHORIZED_PATH = '/unauthorized'
+/** Rutas de cuenta: viven dentro del layout protegido pero no en el menu de modulos. */
+export const PERFIL_PATH = '/perfil'
+export const CONFIGURACION_PATH = '/configuracion'
 
 /**
  * Navegacion derivada de la matriz de acceso (docs/API-CONTRATO.md §4).
