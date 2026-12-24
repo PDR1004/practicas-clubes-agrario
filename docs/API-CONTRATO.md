@@ -158,9 +158,10 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 | `PATCH` | `/usuarios/{id}` | Edición parcial de datos y estado (`activo`); sincroniza Keycloak |
 | `PATCH` | `/usuarios/{id}/rol` | Cambio de rol con historial en `usuario_rol` y sincronización de realm roles |
 | `GET/PUT` | `/usuarios/{id}/categorias` | Asignación operativa por `club_temporada_categoria` |
-| `GET` | `/auth/me` | Usuario, rol vigente, alcance resuelto y nombres institucionales |
+| `GET` | `/auth/me` | Usuario, rol vigente, alcance resuelto, nombres institucionales y teléfono |
+| `PATCH` | `/auth/me` | Edición parcial del perfil propio (`nombre`, `apellido`, `email`, `telefono`); sincroniza Keycloak |
 
-#### `GET /auth/me` — implementado en etapa 2 (HU14)
+#### `GET /auth/me` — implementado en etapa 2 (HU14) y ampliado en KAN-58
 
 - **Ruta pública:** `/api/auth/me` (Nginx) → `/bff/auth/me` (`ms-bff`) → `/backend/auth/me` (`ms-backend`). El BFF
   valida el JWT, propaga el `Authorization` con `FeignAuthInterceptor` y devuelve la misma respuesta. Los `4xx`
@@ -175,6 +176,7 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
   "nombre": "Administrador",
   "apellido": "Club",
   "email": "admin-club@clubes.local",
+  "telefono": "3415551234",
   "rol": "ADMIN_CLUB",
   "idLiga": null,
   "idClub": 1,
@@ -187,16 +189,23 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 - `rol`: rol canónico vigente según `usuario_rol` (`fecha_fin IS NULL`), o `null` si no tiene cargo vigente.
   La autorización de los endpoints sigue leyendo los roles del token (§2.2).
 - `idLiga` / `idClub`: alcance del tenant resuelto para el request (exactamente uno no nulo, `ck_usuario_alcance`).
+- `telefono`: dato de contacto nullable del usuario (`usuario.telefono`, máximo 30 caracteres).
 - `nombreLiga` / `nombreClub`: nombres institucionales del alcance (nullable según corresponda), para mostrar
   branding/Home legibles en la UI sin exponer IDs internos.
 - **Branding / logo institucional:** el contrato actual no incluye un logo por institución. La UI resuelve el
   branding con `nombreLiga`/`nombreClub` y el asset local del club; a futuro se podría sumar un campo opcional
   `logoUrl` en `/auth/me` sin romper compatibilidad con los clientes existentes.
-- **Autoservicio de perfil (pendiente):** todavía no existe un endpoint para que el usuario actualice su propio
-  perfil (`GET /auth/me` es de solo lectura; no hay `PUT/PATCH /auth/me`). Por eso el formulario de Perfil en
-  `/configuracion` queda deshabilitado hasta que backend exponga ese endpoint. `telefono` tampoco forma parte del
-  payload actual de `/auth/me`: la vista de Perfil muestra `Sin teléfono registrado` y, a futuro, podría sumarse
-  como campo opcional sin romper compatibilidad con los clientes existentes.
+- **Autoservicio de perfil (`PATCH /auth/me`, backend implementado en KAN-58; BFF y frontend en capas posteriores):**
+  - Body permitido (actualización parcial; ausente/null conserva el valor actual):
+    `{ "nombre": "Administrador", "apellido": "Club", "email": "admin-club@clubes.local", "telefono": "3415551234" }`.
+  - `nombre`/`apellido`/`email`: obligatorios al enviarse, se recortan, máximos 100/100/150 y email con formato válido.
+    `telefono` opcional, máximo 30; vacío o solo espacios guarda `null`.
+  - Solo edita al usuario autenticado (`keycloak_sub` del token). No permite modificar `username`, rol, alcance,
+    `dni`, `keycloak_sub` ni `activo`; campos desconocidos del body se ignoran.
+  - Si cambian `nombre`, `apellido` o `email`, sincroniza el perfil en Keycloak antes de persistir en PostgreSQL y
+    compensa Keycloak si falla la actualización local. `telefono` solo se persiste en la base.
+  - Responde `200` con el mismo `AuthMeResponse` actualizado. Errores: `400` validación, `409` email duplicado,
+    `401` sin token, `403` usuario inactivo/no vinculado y `502` si falla Keycloak. No se expone `PUT /auth/me`.
 - **Errores:** `401` sin token o con token inválido; `403` si el usuario está inactivo, si su `sub` no está vinculado
   a un registro en `usuario`, o si el token trae `id_liga` e `id_club` a la vez. Con el envelope de §3.
 

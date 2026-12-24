@@ -15,6 +15,7 @@ public record AuthMeResponse(
         String nombre,
         String apellido,
         String email,
+        String telefono,
         String rol,
         Integer idLiga,
         Integer idClub,
