@@ -22,7 +22,7 @@ vi.mock('./AuthContext.tsx', () => ({
 
 import { ApiError } from '../models/api-error.ts'
 import type { AuthMeResponse } from './authMe.ts'
-import { CurrentUserGate, useCurrentUser } from './CurrentUserGate.tsx'
+import { CurrentUserGate, useCurrentUser, useUpdateCurrentUser } from './CurrentUserGate.tsx'
 
 const usuarioClub: AuthMeResponse = {
   idUsuario: 3,
@@ -41,6 +41,19 @@ const usuarioClub: AuthMeResponse = {
 function Hijo() {
   const user = useCurrentUser()
   return <p>Hola {user.username}</p>
+}
+
+function HijoActualizable() {
+  const user = useCurrentUser()
+  const updateUser = useUpdateCurrentUser()
+  return (
+    <>
+      <p>Nombre: {user.nombre}</p>
+      <button type="button" onClick={() => updateUser({ ...user, nombre: 'Nuevo Nombre' })}>
+        Actualizar
+      </button>
+    </>
+  )
 }
 
 describe('CurrentUserGate', () => {
@@ -128,5 +141,21 @@ describe('CurrentUserGate', () => {
 
     expect(await screen.findByText('Hola admin-club')).toBeInTheDocument()
     expect(mocks.fetchAuthMe).toHaveBeenCalledTimes(2)
+  })
+
+  it('permite actualizar el usuario en contexto sin refetch ni perder el tema', async () => {
+    mocks.fetchAuthMe.mockResolvedValue(usuarioClub)
+
+    render(
+      <CurrentUserGate>
+        <HijoActualizable />
+      </CurrentUserGate>,
+    )
+
+    expect(await screen.findByText('Nombre: Administrador')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Actualizar' }))
+
+    expect(screen.getByText('Nombre: Nuevo Nombre')).toBeInTheDocument()
+    expect(mocks.fetchAuthMe).toHaveBeenCalledTimes(1)
   })
 })

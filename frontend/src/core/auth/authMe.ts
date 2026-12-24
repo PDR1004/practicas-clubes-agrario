@@ -22,6 +22,13 @@ export type AuthMeResponse = {
   activo: boolean
 }
 
+export type ActualizarPerfilPayload = {
+  nombre?: string
+  apellido?: string
+  email?: string
+  telefono?: string
+}
+
 export type AlcanceInstitucional = {
   idLiga: number | null
   idClub: number | null
@@ -46,5 +53,16 @@ export function describirInstitucion(usuario: AlcanceInstitucional): string {
  */
 export async function fetchAuthMe(): Promise<AuthMeResponse> {
   const response = await baseApi.get<AuthMeResponse>('/auth/me')
+  return response.data
+}
+
+/**
+ * Actualiza parcialmente el perfil del usuario autenticado (`PATCH /api/auth/me`).
+ * Un telefono vacio ("") limpia el numero en el backend.
+ */
+export async function actualizarPerfil(
+  payload: ActualizarPerfilPayload,
+): Promise<AuthMeResponse> {
+  const response = await baseApi.patch<AuthMeResponse>('/auth/me', payload)
   return response.data
 }

@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AuthMeResponse } from '../../core/auth/authMe.ts'
+import { ApiError } from '../../core/models/api-error.ts'
 import {
   THEME_ACTIVE_HINT_KEY,
   ThemeProvider,
@@ -12,11 +13,22 @@ import { ThemeToggle } from '../../core/theme/ThemeToggle.tsx'
 
 const mockCurrentUser = vi.hoisted(() => ({
   user: null as AuthMeResponse | null,
+  updateUser: vi.fn(),
+}))
+
+const apiMocks = vi.hoisted(() => ({
+  actualizarPerfil: vi.fn(),
 }))
 
 vi.mock('../../core/auth/CurrentUserGate.tsx', () => ({
   useCurrentUser: () => mockCurrentUser.user,
+  useUpdateCurrentUser: () => mockCurrentUser.updateUser,
 }))
+
+vi.mock('../../core/auth/authMe.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../core/auth/authMe.ts')>()
+  return { ...actual, actualizarPerfil: apiMocks.actualizarPerfil }
+})
 
 import { ConfiguracionPage } from './ConfiguracionPage.tsx'
 
@@ -27,7 +39,7 @@ function makeUser(overrides: Partial<AuthMeResponse> = {}): AuthMeResponse {
     nombre: 'Administrador',
     apellido: 'Club',
     email: 'admin-club@clubes.local',
-    telefono: null,
+    telefono: '3415551234',
     rol: 'ADMIN_CLUB',
     idLiga: null,
     idClub: 1,
@@ -61,9 +73,11 @@ describe('ConfiguracionPage', () => {
     document.documentElement.className = ''
     document.body.style.removeProperty('overflow')
     mockCurrentUser.user = makeUser()
+    mockCurrentUser.updateUser.mockReset()
+    apiMocks.actualizarPerfil.mockReset()
   })
 
-  it('muestra exactamente dos tabs con Perfil activo por defecto y los datos de /auth/me', () => {
+  it('muestra exactamente dos tabs con Perfil activo por defecto, campos habilitados y datos de /auth/me', () => {
     renderConfiguracion()
 
     const tabs = screen.getAllByRole('tab')
@@ -85,15 +99,144 @@ describe('ConfiguracionPage', () => {
     expect(nombre).toHaveValue('Administrador')
     expect(apellido).toHaveValue('Club')
     expect(email).toHaveValue('admin-club@clubes.local')
-    expect(telefono).toHaveValue('')
+    expect(telefono).toHaveValue('3415551234')
     for (const campo of [nombre, apellido, email, telefono]) {
-      expect(campo).toBeDisabled()
+      expect(campo).toBeEnabled()
+      expect(campo).not.toHaveAttribute('readonly')
     }
 
-    const guardar = screen.getByRole('button', { name: 'Guardar cambios' })
-    expect(guardar).toBeDisabled()
-    expect(screen.getByRole('note')).toHaveTextContent(/edición está deshabilitada/i)
-    expect(screen.getByRole('note')).toHaveTextContent(/endpoint/i)
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeEnabled()
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    expect(screen.queryByText(/edición está deshabilitada/i)).not.toBeInTheDocument()
+  })
+
+  it('guarda el perfil con trim, actualiza el usuario en contexto y sincroniza los campos', async () => {
+    const user = userEvent.setup()
+    const actualizado = makeUser({
+      nombre: 'Nuevo Nombre',
+      apellido: 'Club',
+      email: 'nuevo@clubes.local',
+      telefono: '3415559999',
+    })
+    apiMocks.actualizarPerfil.mockResolvedValue(actualizado)
+    renderConfiguracion()
+
+    const nombre = screen.getByLabelText('Nombre')
+    const email = screen.getByLabelText('Email')
+    const telefono = screen.getByLabelText('Teléfono')
+    await user.clear(nombre)
+    await user.type(nombre, '  Nuevo Nombre  ')
+    await user.clear(email)
+    await user.type(email, 'nuevo@clubes.local')
+    await user.clear(telefono)
+    await user.type(telefono, ' 3415559999 ')
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(apiMocks.actualizarPerfil).toHaveBeenCalledWith({
+      nombre: 'Nuevo Nombre',
+      apellido: 'Club',
+      email: 'nuevo@clubes.local',
+      telefono: '3415559999',
+    })
+    await waitFor(() =>
+      expect(mockCurrentUser.updateUser).toHaveBeenCalledWith(actualizado),
+    )
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Perfil actualizado correctamente.',
+    )
+    expect(nombre).toHaveValue('Nuevo Nombre')
+    expect(telefono).toHaveValue('3415559999')
+  })
+
+  it('envía telefono vacío para borrar el teléfono y sincroniza el fallback null', async () => {
+    const user = userEvent.setup()
+    const actualizado = makeUser({ telefono: null })
+    apiMocks.actualizarPerfil.mockResolvedValue(actualizado)
+    renderConfiguracion()
+
+    const telefono = screen.getByLabelText('Teléfono')
+    await user.clear(telefono)
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(apiMocks.actualizarPerfil).toHaveBeenCalledWith({
+      nombre: 'Administrador',
+      apellido: 'Club',
+      email: 'admin-club@clubes.local',
+      telefono: '',
+    })
+    await waitFor(() =>
+      expect(mockCurrentUser.updateUser).toHaveBeenCalledWith(actualizado),
+    )
+    expect(telefono).toHaveValue('')
+  })
+
+  it('muestra errores de validación y no envía el PATCH', async () => {
+    const user = userEvent.setup()
+    renderConfiguracion()
+
+    const nombre = screen.getByLabelText('Nombre')
+    const email = screen.getByLabelText('Email')
+    await user.clear(nombre)
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('El nombre es obligatorio.')
+    expect(apiMocks.actualizarPerfil).not.toHaveBeenCalled()
+
+    await user.type(nombre, 'Administrador')
+    await user.clear(email)
+    await user.type(email, 'correo-invalido')
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'El email no tiene un formato válido.',
+    )
+    expect(apiMocks.actualizarPerfil).not.toHaveBeenCalled()
+    expect(email).toHaveValue('correo-invalido')
+  })
+
+  it('muestra el error del API sin perder los valores ni actualizar el usuario', async () => {
+    const user = userEvent.setup()
+    apiMocks.actualizarPerfil.mockRejectedValueOnce(
+      new ApiError({
+        status: 409,
+        code: 'bff_409',
+        description: 'Conflict',
+        message: 'El email ya existe',
+      }),
+    )
+    renderConfiguracion()
+
+    const email = screen.getByLabelText('Email')
+    await user.clear(email)
+    await user.type(email, 'duplicado@clubes.local')
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('El email ya existe')
+    expect(mockCurrentUser.updateUser).not.toHaveBeenCalled()
+    expect(email).toHaveValue('duplicado@clubes.local')
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeEnabled()
+  })
+
+  it('muestra Guardando... y deshabilita el botón mientras la petición está pendiente', async () => {
+    const user = userEvent.setup()
+    let resolver!: (user: AuthMeResponse) => void
+    apiMocks.actualizarPerfil.mockReturnValue(
+      new Promise<AuthMeResponse>((resolve) => {
+        resolver = resolve
+      }),
+    )
+    renderConfiguracion()
+
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    const botonGuardando = screen.getByRole('button', { name: 'Guardando...' })
+    expect(botonGuardando).toBeDisabled()
+
+    await act(async () => {
+      resolver(makeUser({ nombre: 'Guardado' }))
+    })
+
+    expect(await screen.findByRole('button', { name: 'Guardar cambios' })).toBeEnabled()
   })
 
   it('cambia entre Apariencia y Perfil con las dos unicas pestanas', async () => {

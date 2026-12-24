@@ -306,6 +306,17 @@
   font: inherit;
 }
 
+.input:not(:disabled):hover {
+  border-color: var(--accent-border);
+}
+
+.input:not(:disabled):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
 .input:disabled {
   border-color: var(--color-border);
   background: var(--color-surface-subtle);
@@ -314,30 +325,33 @@
   cursor: not-allowed;
 }
 
-.notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
+.fieldError {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.feedbackSuccess,
+.feedbackError {
   max-width: 65ch;
-  padding: 0.75rem 0.85rem;
-  border: 1px solid var(--color-border);
+  padding: 0.7rem 0.85rem;
+  border: 1px solid;
   border-radius: 0.6rem;
-  background: var(--color-surface-subtle);
-  color: var(--color-text-muted);
   font-size: 0.875rem;
   line-height: 1.45;
 }
 
-.notice svg {
-  flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
-  margin-top: 0.15rem;
-  color: var(--accent);
+.feedbackSuccess {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
 }
 
-.notice p {
-  margin: 0;
+.feedbackError {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .formActions {
