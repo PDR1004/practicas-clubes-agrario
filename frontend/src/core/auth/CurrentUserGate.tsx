@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { AccessDeniedPage } from '../../modules/auth/AccessDeniedPage.tsx'
 import { ApiError } from '../models/api-error.ts'
 import { ThemeProvider } from '../theme/ThemeContext.tsx'
@@ -11,15 +19,33 @@ type GateState =
   | { status: 'forbidden'; message: string }
   | { status: 'error'; message: string }
 
-const CurrentUserContext = createContext<AuthMeResponse | null>(null)
+type CurrentUserContextValue = {
+  user: AuthMeResponse
+  updateUser: (user: AuthMeResponse) => void
+}
+
+const CurrentUserContext = createContext<CurrentUserContextValue | null>(null)
+
+function useCurrentUserContext(): CurrentUserContextValue {
+  const context = useContext(CurrentUserContext)
+  if (!context) {
+    throw new Error('useCurrentUser debe usarse dentro de CurrentUserGate')
+  }
+  return context
+}
 
 /** Usuario de la sesion actual (nombre, rol vigente y alcance) resuelto por el backend. */
 export function useCurrentUser(): AuthMeResponse {
-  const user = useContext(CurrentUserContext)
-  if (!user) {
-    throw new Error('useCurrentUser debe usarse dentro de CurrentUserGate')
+  return useCurrentUserContext().user
+}
+
+/** Permite reflejar en toda la SPA un usuario actualizado sin refetch. */
+export function useUpdateCurrentUser(): (user: AuthMeResponse) => void {
+  const context = useContext(CurrentUserContext)
+  if (!context) {
+    throw new Error('useUpdateCurrentUser debe usarse dentro de CurrentUserGate')
   }
-  return user
+  return context.updateUser
 }
 
 /**
@@ -66,6 +92,15 @@ export function CurrentUserGate({ children }: { children: ReactNode }) {
     setAttempt((current) => current + 1)
   }, [])
 
+  const updateUser = useCallback((user: AuthMeResponse) => {
+    setState({ status: 'ready', user })
+  }, [])
+
+  const contextValue = useMemo<CurrentUserContextValue | null>(
+    () => (state.status === 'ready' ? { user: state.user, updateUser } : null),
+    [state, updateUser],
+  )
+
   if (state.status === 'loading') {
     return <p>Verificando sesion...</p>
   }
@@ -92,7 +127,7 @@ export function CurrentUserGate({ children }: { children: ReactNode }) {
   const userKey = state.user.username?.trim() || String(state.user.idUsuario)
 
   return (
-    <CurrentUserContext.Provider value={state.user}>
+    <CurrentUserContext.Provider value={contextValue}>
       <ThemeProvider key={userKey} userKey={userKey}>
         {children}
       </ThemeProvider>

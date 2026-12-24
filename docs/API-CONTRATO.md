@@ -195,7 +195,7 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
 - **Branding / logo institucional:** el contrato actual no incluye un logo por institución. La UI resuelve el
   branding con `nombreLiga`/`nombreClub` y el asset local del club; a futuro se podría sumar un campo opcional
   `logoUrl` en `/auth/me` sin romper compatibilidad con los clientes existentes.
-- **Autoservicio de perfil (`GET/PATCH /auth/me`; backend y BFF implementados en KAN-58, integración del formulario frontend en capa posterior):**
+- **Autoservicio de perfil (`GET/PATCH /auth/me`; backend, BFF y frontend implementados en KAN-58):**
   - Body permitido (actualización parcial; ausente/null conserva el valor actual):
     `{ "nombre": "Administrador", "apellido": "Club", "email": "admin-club@clubes.local", "telefono": "3415551234" }`.
   - `nombre`/`apellido`/`email`: obligatorios al enviarse, se recortan, máximos 100/100/150 y email con formato válido.
@@ -208,8 +208,11 @@ Agrupados por módulo, con la HU que los origina. Los nombres son convención pr
     `401` sin token, `403` usuario inactivo/no vinculado y `502` si falla Keycloak. No se expone `PUT /auth/me`.
   - **BFF:** `ms-bff` expone `GET/PATCH /api/auth/me` (Nginx reescribe a `/bff/auth/me`, backend
     `/backend/auth/me`), espeja `telefono` en su DTO, delega el body permitido sin validaciones ni lógica de
-    negocio propia, ignora campos desconocidos y propaga status/mensaje/envelope del backend. La integración del
-    formulario en `/configuracion` queda para la capa frontend.
+    negocio propia, ignora campos desconocidos y propaga status/mensaje/envelope del backend.
+  - **Frontend:** `/configuracion` → `Perfil` consume `PATCH /api/auth/me`, envía los campos recortados
+    (`telefono: ""` para limpiar el número) y actualiza el usuario del contexto (`CurrentUserGate`) para reflejar
+    los cambios de inmediato en sidebar, topbar, avatar y `/perfil`, sin recargar. El fallback
+    `Sin teléfono registrado` se mantiene cuando `telefono` es `null` o vacío.
 - **Errores:** `401` sin token o con token inválido; `403` si el usuario está inactivo, si su `sub` no está vinculado
   a un registro en `usuario`, o si el token trae `id_liga` e `id_club` a la vez. Con el envelope de §3.
 
