@@ -1,5 +1,6 @@
 package com.clubes.bff.client;
 
+import com.clubes.bff.web.ActualizarPerfilRequest;
 import com.clubes.bff.web.ActualizarUsuarioRequest;
 import com.clubes.bff.web.AsignarCategoriasRequest;
 import com.clubes.bff.web.AuthMeResponse;
@@ -28,6 +29,9 @@ public interface BackendClient {
 
     @GetMapping("/auth/me")
     AuthMeResponse authMe();
+
+    @PatchMapping("/auth/me")
+    AuthMeResponse actualizarPerfil(@RequestBody ActualizarPerfilRequest request);
 
     @GetMapping("/usuarios")
     List<UsuarioResumenResponse> listarUsuarios(
